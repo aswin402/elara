@@ -111,7 +111,7 @@ Flutter Presentation (Material 3 Editorial Design System + GoRouter)
 * [![Supabase][Supabase-shield]][Supabase-url]
 * [![PostgreSQL][PostgreSQL-shield]][PostgreSQL-url]
 
-Core packages: `flutter_riverpod`, `go_router`, `drift`, `sqlite3`, `dio`, `freezed`, `json_serializable`, `shared_preferences`, `connectivity_plus`, `flutter_local_notifications`, `just_audio`, and bundled SIL OFL fonts (`NotoSerif`, `NotoSerifDisplay`, `Lato`, `NotoSansIPA`).
+Core packages: `flutter_riverpod`, `go_router`, `drift`, `sqlite3`, `dio`, `freezed`, `json_serializable`, `shared_preferences`, `connectivity_plus`, `flutter_local_notifications`, `just_audio`, and bundled SIL OFL fonts (`NotoSerif`, `Lato`, `NotoSansIPA`).
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -199,6 +199,11 @@ flutter build apk --release
   - [x] Spaced repetition revision engine, all 6 offline quiz types, Progress tracking, and timezone-safe streaks
   - [x] Supabase PostgreSQL schema, read-only RLS policies, and incremental transactional sync engine
   - [x] Local daily reminders, custom Android/iOS icons & splash screens, 26 automated tests, Android release APK
+- [x] **v0.0.2 — Engineering Hardening & Algorithm Refinement**
+  - [x] Hardened Supabase RLS (`bump_content_version` lockdown, publication tombstones, child-table `updated_at` triggers)
+  - [x] Paginated server-watermarked incremental sync, local timezone notifications + Android receivers, and chunked SQLite queries
+  - [x] Unified morphological `WordTextMatcher` (zero regex hacks), leak-free quizzes, DST-safe start-of-day SRS & streak anchoring
+  - [x] Lifecycle-safe screens, Drift table-scoped invalidation, theme-aware artwork tokens, and 44 automated tests
 - [ ] **v0.1.0 — Admin CMS & Expanded Vocabulary Packs**
   - [ ] Web-based editorial Admin CMS with CSV/JSON dry-run validation and approval workflow
   - [ ] Bundled studio pronunciation audio clips for core words
@@ -253,7 +258,7 @@ Project Link: [https://github.com/aswin402/elara](https://github.com/aswin402/el
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <!-- MARKDOWN LINKS & IMAGES -->
-[version-shield]: https://img.shields.io/badge/version-0.0.1-466370?style=for-the-badge
+[version-shield]: https://img.shields.io/badge/version-0.0.2-466370?style=for-the-badge
 [changelog-url]: https://github.com/aswin402/elara/blob/main/CHANGELOG.md
 [contributors-shield]: https://img.shields.io/github/contributors/aswin402/elara.svg?style=for-the-badge
 [contributors-url]: https://github.com/aswin402/elara/graphs/contributors

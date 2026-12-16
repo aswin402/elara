@@ -12,13 +12,15 @@ import 'app_typography.dart';
 /// -> `surfaceLow` -> `surfaceMid` -> `card`) and generous whitespace rather
 /// than 1px structural borders.
 abstract final class AppTheme {
-  static ThemeData get light => _build(ElaraColors.light, Brightness.light);
+  static final ThemeData light = _build(ElaraColors.light, Brightness.light);
 
-  static ThemeData get dark => _build(ElaraColors.dark, Brightness.dark);
+  static final ThemeData dark = _build(ElaraColors.dark, Brightness.dark);
 
   static ThemeData _build(ElaraColors colors, Brightness brightness) {
     final isDark = brightness == Brightness.dark;
     final textTheme = AppTypography.buildTextTheme(colors);
+    final onHighContrastAccent =
+        isDark ? AppColors.darkBackground : Colors.white;
 
     final colorScheme = ColorScheme(
       brightness: brightness,
@@ -27,15 +29,15 @@ abstract final class AppTheme {
       primaryContainer: colors.surfaceMid,
       onPrimaryContainer: colors.textPrimary,
       secondary: colors.accent,
-      onSecondary: isDark ? AppColors.darkBackground : Colors.white,
+      onSecondary: onHighContrastAccent,
       secondaryContainer: colors.accentSoft,
       onSecondaryContainer: colors.onAccentSoft,
       tertiary: colors.warning,
-      onTertiary: isDark ? AppColors.darkBackground : Colors.white,
+      onTertiary: onHighContrastAccent,
       tertiaryContainer: colors.warningSoft,
       onTertiaryContainer: colors.textPrimary,
       error: colors.error,
-      onError: Colors.white,
+      onError: onHighContrastAccent,
       errorContainer: colors.errorSoft,
       onErrorContainer: colors.error,
       surface: colors.card,

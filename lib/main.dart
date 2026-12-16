@@ -1,8 +1,12 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app/app.dart';
+import 'app/theme/app_spacing.dart';
 import 'app/theme/app_theme.dart';
 import 'core/database/app_database.dart';
 import 'core/database/database_seeder.dart';
@@ -12,51 +16,87 @@ import 'shared/providers/app_providers.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  debugPrint('[ELARA] Boot 1/4: binding initialized');
+  await _bootstrapAndRun();
+}
 
+Future<void> _bootstrapAndRun() async {
+  AppDatabase? database;
   try {
-    // 1. Load local preferences synchronously before first frame (no theme/route flash).
+    // 1. Load local preferences before first frame so theme & initial route don't flash.
     final prefs = await SharedPreferences.getInstance();
     final prefsRepo = SharedPrefsPreferencesRepository(prefs);
     final initialPreferences = await prefsRepo.loadPreferences();
-    debugPrint('[ELARA] Boot 2/4: preferences loaded');
 
     // 2. Open local SQLite database and seed bundled offline vocabulary on fresh install.
-    final database = AppDatabase();
+    database = AppDatabase();
     final seeder = DatabaseSeeder(database);
     await seeder.seedIfEmpty();
-    debugPrint('[ELARA] Boot 3/4: database seeded');
 
-    // 3. Initialize local reminder notification channel without blocking startup.
+    // 3. Defer timezone DB + notification channel setup so UI launches immediately.
     final notifications = LocalReminderNotificationService();
-    await notifications.initialize();
-    debugPrint('[ELARA] Boot 4/4: launching UI');
+    unawaited(notifications.initialize());
 
+    final readyDb = database;
     runApp(
       ProviderScope(
         overrides: [
           sharedPreferencesProvider.overrideWithValue(prefs),
           initialPreferencesProvider.overrideWithValue(initialPreferences),
-          appDatabaseProvider.overrideWithValue(database),
+          appDatabaseProvider.overrideWith((ref) {
+            ref.onDispose(readyDb.close);
+            return readyDb;
+          }),
           notificationServiceProvider.overrideWithValue(notifications),
         ],
         child: const ElaraApp(),
       ),
     );
   } catch (error, stackTrace) {
-    debugPrint('[ELARA] Boot error: $error\n$stackTrace');
-    runApp(
-      MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light,
-        home: Scaffold(
-          body: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Center(
-                child: SelectableText(
-                  'ELARA startup failed:\n\n$error',
-                ),
+    await database?.close();
+    if (kDebugMode) {
+      debugPrint('[ELARA] Boot error: $error\n$stackTrace');
+    }
+    runApp(_BootstrapErrorApp(error: error, onRetry: _bootstrapAndRun));
+  }
+}
+
+class _BootstrapErrorApp extends StatelessWidget {
+  const _BootstrapErrorApp({required this.error, required this.onRetry});
+
+  final Object error;
+  final Future<void> Function() onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      home: Scaffold(
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.error_outline_rounded, size: 36),
+                  const SizedBox(height: AppSpacing.md),
+                  const Text(
+                    'ELARA could not open its local library.',
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  SelectableText(
+                    '$error',
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  FilledButton(
+                    onPressed: onRetry,
+                    child: const Text('Try again'),
+                  ),
+                ],
               ),
             ),
           ),

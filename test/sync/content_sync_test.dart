@@ -261,7 +261,66 @@ void main() {
       expect(result.status, SyncStatus.updated);
       expect(result.wordsUnpublished, 1);
       expect(await vocabRepo.countPublishedWords(), 59);
+      // Underlying bookmark record is preserved for restoration, while active
+      // user-facing counts/lists hide the retracted word.
       expect(await bookmarkRepo.isBookmarked('word_003'), isTrue);
+      expect(await bookmarkRepo.countBookmarks(), 0);
+      expect(await bookmarkRepo.getBookmarkedWords(), isEmpty);
+    });
+
+    test('normalizes mixed-case difficulty and stores server watermark on sync', () async {
+      final serverTime = DateTime.utc(2026, 12, 16, 10, 30);
+      when(() => remote.fetchContentMetadata()).thenAnswer(
+        (_) async => RemoteContentMetadata(
+          contentVersion: 2,
+          updatedAt: serverTime,
+        ),
+      );
+      when(() => remote.fetchCategories(updatedSince: any(named: 'updatedSince')))
+          .thenAnswer((_) async => const []);
+      when(() => remote.fetchWords(updatedSince: any(named: 'updatedSince')))
+          .thenAnswer(
+        (_) async => [
+          RemoteWordDto(
+            id: 'word_062',
+            word: 'Candor',
+            definition: 'Open, honest, and straightforward expression.',
+            difficulty: 'Advanced', // Mixed-case input
+            categoryId: 'cat_communication',
+            updatedAt: serverTime,
+          ),
+        ],
+      );
+
+      final result = await syncService.syncContent();
+      expect(result.status, SyncStatus.updated);
+      expect(result.syncedAt, serverTime);
+
+      final advancedResults = await vocabRepo.searchWords(
+        query: 'Candor',
+        difficulty: DifficultyLevel.advanced,
+      );
+      expect(advancedResults.length, 1);
+    });
+
+    test('guards concurrent syncContent calls synchronously and records upToDate check time', () async {
+      when(() => remote.fetchContentMetadata()).thenAnswer((_) async {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        return RemoteContentMetadata(
+          contentVersion: 1,
+          updatedAt: DateTime.utc(2026, 12, 16, 8, 0),
+        );
+      });
+
+      final firstFuture = syncService.syncContent();
+      final secondResult = await syncService.syncContent();
+      final firstResult = await firstFuture;
+
+      expect(secondResult.status, SyncStatus.syncing);
+      expect(firstResult.status, SyncStatus.upToDate);
+
+      final meta = await syncService.getMetadata();
+      expect(meta?.lastSyncAt, isNotNull);
     });
   });
 }

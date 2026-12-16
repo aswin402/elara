@@ -1,7 +1,10 @@
 import 'package:drift/drift.dart';
 
+import '../../../app/constants/app_constants.dart';
+
 /// User-owned learning progress kept isolated from remote content updates.
-@TableIndex(name: 'idx_user_progress_word', columns: {#wordId})
+/// Note: `wordId` has a `UNIQUE` constraint which automatically creates a
+/// SQLite index, so no redundant explicit `@TableIndex` is declared for it.
 @TableIndex(name: 'idx_user_progress_next_review', columns: {#nextReviewAt})
 @TableIndex(name: 'idx_user_progress_status', columns: {#status})
 class UserProgressTable extends Table {
@@ -34,7 +37,7 @@ class UserProgressTable extends Table {
 }
 
 /// Offline user bookmarks. Preserved across remote content updates.
-@TableIndex(name: 'idx_bookmarks_word', columns: {#wordId})
+/// `wordId` UNIQUE constraint creates SQLite's autoindex automatically.
 class Bookmarks extends Table {
   TextColumn get id => text()();
   TextColumn get wordId => text().customConstraint(
@@ -66,7 +69,8 @@ class DailyActivity extends Table {
   IntColumn get wordsReviewed => integer().withDefault(const Constant(0))();
   IntColumn get quizzesCompleted => integer().withDefault(const Constant(0))();
   BoolColumn get goalMet => boolean().withDefault(const Constant(false))();
-  IntColumn get goalTarget => integer().withDefault(const Constant(5))();
+  IntColumn get goalTarget =>
+      integer().withDefault(const Constant(AppConstants.defaultDailyGoal))();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 
   @override
@@ -75,10 +79,12 @@ class DailyActivity extends Table {
 
 /// Singleton metadata table tracking synced content & schema versions.
 class AppMetadata extends Table {
-  IntColumn get id => integer().withDefault(const Constant(1))();
+  IntColumn get id =>
+      integer().withDefault(const Constant(AppConstants.metadataSingletonId))();
   IntColumn get contentVersion => integer().withDefault(const Constant(0))();
   DateTimeColumn get lastSyncAt => dateTime().nullable()();
-  IntColumn get schemaVersion => integer().withDefault(const Constant(2))();
+  IntColumn get schemaVersion => integer()
+      .withDefault(const Constant(AppConstants.databaseSchemaVersion))();
 
   @override
   Set<Column> get primaryKey => {id};

@@ -1,16 +1,16 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/constants/app_constants.dart';
+import '../../../app/constants/app_routes.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../../core/widgets/elara_widgets.dart';
 import '../../../shared/providers/app_providers.dart';
 import '../../../shared/widgets/word_reading_view.dart';
+import '../../quiz/domain/quiz_models.dart';
 import '../domain/daily_learning_repository.dart';
 
 /// Distraction-free full-screen Daily Vocabulary exhibit with glassmorphic
@@ -29,6 +29,7 @@ class _DailyLearningScreenState extends ConsumerState<DailyLearningScreen> {
   bool _initializedIndex = false;
   bool _showCompletion = false;
   bool _marking = false;
+  bool _togglingBookmark = false;
 
   @override
   void dispose() {
@@ -36,38 +37,45 @@ class _DailyLearningScreenState extends ConsumerState<DailyLearningScreen> {
     super.dispose();
   }
 
-  void _syncInitialPage(DailySession session) {
+  void _scheduleInitialSync(DailySession session) {
     if (_initializedIndex || session.items.isEmpty) return;
     _initializedIndex = true;
     final firstUnfinished = session.items.indexWhere((i) => !i.completed);
     final initial = firstUnfinished >= 0 ? firstUnfinished : 0;
-    _currentIndex = initial;
+    if (initial == 0) return;
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_pageController.hasClients && initial > 0) {
+      if (!mounted) return;
+      setState(() => _currentIndex = initial);
+      if (_pageController.hasClients) {
         _pageController.jumpToPage(initial);
       }
     });
   }
 
   void _goToPage(int index, int total) {
-    if (index < 0 || index >= total) return;
+    if (!mounted || index < 0 || index >= total) return;
     HapticFeedback.selectionClick();
-    setState(() => _currentIndex = index);
     if (_pageController.hasClients) {
       _pageController.animateToPage(
         index,
         duration: AppSpacing.motion(context, AppSpacing.motionNormal),
         curve: Curves.easeOutCubic,
       );
+    } else {
+      setState(() => _currentIndex = index);
     }
   }
 
   Future<void> _toggleBookmark(String wordId) async {
+    if (_togglingBookmark) return;
+    _togglingBookmark = true;
     HapticFeedback.selectionClick();
-    final saved =
-        await ref.read(bookmarkRepositoryProvider).toggleBookmark(wordId);
-    bumpDataRefresh(ref);
-    if (mounted) {
+    try {
+      final saved =
+          await ref.read(bookmarkRepositoryProvider).toggleBookmark(wordId);
+      if (!mounted) return;
+      bumpDataRefresh(ref);
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
@@ -77,12 +85,32 @@ class _DailyLearningScreenState extends ConsumerState<DailyLearningScreen> {
             duration: const Duration(seconds: 2),
           ),
         );
+    } finally {
+      _togglingBookmark = false;
     }
   }
 
-  Future<void> _markCurrentLearned(DailySession session) async {
+  Future<void> _handlePrimaryAction(DailySession session) async {
     if (_marking || session.items.isEmpty) return;
-    final item = session.items[_currentIndex];
+    final safeIndex = _currentIndex.clamp(0, session.items.length - 1);
+    final item = session.items[safeIndex];
+    final isLast = safeIndex >= session.items.length - 1;
+
+    // Avoid redundant SQLite transaction if the word is already learned.
+    if (item.completed) {
+      if (isLast) {
+        final nextUnfinished = session.items.indexWhere((i) => !i.completed);
+        if (nextUnfinished >= 0) {
+          _goToPage(nextUnfinished, session.items.length);
+        } else {
+          ScaffoldMessenger.of(context).hideCurrentSnackBar();
+          setState(() => _showCompletion = true);
+        }
+      } else {
+        _goToPage(safeIndex + 1, session.items.length);
+      }
+      return;
+    }
 
     setState(() => _marking = true);
     try {
@@ -91,17 +119,33 @@ class _DailyLearningScreenState extends ConsumerState<DailyLearningScreen> {
             wordId: item.word.id,
             dailyGoal: session.dailyGoal,
           );
+      if (!mounted) return;
       bumpDataRefresh(ref);
 
-      final isLast = _currentIndex >= session.items.length - 1;
-      if (isLast) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).hideCurrentSnackBar();
-          setState(() => _showCompletion = true);
-        }
+      // Check if any OTHER words in today's session are still unfinished before
+      // declaring the entire session complete.
+      final remainingIndex = session.items.indexWhere(
+        (i) => i.word.id != item.word.id && !i.completed,
+      );
+
+      if (remainingIndex == -1) {
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+        setState(() => _showCompletion = true);
+      } else if (!isLast) {
+        _goToPage(safeIndex + 1, session.items.length);
       } else {
-        _goToPage(_currentIndex + 1, session.items.length);
+        _goToPage(remainingIndex, session.items.length);
       }
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('Could not save progress. Please try again.'),
+            duration: Duration(seconds: 2),
+          ),
+        );
     } finally {
       if (mounted) setState(() => _marking = false);
     }
@@ -139,15 +183,15 @@ class _DailyLearningScreenState extends ConsumerState<DailyLearningScreen> {
           );
         }
 
-        _syncInitialPage(session);
+        _scheduleInitialSync(session);
 
         if (_showCompletion) {
           return _SessionCompletedView(
-            wordsCount: session.totalCount,
-            onQuickQuiz: () {
-              context.pop();
-              context.push('/quiz/meaning');
-            },
+            wordsCount: session.completedCount > 0
+                ? session.completedCount
+                : session.totalCount,
+            onQuickQuiz: () =>
+                context.pushReplacement(AppRoutes.quiz(QuizType.meaning)),
             onReturnHome: () => context.pop(),
           );
         }
@@ -155,13 +199,20 @@ class _DailyLearningScreenState extends ConsumerState<DailyLearningScreen> {
         final safeIndex = _currentIndex.clamp(0, session.items.length - 1);
         final activeItem = session.items[safeIndex];
         final isLast = safeIndex == session.items.length - 1;
+        final remainingOthers = session.items
+            .where((i) => i.word.id != activeItem.word.id && !i.completed)
+            .length;
+        final primaryLabel = _resolvePrimaryLabel(
+          completed: activeItem.completed,
+          isLast: isLast,
+          willFinishSession: remainingOthers == 0,
+        );
 
         return Scaffold(
           body: SafeArea(
             bottom: false,
             child: Column(
               children: [
-                // Airy header with slim progress indicator
                 Padding(
                   padding: const EdgeInsets.fromLTRB(12, 6, 12, 4),
                   child: Row(
@@ -216,95 +267,75 @@ class _DailyLearningScreenState extends ConsumerState<DailyLearningScreen> {
                     ],
                   ),
                 ),
-
-                // Main word exhibit
                 Expanded(
                   child: PageView.builder(
                     controller: _pageController,
                     itemCount: session.items.length,
                     onPageChanged: (index) {
-                      setState(() => _currentIndex = index);
+                      if (mounted && index != _currentIndex) {
+                        setState(() => _currentIndex = index);
+                      }
                     },
                     itemBuilder: (context, index) {
-                      return WordReadingView(word: session.items[index].word);
+                      final word = session.items[index].word;
+                      return WordReadingView(
+                        key: ValueKey(word.id),
+                        word: word,
+                      );
                     },
                   ),
                 ),
               ],
             ),
           ),
-
-          // Translucent glassmorphic bottom dock (borderless, floating feel)
-          bottomNavigationBar: ClipRRect(
-            borderRadius: const BorderRadius.vertical(
-              top: Radius.circular(AppSpacing.radiusXl),
-            ),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: colors.card.withValues(alpha: 0.88),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.04),
-                      blurRadius: 28,
-                      offset: const Offset(0, -8),
-                    ),
-                  ],
+          bottomNavigationBar: ElaraGlassBottomBar(
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
+            child: Row(
+              children: [
+                _CircularStepButton(
+                  icon: Icons.chevron_left_rounded,
+                  tooltip: 'Previous word',
+                  onPressed: safeIndex > 0
+                      ? () => _goToPage(safeIndex - 1, session.items.length)
+                      : null,
                 ),
-                child: SafeArea(
-                  top: false,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
-                    child: Row(
-                      children: [
-                        _CircularStepButton(
-                          icon: Icons.chevron_left_rounded,
-                          tooltip: 'Previous word',
-                          onPressed: safeIndex > 0
-                              ? () => _goToPage(
-                                    safeIndex - 1,
-                                    session.items.length,
-                                  )
-                              : null,
-                        ),
-                        const SizedBox(width: AppSpacing.sm),
-                        Expanded(
-                          child: ElaraPrimaryButton(
-                            icon: activeItem.completed
-                                ? Icons.check_rounded
-                                : Icons.done_rounded,
-                            label: activeItem.completed
-                                ? (isLast ? 'Finish session' : 'Next word')
-                                : (isLast
-                                    ? 'Mark learned & finish'
-                                    : 'Mark as learned'),
-                            onPressed: _marking
-                                ? null
-                                : () => _markCurrentLearned(session),
-                          ),
-                        ),
-                        const SizedBox(width: AppSpacing.sm),
-                        _CircularStepButton(
-                          icon: Icons.chevron_right_rounded,
-                          tooltip: 'Next word',
-                          onPressed: !isLast
-                              ? () => _goToPage(
-                                    safeIndex + 1,
-                                    session.items.length,
-                                  )
-                              : null,
-                        ),
-                      ],
-                    ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: ElaraPrimaryButton(
+                    icon: activeItem.completed
+                        ? Icons.check_rounded
+                        : Icons.done_rounded,
+                    label: primaryLabel,
+                    onPressed: _marking
+                        ? null
+                        : () => _handlePrimaryAction(session),
                   ),
                 ),
-              ),
+                const SizedBox(width: AppSpacing.sm),
+                _CircularStepButton(
+                  icon: Icons.chevron_right_rounded,
+                  tooltip: 'Next word',
+                  onPressed: !isLast
+                      ? () => _goToPage(safeIndex + 1, session.items.length)
+                      : null,
+                ),
+              ],
             ),
           ),
         );
       },
     );
+  }
+
+  String _resolvePrimaryLabel({
+    required bool completed,
+    required bool isLast,
+    required bool willFinishSession,
+  }) {
+    if (completed) {
+      return willFinishSession && isLast ? 'Finish session' : 'Next word';
+    }
+    return willFinishSession ? 'Mark learned & finish' : 'Mark as learned';
   }
 }
 
@@ -401,7 +432,7 @@ class _SessionCompletedView extends ConsumerWidget {
               ),
               const SizedBox(height: AppSpacing.md),
               Text(
-                'You explored $wordsCount words today.${stats != null && stats.currentStreak > 0 ? ' Your learning streak is now ${stats.currentStreak} ${stats.currentStreak == 1 ? 'day' : 'days'}.' : ''}',
+                'You explored ${pluralize(wordsCount, 'word')} today.${stats != null && stats.currentStreak > 0 ? ' Your learning streak is now ${pluralize(stats.currentStreak, 'day')}.' : ''}',
                 style: context.textTheme.bodyMedium?.copyWith(
                   color: colors.textSecondary,
                 ),

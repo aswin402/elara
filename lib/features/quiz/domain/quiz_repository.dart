@@ -6,6 +6,7 @@ abstract interface class QuizRepository {
     required int score,
     required int totalQuestions,
     required Map<String, bool> wordOutcomes,
+    int? dailyGoal,
     DateTime? completedAt,
   });
 

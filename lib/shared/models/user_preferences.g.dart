@@ -11,17 +11,21 @@ _UserPreferences _$UserPreferencesFromJson(Map<String, dynamic> json) =>
       onboardingCompleted: json['onboardingCompleted'] as bool? ?? false,
       englishLevel:
           $enumDecodeNullable(_$DifficultyLevelEnumMap, json['englishLevel']) ??
-              DifficultyLevel.intermediate,
+          DifficultyLevel.intermediate,
       dailyWordGoal: (json['dailyWordGoal'] as num?)?.toInt() ?? 5,
       primaryGoal:
           $enumDecodeNullable(_$LearningGoalEnumMap, json['primaryGoal']) ??
-              LearningGoal.everydayCommunication,
-      interestCategoryIds: (json['interestCategoryIds'] as List<dynamic>?)
+          LearningGoal.everydayCommunication,
+      interestCategoryIds:
+          (json['interestCategoryIds'] as List<dynamic>?)
               ?.map((e) => e as String)
               .toList() ??
           const [],
-      themePreference: $enumDecodeNullable(
-              _$ThemePreferenceEnumMap, json['themePreference']) ??
+      themePreference:
+          $enumDecodeNullable(
+            _$ThemePreferenceEnumMap,
+            json['themePreference'],
+          ) ??
           ThemePreference.system,
       notificationsEnabled: json['notificationsEnabled'] as bool? ?? false,
       reminderHour: (json['reminderHour'] as num?)?.toInt() ?? 9,

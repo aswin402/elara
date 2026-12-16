@@ -1,7 +1,17 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_spacing.dart';
+import '../utils/word_text_matcher.dart';
+
+/// Shared grammatical pluralization helper to avoid ad-hoc ternaries and
+/// `"1 words"` bugs across screens.
+String pluralize(int count, String singular, [String? plural]) {
+  final word = count == 1 ? singular : (plural ?? '${singular}s');
+  return '$count $word';
+}
 
 /// Tonal surface tier following "The Lexical Curator" No-Line architecture.
 enum ElaraSurfaceTier {
@@ -27,6 +37,7 @@ class ElaraCard extends StatelessWidget {
     this.backgroundColor,
     this.borderColor,
     this.borderRadius = AppSpacing.radiusLg,
+    this.showShadow,
   });
 
   final Widget child;
@@ -36,6 +47,7 @@ class ElaraCard extends StatelessWidget {
   final Color? backgroundColor;
   final Color? borderColor;
   final double borderRadius;
+  final bool? showShadow;
 
   @override
   Widget build(BuildContext context) {
@@ -49,11 +61,10 @@ class ElaraCard extends StatelessWidget {
           ElaraSurfaceTier.mid => colors.surfaceMid,
         };
 
-    final shadows = (tier == ElaraSurfaceTier.elevated && backgroundColor == null)
-        ? colors.ambientShadow
-        : const <BoxShadow>[];
+    final shouldShadow = showShadow ?? (tier == ElaraSurfaceTier.elevated);
+    final shadows = shouldShadow ? colors.ambientShadow : const <BoxShadow>[];
 
-    return DecoratedBox(
+    final card = DecoratedBox(
       decoration: BoxDecoration(
         color: bg,
         borderRadius: radius,
@@ -75,6 +86,118 @@ class ElaraCard extends StatelessWidget {
             : Padding(padding: padding, child: child),
       ),
     );
+
+    if (onTap == null) return card;
+    return Semantics(button: true, child: card);
+  }
+}
+
+/// Unified frosted-glass bottom action bar shared across full-screen flows
+/// (Daily Learning, Word Detail, Quiz, Revision Session, Bookmark Review).
+class ElaraGlassBottomBar extends StatelessWidget {
+  const ElaraGlassBottomBar({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.fromLTRB(
+      AppSpacing.screenHorizontal,
+      AppSpacing.sm,
+      AppSpacing.screenHorizontal,
+      AppSpacing.md,
+    ),
+  });
+
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.elaraColors;
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(
+        top: Radius.circular(AppSpacing.radiusXl),
+      ),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: colors.card.withValues(alpha: 0.88),
+            boxShadow: colors.dockShadow,
+          ),
+          child: SafeArea(
+            top: false,
+            child: Padding(padding: padding, child: child),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Renders text with soft book-highlighter accenting on target-word matches
+/// using [WordTextMatcher] and [Text.rich] (honoring OS Dynamic Type scaling).
+class ElaraHighlightedText extends StatelessWidget {
+  const ElaraHighlightedText({
+    super.key,
+    required this.text,
+    required this.targetWord,
+    required this.baseStyle,
+    required this.highlightStyle,
+    this.prefix = '',
+    this.suffix = '',
+  });
+
+  final String text;
+  final String targetWord;
+  final TextStyle baseStyle;
+  final TextStyle highlightStyle;
+  final String prefix;
+  final String suffix;
+
+  @override
+  Widget build(BuildContext context) {
+    final matched = WordTextMatcher.matchSpans(
+      text: text,
+      targetWord: targetWord,
+    );
+    final display = matched.displayText;
+
+    final children = <TextSpan>[
+      if (prefix.isNotEmpty) TextSpan(text: prefix, style: baseStyle),
+    ];
+
+    if (matched.spans.isEmpty) {
+      children.add(TextSpan(text: display, style: baseStyle));
+    } else {
+      var cursor = 0;
+      for (final span in matched.spans) {
+        if (span.start > cursor) {
+          children.add(
+            TextSpan(
+              text: display.substring(cursor, span.start),
+              style: baseStyle,
+            ),
+          );
+        }
+        children.add(
+          TextSpan(
+            text: display.substring(span.start, span.end),
+            style: highlightStyle,
+          ),
+        );
+        cursor = span.end;
+      }
+      if (cursor < display.length) {
+        children.add(
+          TextSpan(text: display.substring(cursor), style: baseStyle),
+        );
+      }
+    }
+
+    if (suffix.isNotEmpty) {
+      children.add(TextSpan(text: suffix, style: baseStyle));
+    }
+
+    return Text.rich(TextSpan(children: children));
   }
 }
 
@@ -266,12 +389,16 @@ class ElaraPillBadge extends StatelessWidget {
             Icon(icon, size: 14, color: fg),
             const SizedBox(width: 6),
           ],
-          Text(
-            label,
-            style: context.textTheme.bodySmall?.copyWith(
-              color: fg,
-              fontWeight: FontWeight.w500,
-              fontSize: 13,
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: context.textTheme.bodySmall?.copyWith(
+                color: fg,
+                fontWeight: FontWeight.w500,
+                fontSize: 13,
+              ),
             ),
           ),
         ],

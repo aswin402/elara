@@ -19,15 +19,42 @@ class ElaraApp extends ConsumerStatefulWidget {
   ConsumerState<ElaraApp> createState() => _ElaraAppState();
 }
 
-class _ElaraAppState extends ConsumerState<ElaraApp> {
+class _ElaraAppState extends ConsumerState<ElaraApp>
+    with WidgetsBindingObserver {
+  StreamSubscription<bool>? _connectivitySub;
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     if (widget.enableBackgroundSync) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
         unawaited(_runQuietBackgroundSync());
+        _connectivitySub = ref
+            .read(networkInfoProvider)
+            .onConnectivityChanged
+            .listen((connected) {
+          if (connected && mounted) {
+            unawaited(_runQuietBackgroundSync());
+          }
+        });
       });
     }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && widget.enableBackgroundSync) {
+      unawaited(_runQuietBackgroundSync());
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    unawaited(_connectivitySub?.cancel());
+    super.dispose();
   }
 
   /// Checks for remote content updates silently after local UI is already live.

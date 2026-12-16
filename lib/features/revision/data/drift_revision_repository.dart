@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import '../../../app/constants/app_constants.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/utils/date_utils.dart';
 import '../../../shared/models/vocabulary_models.dart';
@@ -21,7 +22,7 @@ class DriftRevisionRepository implements RevisionRepository {
   @override
   Future<RevisionOverview> getOverview({DateTime? now}) async {
     final current = now ?? DateTime.now();
-    final rows = await _db.select(_db.userProgressTable).get();
+    final rows = await _loadActiveProgressRows();
 
     var due = 0;
     var forgotten = 0;
@@ -38,8 +39,7 @@ class DriftRevisionRepository implements RevisionRepository {
       if (_isDifficult(p)) {
         difficult++;
       }
-      if (p.status == LearningStatus.learned.dbValue ||
-          p.status == LearningStatus.mastered.dbValue) {
+      if (LearningStatus.fromString(p.status).isLearned) {
         learned++;
       }
     }
@@ -58,7 +58,7 @@ class DriftRevisionRepository implements RevisionRepository {
     DateTime? now,
   }) async {
     final current = now ?? DateTime.now();
-    final rows = await _db.select(_db.userProgressTable).get();
+    final rows = await _loadActiveProgressRows();
 
     final filtered = switch (bucket) {
       RevisionBucket.due => rows
@@ -72,15 +72,14 @@ class DriftRevisionRepository implements RevisionRepository {
       RevisionBucket.difficult => rows.where(_isDifficult).toList()
         ..sort((a, b) => a.easeFactor.compareTo(b.easeFactor)),
       RevisionBucket.learned => rows
-          .where(
-            (p) =>
-                p.status == LearningStatus.learned.dbValue ||
-                p.status == LearningStatus.mastered.dbValue,
-          )
+          .where((p) => LearningStatus.fromString(p.status).isLearned)
           .toList()
         ..sort((a, b) {
-          final da = a.lastReviewedAt ?? DateTime(2000);
-          final db = b.lastReviewedAt ?? DateTime(2000);
+          final da = a.lastReviewedAt;
+          final db = b.lastReviewedAt;
+          if (da == null && db == null) return a.wordId.compareTo(b.wordId);
+          if (da == null) return -1;
+          if (db == null) return 1;
           return da.compareTo(db);
         }),
     };
@@ -91,14 +90,36 @@ class DriftRevisionRepository implements RevisionRepository {
     );
   }
 
+  /// Joins against `words` and `categories` so soft-deleted or unpublished
+  /// entries never inflate revision counts or appear in review sessions.
+  Future<List<UserProgressTableData>> _loadActiveProgressRows() async {
+    final joined = _db.select(_db.userProgressTable).join([
+      innerJoin(
+        _db.words,
+        _db.words.id.equalsExp(_db.userProgressTable.wordId) &
+            _db.words.published.equals(true) &
+            _db.words.deletedAt.isNull(),
+      ),
+      innerJoin(
+        _db.categories,
+        _db.categories.id.equalsExp(_db.words.categoryId) &
+            _db.categories.deletedAt.isNull(),
+      ),
+    ]);
+    final rows = await joined.get();
+    return rows.map((r) => r.readTable(_db.userProgressTable)).toList();
+  }
+
   bool _isForgotten(UserProgressTableData p) {
     return p.incorrectCount > 0 &&
-        (p.status == LearningStatus.learning.dbValue || p.confidence <= 1);
+        (LearningStatus.fromString(p.status) == LearningStatus.learning ||
+            p.confidence <= ReviewConfidence.forgot.score);
   }
 
   bool _isDifficult(UserProgressTableData p) {
-    return p.easeFactor < 2.25 ||
-        p.confidence <= 2 ||
+    final cfg = _engine.config;
+    return p.easeFactor < cfg.difficultEaseThreshold ||
+        p.confidence <= cfg.difficultConfidenceThreshold ||
         (p.incorrectCount > 0 && p.incorrectCount >= p.correctCount);
   }
 
@@ -106,38 +127,40 @@ class DriftRevisionRepository implements RevisionRepository {
   Future<SpacedRepetitionUpdate> recordReview({
     required String wordId,
     required ReviewConfidence rating,
+    int? dailyGoal,
     DateTime? now,
   }) async {
     final current = now ?? DateTime.now();
     final dateKey = ElaraDateUtils.toLocalDateKey(current);
 
-    final existing = await (_db.select(_db.userProgressTable)
-          ..where((t) => t.wordId.equals(wordId)))
-        .getSingleOrNull();
+    // Read & write inside a single transaction to eliminate TOCTOU races.
+    return _db.transaction(() async {
+      final existing = await (_db.select(_db.userProgressTable)
+            ..where((t) => t.wordId.equals(wordId)))
+          .getSingleOrNull();
 
-    final prevModel = existing == null
-        ? null
-        : WordProgressModel(
-            wordId: existing.wordId,
-            status: LearningStatus.fromString(existing.status),
-            reviewCount: existing.reviewCount,
-            correctCount: existing.correctCount,
-            incorrectCount: existing.incorrectCount,
-            confidence: existing.confidence,
-            easeFactor: existing.easeFactor,
-            intervalDays: existing.intervalDays,
-            learnedAt: existing.learnedAt,
-            lastReviewedAt: existing.lastReviewedAt,
-            nextReviewAt: existing.nextReviewAt,
-          );
+      final prevModel = existing == null
+          ? null
+          : WordProgressModel(
+              wordId: existing.wordId,
+              status: LearningStatus.fromString(existing.status),
+              reviewCount: existing.reviewCount,
+              correctCount: existing.correctCount,
+              incorrectCount: existing.incorrectCount,
+              confidence: existing.confidence,
+              easeFactor: existing.easeFactor,
+              intervalDays: existing.intervalDays,
+              learnedAt: existing.learnedAt,
+              lastReviewedAt: existing.lastReviewedAt,
+              nextReviewAt: existing.nextReviewAt,
+            );
 
-    final update = _engine.schedule(
-      previous: prevModel,
-      rating: rating,
-      reviewedAt: current,
-    );
+      final update = _engine.schedule(
+        previous: prevModel,
+        rating: rating,
+        reviewedAt: current,
+      );
 
-    await _db.transaction(() async {
       await _db.into(_db.userProgressTable).insertOnConflictUpdate(
             UserProgressTableCompanion.insert(
               id: existing?.id ?? 'up_$wordId',
@@ -166,12 +189,16 @@ class DriftRevisionRepository implements RevisionRepository {
               wordsReviewed: Value((activity?.wordsReviewed ?? 0) + 1),
               quizzesCompleted: Value(activity?.quizzesCompleted ?? 0),
               goalMet: Value(activity?.goalMet ?? false),
-              goalTarget: Value(activity?.goalTarget ?? 5),
+              goalTarget: Value(
+                activity?.goalTarget ??
+                    dailyGoal ??
+                    AppConstants.defaultDailyGoal,
+              ),
               updatedAt: Value(current),
             ),
           );
-    });
 
-    return update;
+      return update;
+    });
   }
 }

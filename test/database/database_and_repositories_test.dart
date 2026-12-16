@@ -161,6 +161,45 @@ void main() {
       expect(stats.quizAccuracy, closeTo(80.0, 0.1));
       expect(stats.bookmarkCount, 1);
     });
+
+    test('escapes SQLite LIKE wildcards (% and _) in search queries', () async {
+      final percentMatches = await vocabRepo.searchWords(query: '%');
+      final underscoreMatches = await vocabRepo.searchWords(query: '_');
+      expect(percentMatches, isEmpty);
+      expect(underscoreMatches, isEmpty);
+    });
+
+    test('handles >1000 IDs in getWordDetailsByIds via chunking without SQLite error', () async {
+      final ids = List<String>.generate(
+        1100,
+        (i) => i == 0 ? 'word_001' : 'missing_word_$i',
+      );
+      final details = await vocabRepo.getWordDetailsByIds(ids);
+      expect(details.length, 1);
+      expect(details.first.id, 'word_001');
+    });
+
+    test('saveQuizResult supports rapid calls at identical timestamp via UUID PKs', () async {
+      final sameMoment = DateTime(2026, 12, 16, 10, 0, 0);
+      await quizRepo.saveQuizResult(
+        quizType: QuizType.meaning,
+        score: 5,
+        totalQuestions: 5,
+        wordOutcomes: {'word_001': true},
+        dailyGoal: 5,
+        completedAt: sameMoment,
+      );
+      await quizRepo.saveQuizResult(
+        quizType: QuizType.meaning,
+        score: 4,
+        totalQuestions: 5,
+        wordOutcomes: {'word_002': true},
+        dailyGoal: 5,
+        completedAt: sameMoment,
+      );
+      final recent = await quizRepo.getRecentResults();
+      expect(recent.length, 2);
+    });
   });
 
   group('Database migration v1 -> v2 (Scenario 7)', () {

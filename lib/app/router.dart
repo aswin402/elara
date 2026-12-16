@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../core/widgets/elara_widgets.dart';
 import '../features/bookmarks/presentation/bookmark_review_screen.dart';
 import '../features/bookmarks/presentation/bookmarks_screen.dart';
 import '../features/explore/presentation/explore_screen.dart';
@@ -20,21 +21,60 @@ import '../features/revision/presentation/revision_session_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/vocabulary/presentation/word_detail_screen.dart';
 import '../shared/providers/app_providers.dart';
+import 'constants/app_routes.dart';
 import 'theme/app_colors.dart';
 import 'theme/app_spacing.dart';
 
-final _rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
-
 final appRouterProvider = Provider<GoRouter>((ref) {
-  final initialOnboardingDone =
-      ref.read(userPreferencesProvider).onboardingCompleted;
+  final rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'elara_root');
+  final onboardingNotifier = ValueNotifier<bool>(
+    ref.read(userPreferencesProvider).onboardingCompleted,
+  );
 
-  return GoRouter(
-    navigatorKey: _rootNavigatorKey,
-    initialLocation: initialOnboardingDone ? '/home' : '/onboarding',
+  ref.listen<bool>(
+    userPreferencesProvider.select((p) => p.onboardingCompleted),
+    (_, completed) => onboardingNotifier.value = completed,
+  );
+
+  final router = GoRouter(
+    navigatorKey: rootNavigatorKey,
+    initialLocation:
+        onboardingNotifier.value ? AppRoutes.home : AppRoutes.onboarding,
+    refreshListenable: onboardingNotifier,
+    redirect: (context, state) {
+      final done = onboardingNotifier.value;
+      final location = state.matchedLocation;
+
+      if (location == AppRoutes.root) {
+        return done ? AppRoutes.home : AppRoutes.onboarding;
+      }
+      if (!done && location != AppRoutes.onboarding) {
+        return AppRoutes.onboarding;
+      }
+      if (done && location == AppRoutes.onboarding) {
+        return AppRoutes.home;
+      }
+      return null;
+    },
+    errorBuilder: (context, state) => Scaffold(
+      body: SafeArea(
+        child: ElaraEmptyState(
+          icon: Icons.explore_off_outlined,
+          title: 'Page not found',
+          subtitle: 'This reading path is unavailable.',
+          actionLabel: 'Return home',
+          onAction: () => context.go(AppRoutes.home),
+        ),
+      ),
+    ),
     routes: [
       GoRoute(
-        path: '/onboarding',
+        path: AppRoutes.root,
+        redirect: (_, __) =>
+            onboardingNotifier.value ? AppRoutes.home : AppRoutes.onboarding,
+      ),
+      GoRoute(
+        path: AppRoutes.onboarding,
         builder: (context, state) => const OnboardingScreen(),
       ),
       StatefulShellRoute.indexedStack(
@@ -45,7 +85,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: '/home',
+                path: AppRoutes.home,
                 builder: (context, state) => const HomeScreen(),
               ),
             ],
@@ -53,7 +93,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: '/explore',
+                path: AppRoutes.explore,
                 builder: (context, state) => const ExploreScreen(),
               ),
             ],
@@ -61,7 +101,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: '/revision',
+                path: AppRoutes.revision,
                 builder: (context, state) => const RevisionHubScreen(),
               ),
             ],
@@ -69,7 +109,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: '/profile',
+                path: AppRoutes.profile,
                 builder: (context, state) => const ProfileScreen(),
               ),
             ],
@@ -77,56 +117,61 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         ],
       ),
       GoRoute(
-        path: '/learn',
-        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.learn,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) => const DailyLearningScreen(),
       ),
       GoRoute(
-        path: '/word/:wordId',
-        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.wordDetailPattern,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) => WordDetailScreen(
-          wordId: state.pathParameters['wordId']!,
+          wordId: Uri.decodeComponent(state.pathParameters['id'] ?? ''),
         ),
       ),
       GoRoute(
-        path: '/bookmarks',
-        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.bookmarks,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) => const BookmarksScreen(),
       ),
       GoRoute(
-        path: '/bookmarks/review',
-        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.bookmarksReview,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) => const BookmarkReviewScreen(),
       ),
       GoRoute(
-        path: '/revision/session/:bucket',
-        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.revisionSessionPattern,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) {
-          final raw = state.pathParameters['bucket'] ?? 'due';
-          final bucket = RevisionBucket.values.firstWhere(
-            (b) => b.name == raw,
-            orElse: () => RevisionBucket.due,
+          final bucket = RevisionBucket.fromString(
+            state.pathParameters['bucket'] ?? '',
           );
           return RevisionSessionScreen(bucket: bucket);
         },
       ),
       GoRoute(
-        path: '/quiz/:type',
-        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.quizPattern,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) {
           final type = QuizType.fromString(
-            state.pathParameters['type'] ?? 'meaning',
+            state.pathParameters['type'] ?? '',
           );
           return QuizScreen(quizType: type);
         },
       ),
       GoRoute(
-        path: '/settings',
-        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.settings,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) => const SettingsScreen(),
       ),
     ],
   );
+
+  ref.onDispose(() {
+    router.dispose();
+    onboardingNotifier.dispose();
+  });
+
+  return router;
 });
 
 /// Floating glassmorphic bottom navigation bar with pill-shaped book-highlighter
@@ -138,8 +183,8 @@ class _ElaraNavigationShell extends StatelessWidget {
 
   static const _items = [
     (Icons.home_outlined, Icons.home_rounded, 'Home'),
-    (Icons.search_rounded, Icons.search_rounded, 'Explore'),
-    (Icons.history_rounded, Icons.history_rounded, 'Revision'),
+    (Icons.search_outlined, Icons.search_rounded, 'Explore'),
+    (Icons.history_outlined, Icons.history_rounded, 'Revision'),
     (Icons.person_outline_rounded, Icons.person_rounded, 'Profile'),
   ];
 
@@ -162,34 +207,33 @@ class _ElaraNavigationShell extends StatelessWidget {
               borderRadius: const BorderRadius.vertical(
                 top: Radius.circular(AppSpacing.radiusXl),
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.04),
-                  blurRadius: 32,
-                  offset: const Offset(0, -10),
-                ),
-              ],
+              boxShadow: colors.dockShadow,
             ),
             child: SafeArea(
               top: false,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.sm,
+                  vertical: 10,
+                ),
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
                     for (var i = 0; i < _items.length; i++)
-                      _GlassNavItem(
-                        icon: _items[i].$1,
-                        selectedIcon: _items[i].$2,
-                        label: _items[i].$3,
-                        selected: navigationShell.currentIndex == i,
-                        onTap: () {
-                          HapticFeedback.selectionClick();
-                          navigationShell.goBranch(
-                            i,
-                            initialLocation: i == navigationShell.currentIndex,
-                          );
-                        },
+                      Expanded(
+                        child: _GlassNavItem(
+                          icon: _items[i].$1,
+                          selectedIcon: _items[i].$2,
+                          label: _items[i].$3,
+                          selected: navigationShell.currentIndex == i,
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            navigationShell.goBranch(
+                              i,
+                              initialLocation:
+                                  i == navigationShell.currentIndex,
+                            );
+                          },
+                        ),
                       ),
                   ],
                 ),
@@ -226,37 +270,44 @@ class _GlassNavItem extends StatelessWidget {
       button: true,
       label: label,
       excludeSemantics: true,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-        child: AnimatedContainer(
-          duration: AppSpacing.motion(context, AppSpacing.motionFast),
-          curve: Curves.easeOut,
-          constraints: const BoxConstraints(minWidth: 68, minHeight: 50),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-          decoration: BoxDecoration(
-            color: selected ? colors.accentSoft : Colors.transparent,
-            borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                selected ? selectedIcon : icon,
-                size: 22,
-                color: selected ? colors.onAccentSoft : colors.outline,
-              ),
-              const SizedBox(height: 3),
-              Text(
-                label,
-                style: context.textTheme.labelSmall?.copyWith(
-                  fontSize: 10.5,
-                  letterSpacing: 0.4,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+          child: AnimatedContainer(
+            duration: AppSpacing.motion(context, AppSpacing.motionFast),
+            curve: Curves.easeOut,
+            constraints: const BoxConstraints(
+              minHeight: AppSpacing.minTouchTarget,
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 7),
+            decoration: BoxDecoration(
+              color: selected ? colors.accentSoft : Colors.transparent,
+              borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  selected ? selectedIcon : icon,
+                  size: 22,
                   color: selected ? colors.onAccentSoft : colors.outline,
                 ),
-              ),
-            ],
+                const SizedBox(height: 3),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.textTheme.labelSmall?.copyWith(
+                    fontSize: 10.5,
+                    letterSpacing: 0.4,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    color: selected ? colors.onAccentSoft : colors.outline,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

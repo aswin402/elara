@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/constants/app_constants.dart';
+import '../../../app/constants/app_routes.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../../core/widgets/elara_widgets.dart';
@@ -24,10 +26,15 @@ class ProfileScreen extends ConsumerWidget {
         child: RefreshIndicator(
           color: colors.accent,
           onRefresh: () async {
-            bumpDataRefresh(ref);
-            await ref.read(progressStatsProvider.future);
+            try {
+              bumpDataRefresh(ref);
+              await ref.read(progressStatsProvider.future);
+            } catch (_) {
+              // Error state is rendered by progressStatsProvider.
+            }
           },
           child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.screenHorizontal,
               AppSpacing.md,
@@ -44,7 +51,7 @@ class ProfileScreen extends ConsumerWidget {
                         Text('Profile', style: context.textTheme.displayMedium),
                         const SizedBox(height: 4),
                         Text(
-                          '${prefs.englishLevel.label} · ${prefs.dailyWordGoal} words daily',
+                          '${prefs.englishLevel.label} · ${pluralize(prefs.dailyWordGoal, 'word')} daily',
                           style: context.textTheme.bodySmall,
                         ),
                       ],
@@ -55,7 +62,7 @@ class ProfileScreen extends ConsumerWidget {
                     shape: const CircleBorder(),
                     clipBehavior: Clip.antiAlias,
                     child: IconButton(
-                      onPressed: () => context.push('/settings'),
+                      onPressed: () => context.push(AppRoutes.settings),
                       icon: const Icon(Icons.tune_rounded, size: 20),
                       tooltip: 'Settings',
                     ),
@@ -63,7 +70,6 @@ class ProfileScreen extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: AppSpacing.xl),
-
               statsAsync.when(
                 skipLoadingOnReload: true,
                 skipLoadingOnRefresh: true,
@@ -105,7 +111,9 @@ class ProfileScreen extends ConsumerWidget {
                           child: _StatCard(
                             label: 'Words learned',
                             value: '${stats.totalWordsLearned}',
-                            unit: 'of ${stats.totalCatalogWords}',
+                            unit: stats.totalWordsMastered > 0
+                                ? '${stats.totalWordsMastered} mastered'
+                                : 'of ${stats.totalCatalogWords}',
                           ),
                         ),
                         const SizedBox(width: AppSpacing.sm),
@@ -129,7 +137,11 @@ class ProfileScreen extends ConsumerWidget {
                                 : '${stats.quizAccuracy.round()}%',
                             unit: stats.totalQuizzesCompleted == 0
                                 ? 'no quizzes yet'
-                                : '${stats.totalQuizzesCompleted} ${stats.totalQuizzesCompleted == 1 ? 'quiz' : 'quizzes'}',
+                                : pluralize(
+                                    stats.totalQuizzesCompleted,
+                                    'quiz',
+                                    'quizzes',
+                                  ),
                           ),
                         ),
                         const SizedBox(width: AppSpacing.sm),
@@ -137,16 +149,15 @@ class ProfileScreen extends ConsumerWidget {
                           child: _StatCard(
                             label: 'Consistency',
                             value: '${stats.consistencyPercent.round()}%',
-                            unit: 'last 14 days',
+                            unit:
+                                'recent ${AppConstants.consistencyWindowDays}d',
                           ),
                         ),
                       ],
                     ),
-
                     const SizedBox(height: AppSpacing.lg),
                     _WeeklyActivityChart(stats: stats),
                     const SizedBox(height: AppSpacing.xl),
-
                     const ElaraSectionLabel('Library & Preferences'),
                     const SizedBox(height: AppSpacing.sm),
                     ElaraCard(
@@ -158,17 +169,18 @@ class ProfileScreen extends ConsumerWidget {
                             icon: Icons.bookmarks_outlined,
                             title: 'Saved bookmarks',
                             trailing: '${stats.bookmarkCount}',
-                            onTap: () => context.push('/bookmarks'),
+                            onTap: () => context.push(AppRoutes.bookmarks),
                           ),
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 20),
-                            child: Container(height: 1, color: colors.surfaceMid),
+                            child:
+                                Container(height: 1, color: colors.surfaceMid),
                           ),
                           _NavRow(
                             icon: Icons.tune_rounded,
                             title: 'Settings & synchronization',
                             trailing: prefs.themePreference.label,
-                            onTap: () => context.push('/settings'),
+                            onTap: () => context.push(AppRoutes.settings),
                           ),
                         ],
                       ),
@@ -210,6 +222,8 @@ class _StatCard extends StatelessWidget {
         children: [
           Text(
             label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: context.textTheme.bodySmall?.copyWith(
               color: highlight ? colors.onAccentSoft : colors.textSecondary,
             ),
@@ -219,11 +233,18 @@ class _StatCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
-              Text(
-                value,
-                style: context.textTheme.displaySmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: highlight ? colors.onAccentSoft : colors.textPrimary,
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    value,
+                    style: context.textTheme.displaySmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color:
+                          highlight ? colors.onAccentSoft : colors.textPrimary,
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(width: 6),
@@ -235,6 +256,7 @@ class _StatCard extends StatelessWidget {
                         ? colors.onAccentSoft.withValues(alpha: 0.85)
                         : colors.textSecondary,
                   ),
+                  maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
@@ -251,9 +273,30 @@ class _WeeklyActivityChart extends StatelessWidget {
 
   final ProgressStats stats;
 
+  static const double _barTrackHeight = 68.0;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.elaraColors;
+
+    if (stats.weeklyActivity.isEmpty) {
+      return ElaraCard(
+        tier: ElaraSurfaceTier.elevated,
+        padding: const EdgeInsets.all(22),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const ElaraAccentHeading('Weekly Activity'),
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              'Complete your first daily word to start tracking activity.',
+              style: context.textTheme.bodySmall,
+            ),
+          ],
+        ),
+      );
+    }
+
     final maxTouches = stats.weeklyActivity
         .map((d) => d.totalTouches)
         .fold<int>(stats.dailyGoal, (a, b) => a > b ? a : b);
@@ -266,67 +309,74 @@ class _WeeklyActivityChart extends StatelessWidget {
         children: [
           const ElaraAccentHeading('Weekly Activity'),
           const SizedBox(height: AppSpacing.lg),
-          SizedBox(
-            height: 112,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: stats.weeklyActivity.map((day) {
-                final ratio = maxTouches == 0
-                    ? 0.0
-                    : (day.totalTouches / maxTouches).clamp(0.0, 1.0);
-                final barHeight = day.totalTouches == 0
-                    ? 8.0
-                    : (16.0 + ratio * 62.0);
-                return Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      if (day.totalTouches > 0)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 4),
-                          child: Text(
-                            '${day.totalTouches}',
-                            style: context.textTheme.labelSmall?.copyWith(
-                              letterSpacing: 0,
-                            ),
+          // Unconstrained outer height with a dedicated fixed bar track so count
+          // and weekday labels never clip or overflow at any OS font scale.
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: stats.weeklyActivity.map((day) {
+              final ratio = maxTouches == 0
+                  ? 0.0
+                  : (day.totalTouches / maxTouches).clamp(0.0, 1.0);
+              final barHeight = day.totalTouches == 0
+                  ? 8.0
+                  : (14.0 + ratio * (_barTrackHeight - 14.0));
+              final barColor = _barColorFor(day, colors);
+              return Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      day.totalTouches > 0 ? '${day.totalTouches}' : '',
+                      maxLines: 1,
+                      style: context.textTheme.labelSmall?.copyWith(
+                        letterSpacing: 0,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    SizedBox(
+                      height: _barTrackHeight,
+                      child: Align(
+                        alignment: Alignment.bottomCenter,
+                        child: AnimatedContainer(
+                          duration: AppSpacing.motion(
+                            context,
+                            AppSpacing.motionNormal,
+                          ),
+                          width: 22,
+                          height: barHeight,
+                          decoration: BoxDecoration(
+                            color: barColor,
+                            borderRadius:
+                                BorderRadius.circular(AppSpacing.radiusPill),
                           ),
                         ),
-                      AnimatedContainer(
-                        duration: AppSpacing.motion(
-                          context,
-                          AppSpacing.motionNormal,
-                        ),
-                        width: 22,
-                        height: barHeight,
-                        decoration: BoxDecoration(
-                          color: day.goalMet
-                              ? colors.accent
-                              : day.totalTouches > 0
-                                  ? colors.accentSoft
-                                  : colors.surfaceMid,
-                          borderRadius:
-                              BorderRadius.circular(AppSpacing.radiusPill),
-                        ),
                       ),
-                      const SizedBox(height: 8),
-                      Text(
-                        day.weekdayLabel,
-                        style: context.textTheme.labelSmall?.copyWith(
-                          letterSpacing: 0.4,
-                          color: day.isToday
-                              ? colors.textPrimary
-                              : colors.outline,
-                        ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      day.weekdayLabel,
+                      maxLines: 1,
+                      style: context.textTheme.labelSmall?.copyWith(
+                        letterSpacing: 0.4,
+                        color: day.isToday
+                            ? colors.textPrimary
+                            : colors.outline,
                       ),
-                    ],
-                  ),
-                );
-              }).toList(),
-            ),
+                    ),
+                  ],
+                ),
+              );
+            }).toList(),
           ),
         ],
       ),
     );
+  }
+
+  Color _barColorFor(DayActivityPoint day, ElaraColors colors) {
+    if (day.goalMet) return colors.accent;
+    if (day.totalTouches > 0) return colors.accentSoft;
+    return colors.surfaceMid;
   }
 }
 

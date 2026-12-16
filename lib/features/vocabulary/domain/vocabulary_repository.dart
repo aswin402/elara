@@ -3,9 +3,15 @@ import '../../../shared/models/vocabulary_models.dart';
 abstract interface class VocabularyRepository {
   Future<List<CategoryModel>> getCategories();
 
-  Future<WordDetailModel?> getWordDetail(String wordId);
+  Future<WordDetailModel?> getWordDetail(
+    String wordId, {
+    bool includeUnpublished = false,
+  });
 
-  Future<List<WordDetailModel>> getWordDetailsByIds(List<String> wordIds);
+  Future<List<WordDetailModel>> getWordDetailsByIds(
+    List<String> wordIds, {
+    bool includeUnpublished = false,
+  });
 
   Future<List<WordSummaryModel>> searchWords({
     String? query,

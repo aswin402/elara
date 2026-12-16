@@ -30,11 +30,17 @@ enum QuizType {
   final String title;
   final String subtitle;
 
+  /// True when the question prompt is a full sentence/note rather than a single
+  /// display vocabulary word.
+  bool get usesSentencePrompt =>
+      this == QuizType.fillInBlank || this == QuizType.correctUsage;
+
   static QuizType fromString(String value) {
-    return QuizType.values.firstWhere(
-      (q) => q.name == value,
-      orElse: () => QuizType.meaning,
-    );
+    final normalized = value.trim();
+    for (final q in QuizType.values) {
+      if (q.name == normalized) return q;
+    }
+    return QuizType.meaning;
   }
 }
 
@@ -68,6 +74,16 @@ class MatchPairItem {
   final String wordId;
   final String word;
   final String meaning;
+}
+
+class MatchQuizRound {
+  const MatchQuizRound({
+    required this.pairs,
+    required this.shuffledMeanings,
+  });
+
+  final List<MatchPairItem> pairs;
+  final List<MatchPairItem> shuffledMeanings;
 }
 
 class QuizResultSummary {

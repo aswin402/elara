@@ -7,6 +7,21 @@ import '../../../shared/models/vocabulary_models.dart';
 import '../../vocabulary/domain/vocabulary_repository.dart';
 import '../domain/daily_learning_repository.dart';
 
+/// Scoring weights governing offline daily word curation.
+abstract final class _DailySelectionWeights {
+  static const int statusNew = 1000;
+  static const int statusLearning = 500;
+  static const int statusLearned = 100;
+  static const int exactDifficulty = 200;
+  static const int adjacentDifficulty = 100;
+  static const int preferredCategory = 80;
+
+  /// Staleness bonus per day since last shown/reviewed (capped) so completed
+  /// catalogs rotate smoothly instead of repeating the same 5 words forever.
+  static const int maxRecencyBonus = 180;
+  static const int recencyBonusPerDay = 6;
+}
+
 class DriftDailyLearningRepository implements DailyLearningRepository {
   DriftDailyLearningRepository(this._db, this._vocabularyRepo);
 
@@ -22,38 +37,33 @@ class DriftDailyLearningRepository implements DailyLearningRepository {
     final dateKey = ElaraDateUtils.toLocalDateKey(current);
     final goal = preferences.dailyWordGoal.clamp(1, 20);
 
-    var lessons = await (_db.select(_db.dailyLessons)
-          ..where((t) => t.date.equals(dateKey))
-          ..orderBy([(t) => OrderingTerm.asc(t.position)]))
-        .get();
+    var lessons = await _loadValidLessonsForDate(dateKey);
 
-    // Remove unpublished / deleted words from today's queue if any were soft-deleted via sync.
-    final publishedRows = await (_db.select(_db.words)
-          ..where((t) => t.published.equals(true) & t.deletedAt.isNull()))
-        .get();
-    final publishedMap = {for (final w in publishedRows) w.id: w};
+    // Only scan candidate words if today's lesson queue actually needs more words.
+    if (lessons.length < goal) {
+      final allPublished = await _loadActivePublishedWords();
+      if (allPublished.isNotEmpty) {
+        final existingIds = lessons.map((l) => l.wordId).toSet();
+        final needed = goal - lessons.length;
+        final selected = await _selectCandidateWords(
+          allPublished: allPublished,
+          excludeWordIds: existingIds,
+          preferences: preferences,
+          todayKey: dateKey,
+          count: needed,
+        );
 
-    lessons = lessons.where((l) => publishedMap.containsKey(l.wordId)).toList();
+        final startPos = lessons.isEmpty
+            ? 0
+            : lessons.map((l) => l.position).reduce((a, b) => a > b ? a : b) +
+                1;
 
-    // Generate or top up today's lesson to match the user's daily word goal.
-    if (lessons.length < goal && publishedRows.isNotEmpty) {
-      final existingIds = lessons.map((l) => l.wordId).toSet();
-      final needed = goal - lessons.length;
-      final selected = await _selectCandidateWords(
-        allPublished: publishedRows,
-        excludeWordIds: existingIds,
-        preferences: preferences,
-        count: needed,
-      );
-
-      final startPos = lessons.isEmpty
-          ? 0
-          : lessons.map((l) => l.position).reduce((a, b) => a > b ? a : b) + 1;
-
-      await _db.transaction(() async {
-        for (var i = 0; i < selected.length; i++) {
-          final word = selected[i];
-          await _db.into(_db.dailyLessons).insertOnConflictUpdate(
+        await _db.transaction(() async {
+          await _db.batch((batch) {
+            for (var i = 0; i < selected.length; i++) {
+              final word = selected[i];
+              batch.insert(
+                _db.dailyLessons,
                 DailyLessonsCompanion.insert(
                   id: 'dl_${dateKey}_${word.id}',
                   date: dateKey,
@@ -61,16 +71,19 @@ class DriftDailyLearningRepository implements DailyLearningRepository {
                   difficulty: word.difficulty,
                   position: startPos + i,
                 ),
+                onConflict: DoUpdate(
+                  (_) => DailyLessonsCompanion(
+                    difficulty: Value(word.difficulty),
+                    position: Value(startPos + i),
+                  ),
+                ),
               );
-        }
-      });
+            }
+          });
+        });
 
-      lessons = await (_db.select(_db.dailyLessons)
-            ..where((t) => t.date.equals(dateKey))
-            ..orderBy([(t) => OrderingTerm.asc(t.position)]))
-          .get();
-      lessons =
-          lessons.where((l) => publishedMap.containsKey(l.wordId)).toList();
+        lessons = await _loadValidLessonsForDate(dateKey);
+      }
     }
 
     // Limit displayed session to user's dailyGoal unless they already completed more.
@@ -104,96 +117,164 @@ class DriftDailyLearningRepository implements DailyLearningRepository {
     );
   }
 
+  /// Loads today's lessons joined against active published words so no full
+  /// catalog scan is performed on repeated Home screen loads.
+  Future<List<DailyLesson>> _loadValidLessonsForDate(String dateKey) async {
+    final joined = _db.select(_db.dailyLessons).join([
+      innerJoin(
+        _db.words,
+        _db.words.id.equalsExp(_db.dailyLessons.wordId) &
+            _db.words.published.equals(true) &
+            _db.words.deletedAt.isNull(),
+      ),
+      innerJoin(
+        _db.categories,
+        _db.categories.id.equalsExp(_db.words.categoryId) &
+            _db.categories.deletedAt.isNull(),
+      ),
+    ])
+      ..where(_db.dailyLessons.date.equals(dateKey))
+      ..orderBy([OrderingTerm.asc(_db.dailyLessons.position)]);
+
+    final rows = await joined.get();
+    return rows.map((r) => r.readTable(_db.dailyLessons)).toList();
+  }
+
+  Future<List<Word>> _loadActivePublishedWords() async {
+    final joined = _db.select(_db.words).join([
+      innerJoin(
+        _db.categories,
+        _db.categories.id.equalsExp(_db.words.categoryId) &
+            _db.categories.deletedAt.isNull(),
+      ),
+    ])
+      ..where(_db.words.published.equals(true) & _db.words.deletedAt.isNull());
+
+    final rows = await joined.get();
+    return rows.map((r) => r.readTable(_db.words)).toList();
+  }
+
   Future<List<Word>> _selectCandidateWords({
     required List<Word> allPublished,
     required Set<String> excludeWordIds,
     required UserPreferences preferences,
+    required String todayKey,
     required int count,
   }) async {
-    final progresses = await _db.select(_db.userProgressTable).get();
+    final [progressesRaw, categoriesRaw, recentLessonsRaw] = await Future.wait([
+      _db.select(_db.userProgressTable).get(),
+      (_db.select(_db.categories)..where((t) => t.deletedAt.isNull())).get(),
+      _db.select(_db.dailyLessons).get(),
+    ]);
+
+    final progresses = progressesRaw as List<UserProgressTableData>;
+    final categories = categoriesRaw as List<Category>;
+    final recentLessons = recentLessonsRaw as List<DailyLesson>;
+
     final progressByWord = {for (final p in progresses) p.wordId: p};
+
+    // Track most recent date each word appeared in a daily lesson for rotation.
+    final lastShownByWord = <String, String>{};
+    for (final lesson in recentLessons) {
+      final prev = lastShownByWord[lesson.wordId];
+      if (prev == null || lesson.date.compareTo(prev) > 0) {
+        lastShownByWord[lesson.wordId] = lesson.date;
+      }
+    }
+
+    // Dynamically match goal-relevant categories from DB metadata (no hardcoded IDs).
+    final goalMatchedCategories = {
+      for (final c in categories)
+        if (preferences.primaryGoal.matchesCategory(
+          name: c.name,
+          description: c.description,
+        ))
+          c.id,
+    };
 
     final preferredCategories = {
       ...preferences.interestCategoryIds,
-      ..._goalCategoryHints(preferences.primaryGoal),
+      ...goalMatchedCategories,
     };
 
-    final candidates =
-        allPublished.where((w) => !excludeWordIds.contains(w.id)).toList();
+    final todayEpoch = ElaraDateUtils.toEpochDay(todayKey);
 
-    int scoreWord(Word w) {
+    // Precompute scores once in O(N) before sorting.
+    final scored = <({Word word, int score})>[];
+    for (final w in allPublished) {
+      if (excludeWordIds.contains(w.id)) continue;
+
       var score = 0;
       final prog = progressByWord[w.id];
-      final status = prog?.status ?? 'new';
+      final status = prog == null
+          ? LearningStatus.newWord
+          : LearningStatus.fromString(prog.status);
 
-      // Strongly prioritize unlearned words first.
-      if (status == 'new') {
-        score += 1000;
-      } else if (status == 'learning') {
-        score += 500;
-      } else {
-        score += 100;
+      score += switch (status) {
+        LearningStatus.newWord => _DailySelectionWeights.statusNew,
+        LearningStatus.learning => _DailySelectionWeights.statusLearning,
+        LearningStatus.learned ||
+        LearningStatus.mastered =>
+          _DailySelectionWeights.statusLearned,
+      };
+
+      final wordDifficulty = DifficultyLevel.fromString(w.difficulty);
+      if (wordDifficulty == preferences.englishLevel) {
+        score += _DailySelectionWeights.exactDifficulty;
+      } else if ((wordDifficulty.index - preferences.englishLevel.index)
+              .abs() ==
+          1) {
+        score += _DailySelectionWeights.adjacentDifficulty;
       }
 
-      // Match selected English proficiency level.
-      if (w.difficulty == preferences.englishLevel.dbValue) {
-        score += 200;
-      } else if (_isAdjacentLevel(w.difficulty, preferences.englishLevel)) {
-        score += 100;
-      }
-
-      // Favor user's chosen learning goal & interest categories.
       if (preferredCategories.contains(w.categoryId)) {
-        score += 80;
+        score += _DailySelectionWeights.preferredCategory;
       }
 
-      return score;
+      // Recency / rotation bonus: words not shown recently rise ahead of words
+      // shown yesterday, preventing an exhausted catalog from repeating the same 5 words.
+      final lastShownKey = lastShownByWord[w.id] ??
+          (prog?.lastReviewedAt != null
+              ? ElaraDateUtils.toLocalDateKey(prog!.lastReviewedAt!)
+              : null);
+      if (lastShownKey == null) {
+        score += _DailySelectionWeights.maxRecencyBonus;
+      } else {
+        try {
+          final daysAgo = (todayEpoch - ElaraDateUtils.toEpochDay(lastShownKey))
+              .clamp(0, 365);
+          score += (daysAgo * _DailySelectionWeights.recencyBonusPerDay)
+              .clamp(0, _DailySelectionWeights.maxRecencyBonus);
+        } on FormatException {
+          // Ignore malformed legacy keys safely.
+        }
+      }
+
+      scored.add((word: w, score: score));
     }
 
-    candidates.sort((a, b) {
-      final diff = scoreWord(b).compareTo(scoreWord(a));
+    scored.sort((a, b) {
+      final diff = b.score.compareTo(a.score);
       if (diff != 0) return diff;
-      // Deterministic tie-breaker so offline sessions stay stable.
-      return a.id.compareTo(b.id);
+      // Rotate deterministic tie-breaking by day so tied candidates cycle cleanly.
+      final keyA = _dayRotatedOrderKey(a.word.id, todayEpoch);
+      final keyB = _dayRotatedOrderKey(b.word.id, todayEpoch);
+      final rotDiff = keyA.compareTo(keyB);
+      if (rotDiff != 0) return rotDiff;
+      return a.word.id.compareTo(b.word.id);
     });
 
-    return candidates.take(count).toList();
+    return scored.take(count).map((e) => e.word).toList();
   }
 
-  bool _isAdjacentLevel(String raw, DifficultyLevel target) {
-    final level = DifficultyLevel.fromString(raw);
-    return (level.index - target.index).abs() == 1;
-  }
-
-  List<String> _goalCategoryHints(LearningGoal goal) {
-    return switch (goal) {
-      LearningGoal.everydayCommunication => [
-          'cat_everyday',
-          'cat_communication',
-          'cat_expressions',
-        ],
-      LearningGoal.professionalEnglish => [
-          'cat_professional',
-          'cat_business',
-          'cat_communication',
-        ],
-      LearningGoal.academicEnglish => [
-          'cat_academic',
-          'cat_thinking',
-          'cat_advanced',
-        ],
-      LearningGoal.vocabularyImprovement => [
-          'cat_advanced',
-          'cat_descriptive',
-          'cat_thinking',
-        ],
-      LearningGoal.betterSelfExpression => [
-          'cat_emotions',
-          'cat_personality',
-          'cat_relationships',
-          'cat_descriptive',
-        ],
-    };
+  /// Simple deterministic FNV-1a mix of `(wordId, dayEpoch)` for stable daily rotation.
+  int _dayRotatedOrderKey(String id, int dayEpoch) {
+    var hash = 0x811C9DC5 ^ dayEpoch;
+    for (var i = 0; i < id.length; i++) {
+      hash ^= id.codeUnitAt(i);
+      hash = (hash * 0x01000193) & 0x7FFFFFFF;
+    }
+    return hash;
   }
 
   @override
@@ -223,15 +304,15 @@ class DriftDailyLearningRepository implements DailyLearningRepository {
         );
       }
 
-      // 2. Upsert user_progress and schedule initial spaced-repetition review (+1 day).
+      // 2. Upsert user_progress and schedule initial spaced-repetition review at
+      // local start of tomorrow (DST-safe and available from morning).
       final existingProgress = await (_db.select(_db.userProgressTable)
             ..where((t) => t.wordId.equals(wordId)))
           .getSingleOrNull();
 
-      final nextReview = current.add(const Duration(days: 1));
+      final nextReview = ElaraDateUtils.startOfLocalDay(current, daysAhead: 1);
       final wasAlreadyLearned = existingProgress != null &&
-          (existingProgress.status == LearningStatus.learned.dbValue ||
-              existingProgress.status == LearningStatus.mastered.dbValue);
+          LearningStatus.fromString(existingProgress.status).isLearned;
 
       if (existingProgress == null) {
         await _db.into(_db.userProgressTable).insert(
@@ -277,7 +358,8 @@ class DriftDailyLearningRepository implements DailyLearningRepository {
 
       final nextWordsLearned =
           (activity?.wordsLearned ?? 0) + (shouldIncrementToday ? 1 : 0);
-      final goalMet = (activity?.goalMet ?? false) || nextWordsLearned >= dailyGoal;
+      final goalMet =
+          (activity?.goalMet ?? false) || nextWordsLearned >= dailyGoal;
 
       await _db.into(_db.dailyActivity).insertOnConflictUpdate(
             DailyActivityCompanion.insert(

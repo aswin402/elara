@@ -20,11 +20,11 @@ class _NoopNotifications implements ReminderNotificationService {
   Future<void> initialize() async {}
 
   @override
-  Future<bool> scheduleDailyReminder({
+  Future<ReminderScheduleResult> scheduleDailyReminder({
     required int hour,
     required int minute,
   }) async =>
-      true;
+      ReminderScheduleResult.scheduled;
 }
 
 void main() {

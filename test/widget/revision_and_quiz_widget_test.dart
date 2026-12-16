@@ -22,11 +22,11 @@ class _NoopNotifications implements ReminderNotificationService {
   Future<void> initialize() async {}
 
   @override
-  Future<bool> scheduleDailyReminder({
+  Future<ReminderScheduleResult> scheduleDailyReminder({
     required int hour,
     required int minute,
   }) async =>
-      true;
+      ReminderScheduleResult.scheduled;
 }
 
 void main() {
@@ -103,5 +103,51 @@ void main() {
     await tester.tap(find.text('Match Words & Meanings'));
     await tester.pumpAndSettle();
     expect(find.text('DEFINITIONS'), findsOneWidget);
+  });
+
+  testWidgets('ProfileScreen Weekly Activity chart renders peak day at 1.5x font scale with zero overflow',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    await DatabaseSeeder(db).seedFromJsonString(seedJson);
+
+    // Complete 5 words today so today's bar hits 100% peak ratio on the chart.
+    final vocabRepo = DriftVocabularyRepository(db);
+    final learningRepo = DriftDailyLearningRepository(db, vocabRepo);
+    final today = DateTime.now();
+    for (final id in ['word_001', 'word_002', 'word_003', 'word_004', 'word_005']) {
+      await learningRepo.markWordLearned(wordId: id, dailyGoal: 5, now: today);
+    }
+
+    addTearDown(() async {
+      await db.close();
+    });
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          initialPreferencesProvider.overrideWithValue(
+            const UserPreferences(onboardingCompleted: true),
+          ),
+          appDatabaseProvider.overrideWithValue(db),
+          notificationServiceProvider.overrideWithValue(_NoopNotifications()),
+        ],
+        child: const MediaQuery(
+          data: MediaQueryData(
+            size: Size(390, 844),
+            textScaler: TextScaler.linear(1.5),
+          ),
+          child: ElaraApp(enableBackgroundSync: false),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    expect(find.text('Weekly Activity'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

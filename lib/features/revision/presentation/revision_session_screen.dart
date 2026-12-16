@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -26,14 +24,18 @@ class RevisionSessionScreen extends ConsumerStatefulWidget {
 }
 
 class _RevisionSessionScreenState extends ConsumerState<RevisionSessionScreen> {
+  final ScrollController _scrollController = ScrollController();
+
   List<WordDetailModel>? _words;
   String? _error;
   int _index = 0;
   bool _revealed = false;
   bool _showHint = false;
   bool _submitting = false;
-  int _recalledCount = 0;
+  int _cleanRecallCount = 0;
+  int? _lastScheduledDays;
   bool _completed = false;
+  int _loadGen = 0;
 
   @override
   void initState() {
@@ -41,14 +43,41 @@ class _RevisionSessionScreenState extends ConsumerState<RevisionSessionScreen> {
     _loadDeck();
   }
 
+  @override
+  void didUpdateWidget(covariant RevisionSessionScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.bucket != widget.bucket) {
+      _loadDeck();
+    }
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
   Future<void> _loadDeck() async {
+    final gen = ++_loadGen;
+    setState(() {
+      _error = null;
+      _words = null;
+      _index = 0;
+      _revealed = false;
+      _showHint = false;
+      _cleanRecallCount = 0;
+      _lastScheduledDays = null;
+      _completed = false;
+    });
     try {
       final list = await ref
           .read(revisionRepositoryProvider)
           .getWordsForBucket(widget.bucket);
-      if (mounted) setState(() => _words = list);
+      if (!mounted || gen != _loadGen) return;
+      setState(() => _words = list);
     } catch (e) {
-      if (mounted) setState(() => _error = e.toString());
+      if (!mounted || gen != _loadGen) return;
+      setState(() => _error = e.toString());
     }
   }
 
@@ -60,41 +89,66 @@ class _RevisionSessionScreenState extends ConsumerState<RevisionSessionScreen> {
     try {
       HapticFeedback.mediumImpact();
       final word = words[_index];
+      final dailyGoal = ref.read(userPreferencesProvider).dailyWordGoal;
       final update = await ref.read(revisionRepositoryProvider).recordReview(
             wordId: word.id,
             rating: rating,
+            dailyGoal: dailyGoal,
           );
+      if (!mounted) return;
       bumpDataRefresh(ref);
 
-      if (rating.isCorrect) _recalledCount++;
+      if (rating.isCleanRecall) _cleanRecallCount++;
+      _lastScheduledDays = update.intervalDays;
 
       if (_index >= words.length - 1) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).hideCurrentSnackBar();
-          setState(() => _completed = true);
-        }
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+        setState(() => _completed = true);
       } else {
-        if (mounted) {
-          ScaffoldMessenger.of(context)
-            ..hideCurrentSnackBar()
-            ..showSnackBar(
-              SnackBar(
-                content: Text(
-                  'Next review in ${update.intervalDays} ${update.intervalDays == 1 ? 'day' : 'days'}',
-                ),
-                duration: const Duration(milliseconds: 1400),
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(
+                'Next review in ${pluralize(update.intervalDays, 'day')}',
               ),
-            );
-          setState(() {
-            _index++;
-            _revealed = false;
-            _showHint = false;
-          });
+              duration: const Duration(milliseconds: 1400),
+            ),
+          );
+        setState(() {
+          _index++;
+          _revealed = false;
+          _showHint = false;
+        });
+        if (_scrollController.hasClients) {
+          _scrollController.jumpTo(0);
         }
       }
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('Could not save review. Please try again.'),
+            duration: Duration(seconds: 2),
+          ),
+        );
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
+  }
+
+  ({Color bg, Color fg}) _paletteFor(
+    ReviewConfidence rating,
+    ElaraColors colors,
+  ) {
+    return switch (rating) {
+      ReviewConfidence.forgot => (bg: colors.errorSoft, fg: colors.error),
+      ReviewConfidence.hard => (bg: colors.warningSoft, fg: colors.warning),
+      ReviewConfidence.good => (bg: colors.accentSoft, fg: colors.onAccentSoft),
+      ReviewConfidence.easy => (bg: colors.successSoft, fg: colors.success),
+    };
   }
 
   @override
@@ -110,7 +164,10 @@ class _RevisionSessionScreenState extends ConsumerState<RevisionSessionScreen> {
 
     final words = _words;
     if (words == null) {
-      return const Scaffold(body: ElaraLoadingState(message: 'Loading cards…'));
+      return Scaffold(
+        appBar: AppBar(title: Text(widget.bucket.title)),
+        body: const ElaraLoadingState(message: 'Loading cards…'),
+      );
     }
 
     if (words.isEmpty) {
@@ -127,6 +184,9 @@ class _RevisionSessionScreenState extends ConsumerState<RevisionSessionScreen> {
     }
 
     if (_completed) {
+      final lastNote = _lastScheduledDays != null
+          ? ' Last card scheduled in ${pluralize(_lastScheduledDays!, 'day')}.'
+          : '';
       return Scaffold(
         body: SafeArea(
           child: Padding(
@@ -154,7 +214,7 @@ class _RevisionSessionScreenState extends ConsumerState<RevisionSessionScreen> {
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
-                  'Reviewed ${words.length} ${words.length == 1 ? 'word' : 'words'} · Recalled $_recalledCount cleanly.',
+                  'Reviewed ${pluralize(words.length, 'word')} · Recalled $_cleanRecallCount cleanly.$lastNote',
                   style: context.textTheme.bodyMedium?.copyWith(
                     color: colors.textSecondary,
                   ),
@@ -176,6 +236,14 @@ class _RevisionSessionScreenState extends ConsumerState<RevisionSessionScreen> {
     }
 
     final word = words[_index];
+    final quoteBase = AppTypography.exampleQuote(colors);
+    final quoteHighlight = quoteBase.copyWith(
+      color: colors.textPrimary,
+      fontWeight: FontWeight.w700,
+      decoration: TextDecoration.underline,
+      decorationColor: colors.accentSoft,
+      decorationThickness: 4.5,
+    );
 
     return Scaffold(
       body: SafeArea(
@@ -199,6 +267,8 @@ class _RevisionSessionScreenState extends ConsumerState<RevisionSessionScreen> {
                         children: [
                           Text(
                             '${_index + 1} of ${words.length} · ${widget.bucket.title}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: context.textTheme.labelMedium,
                           ),
                           const SizedBox(height: 6),
@@ -225,6 +295,7 @@ class _RevisionSessionScreenState extends ConsumerState<RevisionSessionScreen> {
             // Flashcard exhibit
             Expanded(
               child: SingleChildScrollView(
+                controller: _scrollController,
                 padding: const EdgeInsets.fromLTRB(
                   AppSpacing.screenHorizontal,
                   AppSpacing.lg,
@@ -234,7 +305,7 @@ class _RevisionSessionScreenState extends ConsumerState<RevisionSessionScreen> {
                 child: AnimatedSwitcher(
                   duration: AppSpacing.motion(context, AppSpacing.motionNormal),
                   child: Column(
-                    key: ValueKey('${word.id}_$_revealed'),
+                    key: ValueKey((word.id, _revealed)),
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
@@ -256,7 +327,6 @@ class _RevisionSessionScreenState extends ConsumerState<RevisionSessionScreen> {
                         ),
                       ),
                       const SizedBox(height: AppSpacing.xl),
-
                       if (!_revealed)
                         ElaraCard(
                           tier: ElaraSurfaceTier.low,
@@ -273,9 +343,13 @@ class _RevisionSessionScreenState extends ConsumerState<RevisionSessionScreen> {
                               if (word.examples.isNotEmpty) ...[
                                 const SizedBox(height: AppSpacing.md),
                                 if (_showHint)
-                                  Text(
-                                    '“${word.examples.first.sentence}”',
-                                    style: AppTypography.exampleQuote(colors),
+                                  ElaraHighlightedText(
+                                    text: word.examples.first.sentence,
+                                    targetWord: word.word,
+                                    prefix: '“',
+                                    suffix: '”',
+                                    baseStyle: quoteBase,
+                                    highlightStyle: quoteHighlight,
                                   )
                                 else
                                   TextButton.icon(
@@ -309,9 +383,13 @@ class _RevisionSessionScreenState extends ConsumerState<RevisionSessionScreen> {
                               ),
                               if (word.examples.isNotEmpty) ...[
                                 const SizedBox(height: AppSpacing.lg),
-                                Text(
-                                  '“${word.examples.first.sentence}”',
-                                  style: AppTypography.exampleQuote(colors),
+                                ElaraHighlightedText(
+                                  text: word.examples.first.sentence,
+                                  targetWord: word.word,
+                                  prefix: '“',
+                                  suffix: '”',
+                                  baseStyle: quoteBase,
+                                  highlightStyle: quoteHighlight,
                                 ),
                               ],
                             ],
@@ -353,93 +431,50 @@ class _RevisionSessionScreenState extends ConsumerState<RevisionSessionScreen> {
           ],
         ),
       ),
-
-      // Glassmorphic bottom reveal / rating dock
-      bottomNavigationBar: ClipRRect(
-        borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(AppSpacing.radiusXl),
-        ),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: colors.card.withValues(alpha: 0.88),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.04),
-                  blurRadius: 28,
-                  offset: const Offset(0, -8),
+      bottomNavigationBar: ElaraGlassBottomBar(
+        padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
+        child: !_revealed
+            ? SizedBox(
+                width: double.infinity,
+                child: ElaraPrimaryButton(
+                  label: 'Reveal meaning',
+                  onPressed: () {
+                    HapticFeedback.selectionClick();
+                    setState(() => _revealed = true);
+                  },
                 ),
-              ],
-            ),
-            child: SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
-                child: !_revealed
-                    ? SizedBox(
-                        width: double.infinity,
-                        child: ElaraPrimaryButton(
-                          label: 'Reveal meaning',
-                          onPressed: () {
-                            HapticFeedback.selectionClick();
-                            setState(() => _revealed = true);
-                          },
+              )
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'How clearly did you remember this word?',
+                    style: context.textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Row(
+                    children: [
+                      for (var i = 0; i < ReviewConfidence.values.length; i++) ...[
+                        if (i > 0) const SizedBox(width: 8),
+                        Expanded(
+                          child: Builder(
+                            builder: (_) {
+                              final rating = ReviewConfidence.values[i];
+                              final palette = _paletteFor(rating, colors);
+                              return _RatingPill(
+                                rating: rating,
+                                bg: palette.bg,
+                                fg: palette.fg,
+                                onTap: _submitting ? null : () => _rate(rating),
+                              );
+                            },
+                          ),
                         ),
-                      )
-                    : Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            'How clearly did you remember this word?',
-                            style: context.textTheme.bodySmall,
-                          ),
-                          const SizedBox(height: AppSpacing.sm),
-                          Row(
-                            children: [
-                              _RatingPill(
-                                rating: ReviewConfidence.forgot,
-                                bg: colors.errorSoft,
-                                fg: colors.error,
-                                onTap: _submitting
-                                    ? null
-                                    : () => _rate(ReviewConfidence.forgot),
-                              ),
-                              const SizedBox(width: 8),
-                              _RatingPill(
-                                rating: ReviewConfidence.hard,
-                                bg: colors.warningSoft,
-                                fg: colors.warning,
-                                onTap: _submitting
-                                    ? null
-                                    : () => _rate(ReviewConfidence.hard),
-                              ),
-                              const SizedBox(width: 8),
-                              _RatingPill(
-                                rating: ReviewConfidence.good,
-                                bg: colors.accentSoft,
-                                fg: colors.onAccentSoft,
-                                onTap: _submitting
-                                    ? null
-                                    : () => _rate(ReviewConfidence.good),
-                              ),
-                              const SizedBox(width: 8),
-                              _RatingPill(
-                                rating: ReviewConfidence.easy,
-                                bg: colors.successSoft,
-                                fg: colors.success,
-                                onTap: _submitting
-                                    ? null
-                                    : () => _rate(ReviewConfidence.easy),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
+                      ],
+                    ],
+                  ),
+                ],
               ),
-            ),
-          ),
-        ),
       ),
     );
   }
@@ -460,25 +495,35 @@ class _RatingPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Expanded(
-      child: Material(
-        color: bg,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-        child: InkWell(
-          onTap: onTap,
+    final disabled = onTap == null;
+    return Semantics(
+      container: true,
+      button: true,
+      enabled: !disabled,
+      label: '${rating.label}. ${rating.hint}',
+      excludeSemantics: true,
+      child: Opacity(
+        opacity: disabled ? 0.5 : 1.0,
+        child: Material(
+          color: bg,
           borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-          child: Container(
-            constraints: const BoxConstraints(minHeight: 50),
-            alignment: Alignment.center,
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
-            child: Text(
-              rating.label,
-              style: context.textTheme.labelLarge?.copyWith(
-                color: fg,
-                fontSize: 13.5,
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 50),
+              alignment: Alignment.center,
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+              child: Text(
+                rating.label,
+                style: context.textTheme.labelLarge?.copyWith(
+                  color: fg,
+                  fontSize: 13.5,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
             ),
           ),
         ),

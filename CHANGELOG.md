@@ -4,6 +4,41 @@ All notable changes to **ELARA** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.2] - 2026-12-16
+
+Comprehensive security, data-integrity, algorithmic, and UI lifecycle hardening pass across the entire codebase.
+
+### Security
+- Locked down Supabase RPC `public.bump_content_version()` with `SET search_path = public, pg_temp` and `REVOKE EXECUTE ... FROM PUBLIC, anon, authenticated; GRANT ... TO service_role`, preventing public `anon` clients from bumping content versions.
+- Added `published_at` publication tombstone tracking, `chk_published_not_deleted` constraint, and tightened Row Level Security policies on `words`, child relations, and `daily_lessons` so unreleased drafts never leak while retracted words always sync tombstones.
+- Added `AFTER INSERT OR UPDATE OR DELETE` triggers on `synonyms`, `antonyms`, `examples`, and `phrases` to bump parent `words.updated_at` so child-table edits are always delivered during incremental sync.
+
+### Fixed
+- **Sync & Networking**: Added PostgREST `Range` pagination (preventing silent truncation at 1,000 rows), synchronous re-entrancy locking in `SyncService.syncContent()`, server-side watermark persistence, `lastSyncAt` updates on `upToDate` checks, `DifficultyLevel` normalization on persist, proper `Uri` construction, retry backoff with jitter + `Retry-After`, and `Dio.close()` resource cleanup.
+- **Notifications**: Resolved the device's actual local timezone via `tz.timeZoneDatabase` (instead of defaulting to UTC), added DST-safe calendar-day rollover, registered Android `ScheduledNotificationReceiver` / `ScheduledNotificationBootReceiver` + `RECEIVE_BOOT_COMPLETED`, and returned a typed `ReminderScheduleResult` with automatic Settings switch rollback when permission is denied or unsupported.
+- **Database & Storage**: Chunked SQL `IN (...)` queries below SQLite's 999-variable limit, escaped SQLite `LIKE` wildcards (`%`, `_`), filtered soft-deleted words and categories consistently across Revision, Bookmarks, Progress, and Vocabulary queries, moved native SQLite storage to `ApplicationSupport` (with automatic legacy migration from `Documents`), resolved Web `sqlite3.wasm` from root (`/sqlite3.wasm`), removed redundant indexes, switched v1 → v2 migrations to typed Drift `Migrator.addColumn`, and batched seeding with offline content upgrades.
+- **Algorithms & Domain Logic**:
+  - Replaced all 3 inconsistent/broken regexes with a unified morphological token matcher (`WordTextMatcher`) supporting explicit `[[...]]` markers and inflected multi-word idioms without prefix false positives.
+  - Sanitized `QuizType.correctUsage` prompts so target words never leak (eliminating 8 bundled-word leaks), fixed same-POS distractor prioritization, randomized synonym/antonym/example selection, and moved deterministic deranged match shuffling into `QuizGenerator.generateMatchRound`.
+  - Fixed `SpacedRepetitionEngine` `Hard` multiplier (`0.8`) so intervals genuinely shorten, anchored `nextReviewAt` to DST-safe local start-of-day, moved all ease/difficulty thresholds into `SpacedRepetitionConfig`, and added strict `YYYY-MM-DD` date validation + rogue-future-date-resistant streak anchoring in `ElaraDateUtils`.
+  - Replaced hardcoded `'cat_*'` category hints with semantic `LearningGoal` matching + daily recency rotation, fixed `DriftRevisionRepository` transactional read-before-write, removed dead duplicate quiz ternary, and replaced timestamp quiz PKs with 128-bit random IDs.
+- **Audio & UI Lifecycle**:
+  - Fixed `just_audio` 2nd+ replay desync via `stop()`, URI scheme dispatch, timeout handling, and safe disposal.
+  - Fixed unmounted `ref` crashes across 9 screens, permanent error-retry traps in `RevisionSessionScreen` and `BookmarkReviewScreen`, guaranteed `RenderFlex` overflow in `ProfileScreen`'s Weekly Activity chart, Explore pagination wipe on bookmark + filter/debounce race conditions, Bookmarks `.autoDispose` memory leak + missing debounce, Quiz dual-mode state & save-retry lockout, Daily Learning false completion, `WordReadingView` `didUpdateWidget` reset, and raw `RichText` Dynamic Type scaling.
+  - Fixed dark-mode `onError` contrast (WCAG AA) and added GoRouter `redirect`, `refreshListenable`, `errorBuilder`, and disposal.
+
+### Changed
+- Unified `HomeScreen` with `ElaraWordExhibitContent`, extracted `ElaraGlassBottomBar`, `ElaraHighlightedText`, `WordSummaryTile`, `AppRoutes`, and `ElaraMoodPalette` (eliminating all raw `Color(0x...)` outside `lib/app/theme/`).
+- Added the missing **Primary learning goal** selector in `SettingsScreen`, loaded the Privacy Policy directly from bundled `docs/PRIVACY_POLICY.md`, added Undo on bookmark removal, and added Drift table-scoped reactive invalidation ticks + scoped `todaySessionProvider` selectors.
+- Made `AppTheme.light` and `AppTheme.dark` `static final` and wired background sync on connectivity restore and app resume.
+
+### Removed
+- Removed 3 unused `NotoSerifDisplay` font files (~1.7 MB dead asset bloat).
+
+### Verified
+- `flutter analyze`: 0 issues.
+- `flutter test`: 44 automated unit, morphological matcher, database, migration, sync, and widget tests passing (including 1.5× font-scale overflow test).
+
 ## [0.0.1] - 2026-12-16
 
 Initial offline-first release of **ELARA** (*"A little better every day."*).
@@ -41,5 +76,6 @@ Initial offline-first release of **ELARA** (*"A little better every day."*).
 - `flutter build apk --release`: Verified Android release APK build.
 - Live responsive overflow audit across 5 viewport presets (`mobile-small`, `iphone`, `mobile`, `tablet`, `desktop`): 0 DOM and 0 RenderFlex overflows.
 
+[0.0.2]: https://github.com/aswin402/elara/compare/v0.0.1...v0.0.2
 [0.0.1]: https://github.com/aswin402/elara/releases/tag/v0.0.1
 

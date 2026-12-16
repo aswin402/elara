@@ -7,20 +7,20 @@ part of 'sync_models.dart';
 // **************************************************************************
 
 _RemoteContentMetadata _$RemoteContentMetadataFromJson(
-        Map<String, dynamic> json) =>
-    _RemoteContentMetadata(
-      contentVersion: (json['content_version'] as num).toInt(),
-      updatedAt: DateTime.parse(json['updated_at'] as String),
-      minSchemaVersion: (json['min_schema_version'] as num?)?.toInt() ?? 1,
-    );
+  Map<String, dynamic> json,
+) => _RemoteContentMetadata(
+  contentVersion: (json['content_version'] as num).toInt(),
+  updatedAt: DateTime.parse(json['updated_at'] as String),
+  minSchemaVersion: (json['min_schema_version'] as num?)?.toInt() ?? 1,
+);
 
 Map<String, dynamic> _$RemoteContentMetadataToJson(
-        _RemoteContentMetadata instance) =>
-    <String, dynamic>{
-      'content_version': instance.contentVersion,
-      'updated_at': instance.updatedAt.toIso8601String(),
-      'min_schema_version': instance.minSchemaVersion,
-    };
+  _RemoteContentMetadata instance,
+) => <String, dynamic>{
+  'content_version': instance.contentVersion,
+  'updated_at': instance.updatedAt.toIso8601String(),
+  'min_schema_version': instance.minSchemaVersion,
+};
 
 _RemoteCategoryDto _$RemoteCategoryDtoFromJson(Map<String, dynamic> json) =>
     _RemoteCategoryDto(
@@ -76,46 +76,47 @@ Map<String, dynamic> _$RemotePhraseDtoToJson(_RemotePhraseDto instance) =>
       'example': instance.example,
     };
 
-_RemoteWordDto _$RemoteWordDtoFromJson(Map<String, dynamic> json) =>
-    _RemoteWordDto(
-      id: json['id'] as String,
-      word: json['word'] as String,
-      pronunciation: json['pronunciation'] as String? ?? '',
-      phonetic: json['phonetic'] as String? ?? '',
-      partOfSpeech: json['part_of_speech'] as String? ?? '',
-      definition: json['definition'] as String,
-      detailedMeaning: json['detailed_meaning'] as String? ?? '',
-      usage: json['usage'] as String? ?? '',
-      difficulty: json['difficulty'] as String? ?? 'intermediate',
-      categoryId: json['category_id'] as String,
-      audioUrl: json['audio_url'] as String?,
-      createdAt: json['created_at'] == null
-          ? null
-          : DateTime.parse(json['created_at'] as String),
-      updatedAt: json['updated_at'] == null
-          ? null
-          : DateTime.parse(json['updated_at'] as String),
-      published: json['published'] as bool? ?? true,
-      deletedAt: json['deleted_at'] == null
-          ? null
-          : DateTime.parse(json['deleted_at'] as String),
-      synonyms: (json['synonyms'] as List<dynamic>?)
-              ?.map((e) => e as String)
-              .toList() ??
-          const [],
-      antonyms: (json['antonyms'] as List<dynamic>?)
-              ?.map((e) => e as String)
-              .toList() ??
-          const [],
-      examples: (json['examples'] as List<dynamic>?)
-              ?.map((e) => RemoteExampleDto.fromJson(e as Map<String, dynamic>))
-              .toList() ??
-          const [],
-      phrases: (json['phrases'] as List<dynamic>?)
-              ?.map((e) => RemotePhraseDto.fromJson(e as Map<String, dynamic>))
-              .toList() ??
-          const [],
-    );
+_RemoteWordDto _$RemoteWordDtoFromJson(
+  Map<String, dynamic> json,
+) => _RemoteWordDto(
+  id: json['id'] as String,
+  word: json['word'] as String,
+  pronunciation: json['pronunciation'] as String? ?? '',
+  phonetic: json['phonetic'] as String? ?? '',
+  partOfSpeech: json['part_of_speech'] as String? ?? '',
+  definition: json['definition'] as String,
+  detailedMeaning: json['detailed_meaning'] as String? ?? '',
+  usage: json['usage'] as String? ?? '',
+  difficulty: json['difficulty'] as String? ?? 'intermediate',
+  categoryId: json['category_id'] as String,
+  audioUrl: json['audio_url'] as String?,
+  createdAt: json['created_at'] == null
+      ? null
+      : DateTime.parse(json['created_at'] as String),
+  updatedAt: json['updated_at'] == null
+      ? null
+      : DateTime.parse(json['updated_at'] as String),
+  published: json['published'] as bool? ?? true,
+  deletedAt: json['deleted_at'] == null
+      ? null
+      : DateTime.parse(json['deleted_at'] as String),
+  synonyms:
+      (json['synonyms'] as List<dynamic>?)?.map((e) => e as String).toList() ??
+      const [],
+  antonyms:
+      (json['antonyms'] as List<dynamic>?)?.map((e) => e as String).toList() ??
+      const [],
+  examples:
+      (json['examples'] as List<dynamic>?)
+          ?.map((e) => RemoteExampleDto.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const [],
+  phrases:
+      (json['phrases'] as List<dynamic>?)
+          ?.map((e) => RemotePhraseDto.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const [],
+);
 
 Map<String, dynamic> _$RemoteWordDtoToJson(_RemoteWordDto instance) =>
     <String, dynamic>{

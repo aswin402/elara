@@ -11,6 +11,14 @@ enum RevisionBucket {
 
   final String title;
   final String subtitle;
+
+  static RevisionBucket fromString(String value) {
+    final normalized = value.trim().toLowerCase();
+    for (final bucket in RevisionBucket.values) {
+      if (bucket.name == normalized) return bucket;
+    }
+    return RevisionBucket.due;
+  }
 }
 
 class RevisionOverview {
@@ -25,6 +33,13 @@ class RevisionOverview {
   final int forgottenCount;
   final int difficultCount;
   final int learnedCount;
+
+  int countFor(RevisionBucket bucket) => switch (bucket) {
+        RevisionBucket.due => dueCount,
+        RevisionBucket.forgotten => forgottenCount,
+        RevisionBucket.difficult => difficultCount,
+        RevisionBucket.learned => learnedCount,
+      };
 }
 
 abstract interface class RevisionRepository {
@@ -38,6 +53,7 @@ abstract interface class RevisionRepository {
   Future<SpacedRepetitionUpdate> recordReview({
     required String wordId,
     required ReviewConfidence rating,
+    int? dailyGoal,
     DateTime? now,
   });
 }

@@ -5,15 +5,17 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/constants/app_routes.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_spacing.dart';
-import '../../../app/theme/app_typography.dart';
 import '../../../core/widgets/elara_widgets.dart';
 import '../../../shared/models/vocabulary_models.dart';
 import '../../../shared/providers/app_providers.dart';
+import '../../../shared/widgets/word_summary_tile.dart';
 
 /// Organic Minimalist offline word explorer with borderless tonal search,
-/// curated collections, difficulty pills, A–Z index, and paginated SQLite list.
+/// curated collections, difficulty pills, A–Z index, and race-safe paginated
+/// SQLite queries.
 class ExploreScreen extends ConsumerStatefulWidget {
   const ExploreScreen({super.key});
 
@@ -42,12 +44,16 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   bool _loadingMore = false;
   bool _hasMore = true;
   String? _error;
+  String? _loadMoreError;
+  int _requestGen = 0;
 
   @override
   void initState() {
     super.initState();
     _scrollController.addListener(_onScroll);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _loadInitial());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _loadInitial();
+    });
   }
 
   @override
@@ -59,7 +65,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   }
 
   void _onScroll() {
-    if (!_hasMore || _loadingMore || _loading) return;
+    if (!_hasMore || _loadingMore || _loading || _loadMoreError != null) return;
     if (_scrollController.position.pixels >=
         _scrollController.position.maxScrollExtent - 240) {
       _loadMore();
@@ -67,39 +73,60 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   }
 
   void _onSearchChanged(String value) {
+    setState(() {});
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 220), () {
       if (!mounted) return;
-      setState(() => _query = value.trim());
+      final next = value.trim();
+      if (next == _query) return;
+      setState(() => _query = next);
       _loadInitial();
     });
   }
 
+  void _clearSearchText() {
+    _debounce?.cancel();
+    _searchController.clear();
+    if (_query.isEmpty) {
+      setState(() {});
+      return;
+    }
+    setState(() => _query = '');
+    _loadInitial();
+  }
+
   Future<void> _loadInitial() async {
+    if (!mounted) return;
+    final gen = ++_requestGen;
     setState(() {
       _loading = true;
+      _loadingMore = false;
       _error = null;
+      _loadMoreError = null;
       _hasMore = true;
     });
     try {
-      final page = await ref.read(vocabularyRepositoryProvider).searchWords(
+      // Request `_pageSize + 1` rows so `_hasMore` is exact (no false "25+ words").
+      final fetched = await ref.read(vocabularyRepositoryProvider).searchWords(
             query: _query,
             categoryId: _selectedCategoryId,
             difficulty: _selectedDifficulty,
             startsWithLetter: _selectedLetter,
-            limit: _pageSize,
+            limit: _pageSize + 1,
             offset: 0,
           );
-      if (!mounted) return;
+      if (!mounted || gen != _requestGen) return;
+      final hasMore = fetched.length > _pageSize;
+      final page = hasMore ? fetched.sublist(0, _pageSize) : fetched;
       setState(() {
         _words
           ..clear()
           ..addAll(page);
-        _hasMore = page.length == _pageSize;
+        _hasMore = hasMore;
         _loading = false;
       });
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || gen != _requestGen) return;
       setState(() {
         _error = e.toString();
         _loading = false;
@@ -108,44 +135,67 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   }
 
   Future<void> _loadMore() async {
-    setState(() => _loadingMore = true);
+    if (!mounted || _loadingMore || !_hasMore) return;
+    final gen = _requestGen;
+    setState(() {
+      _loadingMore = true;
+      _loadMoreError = null;
+    });
     try {
-      final page = await ref.read(vocabularyRepositoryProvider).searchWords(
+      final fetched = await ref.read(vocabularyRepositoryProvider).searchWords(
             query: _query,
             categoryId: _selectedCategoryId,
             difficulty: _selectedDifficulty,
             startsWithLetter: _selectedLetter,
-            limit: _pageSize,
+            limit: _pageSize + 1,
             offset: _words.length,
           );
-      if (!mounted) return;
+      if (!mounted || gen != _requestGen) return;
+      final hasMore = fetched.length > _pageSize;
+      final page = hasMore ? fetched.sublist(0, _pageSize) : fetched;
       setState(() {
         _words.addAll(page);
-        _hasMore = page.length == _pageSize;
+        _hasMore = hasMore;
         _loadingMore = false;
       });
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => _loadingMore = false);
+    } catch (e) {
+      if (!mounted || gen != _requestGen) return;
+      setState(() {
+        _loadingMore = false;
+        _loadMoreError = 'Could not load more words.';
+      });
     }
   }
 
   Future<void> _toggleBookmark(WordSummaryModel word) async {
     HapticFeedback.selectionClick();
-    final saved =
-        await ref.read(bookmarkRepositoryProvider).toggleBookmark(word.id);
-    bumpDataRefresh(ref);
-    if (!mounted) return;
-    setState(() {
-      final idx = _words.indexWhere((w) => w.id == word.id);
-      if (idx != -1) {
-        _words[idx] = _words[idx].copyWith(isBookmarked: saved);
-      }
-    });
+    try {
+      final saved =
+          await ref.read(bookmarkRepositoryProvider).toggleBookmark(word.id);
+      if (!mounted) return;
+      setState(() {
+        final idx = _words.indexWhere((w) => w.id == word.id);
+        if (idx != -1) {
+          _words[idx] = _words[idx].copyWith(isBookmarked: saved);
+        }
+      });
+      bumpDataRefresh(ref);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('Could not update bookmark. Please try again.'),
+            duration: Duration(seconds: 2),
+          ),
+        );
+    }
   }
 
   void _clearFilters() {
     HapticFeedback.selectionClick();
+    _debounce?.cancel();
     _searchController.clear();
     setState(() {
       _query = '';
@@ -167,7 +217,18 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     final colors = context.elaraColors;
     final categoriesAsync = ref.watch(categoriesProvider);
 
-    ref.listen<int>(dataRefreshTickProvider, (_, __) => _loadInitial());
+    // Reload Explore ONLY when the underlying word/category catalog actually
+    // changes (sync/seed), preserving pagination and scroll on bookmark taps.
+    ref.listen<AsyncValue<int>>(catalogRefreshTickProvider, (prev, next) {
+      if (prev?.valueOrNull != null &&
+          next.valueOrNull != null &&
+          prev!.valueOrNull != next.valueOrNull) {
+        _loadInitial();
+      }
+    });
+
+    final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+    final collectionCardHeight = (108 * textScale.clamp(1.0, 1.45)).ceilToDouble();
 
     return Scaffold(
       body: SafeArea(
@@ -207,7 +268,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                       shape: const CircleBorder(),
                       clipBehavior: Clip.antiAlias,
                       child: IconButton(
-                        onPressed: () => context.push('/bookmarks'),
+                        onPressed: () => context.push(AppRoutes.bookmarks),
                         icon: const Icon(Icons.bookmarks_outlined, size: 20),
                         tooltip: 'Saved bookmarks',
                       ),
@@ -236,13 +297,9 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                         color: colors.primary,
                       ),
                     ),
-                    suffixIcon: _query.isNotEmpty
+                    suffixIcon: _searchController.text.isNotEmpty
                         ? IconButton(
-                            onPressed: () {
-                              _searchController.clear();
-                              setState(() => _query = '');
-                              _loadInitial();
-                            },
+                            onPressed: _clearSearchText,
                             icon: const Icon(Icons.close_rounded, size: 20),
                             tooltip: 'Clear search',
                           )
@@ -252,7 +309,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
               ),
             ),
 
-            // Curated collections carousel (borderless tonal stacking)
+            // Curated collections carousel
             SliverToBoxAdapter(
               child: categoriesAsync.when(
                 data: (categories) => Column(
@@ -268,23 +325,18 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                       child: ElaraSectionLabel(
                         'Collections',
                         trailing: _selectedCategoryId != null
-                            ? GestureDetector(
-                                onTap: () {
+                            ? TextButton(
+                                onPressed: () {
                                   setState(() => _selectedCategoryId = null);
                                   _loadInitial();
                                 },
-                                child: Text(
-                                  'All collections',
-                                  style: context.textTheme.labelMedium?.copyWith(
-                                    color: colors.accent,
-                                  ),
-                                ),
+                                child: const Text('All collections'),
                               )
                             : null,
                       ),
                     ),
                     SizedBox(
-                      height: 100,
+                      height: collectionCardHeight,
                       child: ListView.separated(
                         scrollDirection: Axis.horizontal,
                         padding: const EdgeInsets.symmetric(
@@ -297,13 +349,13 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                           final cat = categories[index];
                           final selected = _selectedCategoryId == cat.id;
                           return SizedBox(
-                            width: 176,
+                            width: 184,
                             child: ElaraCard(
-                              tier: selected
-                                  ? ElaraSurfaceTier.low
-                                  : ElaraSurfaceTier.low,
-                              backgroundColor:
-                                  selected ? colors.accentSoft : colors.surfaceLow,
+                              tier: ElaraSurfaceTier.low,
+                              showShadow: false,
+                              backgroundColor: selected
+                                  ? colors.accentSoft
+                                  : colors.surfaceLow,
                               onTap: () {
                                 HapticFeedback.selectionClick();
                                 setState(() {
@@ -330,20 +382,23 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
-                                  Text(
-                                    cat.description,
-                                    style: context.textTheme.bodySmall?.copyWith(
-                                      fontSize: 11.5,
-                                      color: selected
-                                          ? colors.onAccentSoft
-                                              .withValues(alpha: 0.85)
-                                          : colors.textSecondary,
+                                  Flexible(
+                                    child: Text(
+                                      cat.description,
+                                      style:
+                                          context.textTheme.bodySmall?.copyWith(
+                                        fontSize: 11.5,
+                                        color: selected
+                                            ? colors.onAccentSoft
+                                                .withValues(alpha: 0.85)
+                                            : colors.textSecondary,
+                                      ),
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
                                     ),
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
                                   ),
                                   Text(
-                                    '${cat.wordCount} words',
+                                    pluralize(cat.wordCount, 'word'),
                                     style:
                                         context.textTheme.labelSmall?.copyWith(
                                       letterSpacing: 0.6,
@@ -383,6 +438,8 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                         label: 'All levels',
                         selected: _selectedDifficulty == null,
                         onTap: () {
+                          if (_selectedDifficulty == null) return;
+                          HapticFeedback.selectionClick();
                           setState(() => _selectedDifficulty = null);
                           _loadInitial();
                         },
@@ -395,6 +452,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                             label: level.label,
                             selected: _selectedDifficulty == level,
                             onTap: () {
+                              HapticFeedback.selectionClick();
                               setState(() {
                                 _selectedDifficulty =
                                     _selectedDifficulty == level ? null : level;
@@ -413,12 +471,12 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
             // A–Z index bar
             SliverToBoxAdapter(
               child: SizedBox(
-                height: 44,
+                height: AppSpacing.minTouchTarget,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.screenHorizontal,
-                    vertical: 4,
+                    vertical: 2,
                   ),
                   itemCount: _alphabet.length + 1,
                   separatorBuilder: (_, __) => const SizedBox(width: 4),
@@ -426,30 +484,34 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                     final isAll = index == 0;
                     final letter = isAll ? null : _alphabet[index - 1];
                     final selected = _selectedLetter == letter;
-                    return InkWell(
-                      onTap: () {
-                        HapticFeedback.selectionClick();
-                        setState(() => _selectedLetter = letter);
-                        _loadInitial();
-                      },
+                    return Material(
+                      color:
+                          selected ? colors.accentSoft : Colors.transparent,
                       borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-                      child: Container(
-                        alignment: Alignment.center,
-                        constraints: const BoxConstraints(minWidth: 34),
-                        padding: const EdgeInsets.symmetric(horizontal: 9),
-                        decoration: BoxDecoration(
-                          color: selected
-                              ? colors.accentSoft
-                              : Colors.transparent,
-                          borderRadius:
-                              BorderRadius.circular(AppSpacing.radiusPill),
-                        ),
-                        child: Text(
-                          isAll ? 'A–Z' : letter!,
-                          style: context.textTheme.labelMedium?.copyWith(
-                            color: selected
-                                ? colors.onAccentSoft
-                                : colors.outline,
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        onTap: () {
+                          if (_selectedLetter == letter) return;
+                          HapticFeedback.selectionClick();
+                          setState(() => _selectedLetter = letter);
+                          _loadInitial();
+                        },
+                        borderRadius:
+                            BorderRadius.circular(AppSpacing.radiusPill),
+                        child: Container(
+                          alignment: Alignment.center,
+                          constraints: const BoxConstraints(
+                            minWidth: 40,
+                            minHeight: 44,
+                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          child: Text(
+                            isAll ? 'A–Z' : letter!,
+                            style: context.textTheme.labelMedium?.copyWith(
+                              color: selected
+                                  ? colors.onAccentSoft
+                                  : colors.outline,
+                            ),
                           ),
                         ),
                       ),
@@ -470,20 +532,19 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                 ),
                 child: Row(
                   children: [
-                    Text(
-                      _loading
-                          ? 'Loading…'
-                          : '${_words.length}${_hasMore ? '+' : ''} ${_words.length == 1 ? 'word' : 'words'}',
-                      style: context.textTheme.bodySmall,
-                    ),
+                    if (_error == null)
+                      Text(
+                        _loading
+                            ? 'Loading…'
+                            : _hasMore
+                                ? '${_words.length}+ words'
+                                : pluralize(_words.length, 'word'),
+                        style: context.textTheme.bodySmall,
+                      ),
                     const Spacer(),
                     if (_hasActiveFilters)
                       TextButton(
                         onPressed: _clearFilters,
-                        style: TextButton.styleFrom(
-                          minimumSize: const Size(48, 36),
-                          padding: const EdgeInsets.symmetric(horizontal: 10),
-                        ),
                         child: const Text('Reset filters'),
                       ),
                   ],
@@ -526,11 +587,24 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                   AppSpacing.floatingNavBottomClearance,
                 ),
                 sliver: SliverList.separated(
-                  itemCount: _words.length + (_loadingMore ? 1 : 0),
+                  itemCount: _words.length +
+                      (_loadingMore || _loadMoreError != null ? 1 : 0),
                   separatorBuilder: (_, __) =>
                       const SizedBox(height: AppSpacing.sm),
                   itemBuilder: (context, index) {
                     if (index >= _words.length) {
+                      if (_loadMoreError != null) {
+                        return Padding(
+                          padding:
+                              const EdgeInsets.symmetric(vertical: AppSpacing.md),
+                          child: Center(
+                            child: OutlinedButton(
+                              onPressed: _loadMore,
+                              child: const Text('Retry loading more'),
+                            ),
+                          ),
+                        );
+                      }
                       return const Padding(
                         padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
                         child: ElaraLoadingState(),
@@ -540,7 +614,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                     return WordSummaryTile(
                       key: ValueKey(word.id),
                       word: word,
-                      onTap: () => context.push('/word/${word.id}'),
+                      onTap: () => context.push(AppRoutes.wordDetail(word.id)),
                       onBookmarkTap: () => _toggleBookmark(word),
                     );
                   },
@@ -548,98 +622,6 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
               ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-/// Borderless elevated word summary tile with bold serif word and soft spacing.
-class WordSummaryTile extends StatelessWidget {
-  const WordSummaryTile({
-    super.key,
-    required this.word,
-    required this.onTap,
-    required this.onBookmarkTap,
-  });
-
-  final WordSummaryModel word;
-  final VoidCallback onTap;
-  final VoidCallback onBookmarkTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.elaraColors;
-
-    return ElaraCard(
-      tier: ElaraSurfaceTier.elevated,
-      onTap: onTap,
-      borderRadius: AppSpacing.radiusMd,
-      padding: const EdgeInsets.fromLTRB(20, 16, 10, 16),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Flexible(
-                      child: Text(
-                        word.word,
-                        style: TextStyle(
-                          fontFamily: AppTypography.serifFamily,
-                          fontSize: 21,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.3,
-                          color: colors.textPrimary,
-                        ),
-                      ),
-                    ),
-                    if (word.status == LearningStatus.learned ||
-                        word.status == LearningStatus.mastered) ...[
-                      const SizedBox(width: 8),
-                      Icon(
-                        Icons.check_circle_rounded,
-                        size: 16,
-                        color: colors.success,
-                      ),
-                    ],
-                  ],
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  '${word.partOfSpeech.toUpperCase()}  ·  ${word.categoryName}',
-                  style: context.textTheme.labelSmall?.copyWith(
-                    fontSize: 10.5,
-                    letterSpacing: 1.2,
-                    color: colors.outline,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  word.definition,
-                  style: context.textTheme.bodyMedium?.copyWith(
-                    color: colors.textSecondary,
-                  ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          ),
-          IconButton(
-            onPressed: onBookmarkTap,
-            icon: Icon(
-              word.isBookmarked
-                  ? Icons.bookmark_rounded
-                  : Icons.bookmark_outline_rounded,
-              color: word.isBookmarked ? colors.accent : colors.outline,
-              size: 21,
-            ),
-            tooltip: word.isBookmarked ? 'Remove bookmark' : 'Bookmark word',
-          ),
-        ],
       ),
     );
   }
@@ -659,22 +641,35 @@ class _FilterPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.elaraColors;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-      child: AnimatedContainer(
-        duration: AppSpacing.motion(context, AppSpacing.motionFast),
-        constraints: const BoxConstraints(minHeight: 38),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: BoxDecoration(
-          color: selected ? colors.accentSoft : colors.surfaceLow,
+    return Semantics(
+      selected: selected,
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: Material(
+        color: selected ? colors.accentSoft : colors.surfaceLow,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
           borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-        ),
-        child: Text(
-          label,
-          style: context.textTheme.bodySmall?.copyWith(
-            color: selected ? colors.onAccentSoft : colors.textSecondary,
-            fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: AppSpacing.minTouchTarget,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              child: Center(
+                child: Text(
+                  label,
+                  style: context.textTheme.bodySmall?.copyWith(
+                    color:
+                        selected ? colors.onAccentSoft : colors.textSecondary,
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
       ),

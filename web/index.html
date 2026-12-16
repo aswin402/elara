@@ -1,22 +1,10 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-  -->
   <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="description" content="ELARA — A little better every day. Minimal, offline-first English vocabulary learning.">
 
@@ -33,46 +21,62 @@
   <link rel="manifest" href="manifest.json">
   <style>
     html, body { background-color: #F9F9F7; margin: 0; padding: 0; }
+    @media (prefers-color-scheme: dark) {
+      html, body { background-color: #141615; }
+    }
   </style>
   <script>
     window.addEventListener('unhandledrejection', function (event) {
       console.error('UnhandledRejection:', event.reason && (event.reason.stack || event.reason.message || String(event.reason)));
     });
     // WebKit2GTK compatibility shim when WebAudio APIs are disabled in headless/embedded WebViews.
-    if (typeof window.PannerNode === 'undefined') {
-      window.PannerNode = function PannerNode() {};
-    }
-    if (typeof window.StereoPannerNode === 'undefined') {
-      window.StereoPannerNode = function StereoPannerNode() {};
-    }
-    if (typeof window.MediaElementAudioSourceNode === 'undefined') {
-      window.MediaElementAudioSourceNode = function MediaElementAudioSourceNode() {};
-    }
-    if (typeof window.AudioSourceNode === 'undefined') {
-      window.AudioSourceNode = function AudioSourceNode() {};
-    }
-    if (typeof window.AudioContext === 'undefined') {
-      window.AudioContext = window.webkitAudioContext || function AudioContext() {
-        this.state = 'suspended';
-        this.destination = {};
-        this.resume = function () { return Promise.resolve(); };
-        this.close = function () { return Promise.resolve(); };
-        this.createGain = function () { return { connect: function () {}, gain: { value: 1 } }; };
-        this.createPanner = function () { return new window.PannerNode(); };
-        this.createStereoPanner = function () { return new window.StereoPannerNode(); };
-      };
-    }
+    (function () {
+      function NoopAudioNode() {}
+      NoopAudioNode.prototype.connect = function (dest) { return dest || this; };
+      NoopAudioNode.prototype.disconnect = function () {};
+      if (typeof window.PannerNode === 'undefined') {
+        window.PannerNode = function PannerNode() {};
+        window.PannerNode.prototype = Object.create(NoopAudioNode.prototype);
+      }
+      if (typeof window.StereoPannerNode === 'undefined') {
+        window.StereoPannerNode = function StereoPannerNode() {};
+        window.StereoPannerNode.prototype = Object.create(NoopAudioNode.prototype);
+      }
+      if (typeof window.MediaElementAudioSourceNode === 'undefined') {
+        window.MediaElementAudioSourceNode = function MediaElementAudioSourceNode() {};
+        window.MediaElementAudioSourceNode.prototype = Object.create(NoopAudioNode.prototype);
+      }
+      if (typeof window.AudioSourceNode === 'undefined') {
+        window.AudioSourceNode = function AudioSourceNode() {};
+        window.AudioSourceNode.prototype = Object.create(NoopAudioNode.prototype);
+      }
+      if (typeof window.AudioContext === 'undefined') {
+        window.AudioContext = window.webkitAudioContext || function AudioContext() {
+          this.state = 'suspended';
+          this.destination = new NoopAudioNode();
+          this.resume = function () { return Promise.resolve(); };
+          this.close = function () { return Promise.resolve(); };
+          this.createGain = function () {
+            var node = new NoopAudioNode();
+            node.gain = { value: 1 };
+            return node;
+          };
+          this.createPanner = function () { return new window.PannerNode(); };
+          this.createStereoPanner = function () { return new window.StereoPannerNode(); };
+          this.createMediaElementSource = function () { return new window.MediaElementAudioSourceNode(); };
+          this.createBufferSource = function () {
+            var node = new NoopAudioNode();
+            node.start = function () {};
+            node.stop = function () {};
+            return node;
+          };
+          this.decodeAudioData = function () { return Promise.resolve({}); };
+        };
+      }
+    })();
   </script>
 </head>
 <body>
-  <!--
-    You can customize the "flutter_bootstrap.js" script.
-    This is useful to provide a custom configuration to the Flutter loader
-    or to give the user feedback during the initialization process.
-
-    For more details:
-    * https://docs.flutter.dev/platform-integration/web/initialization
-  -->
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

@@ -39,8 +39,36 @@ void main() {
       expect(result.longest, 3);
     });
 
+    test('ignores rogue far-future date keys without wiping active streak', () {
+      final result = ElaraDateUtils.computeStreaks(
+        completedDateKeys: const [
+          '2026-12-14',
+          '2026-12-15',
+          '2026-12-16',
+          '2026-12-25', // Rogue future entry from temporary clock jump
+        ],
+        todayKey: '2026-12-16',
+      );
+      expect(result.current, 3);
+      expect(result.longest, 3);
+    });
+
+    test('strictly rejects non-existent roll-over or unpadded date keys', () {
+      expect(
+        () => ElaraDateUtils.parseLocalDateKey('2026-02-31'),
+        throwsFormatException,
+      );
+      expect(
+        () => ElaraDateUtils.parseLocalDateKey('2026-2-5'),
+        throwsFormatException,
+      );
+      expect(
+        () => ElaraDateUtils.parseLocalDateKey('2026-13-01'),
+        throwsFormatException,
+      );
+    });
+
     test('computes exact calendar day diffs across DST transitions and leap years', () {
-      // Spring-forward & fall-back calendar checks.
       expect(
         ElaraDateUtils.calendarDaysBetween('2026-03-07', '2026-03-09'),
         2,

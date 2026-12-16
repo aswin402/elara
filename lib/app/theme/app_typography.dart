@@ -5,7 +5,6 @@ import 'app_colors.dart';
 /// Editorial voice pairing bold literary serif hero words with crisp,
 /// modern geometric sans-serif headings and high-legibility body copy.
 abstract final class AppTypography {
-  static const String serifDisplayFamily = 'NotoSerifDisplay';
   static const String serifFamily = 'NotoSerif';
   static const String sansFamily = 'Lato';
   static const String ipaFamily = 'NotoSansIPA';
@@ -129,20 +128,22 @@ abstract final class AppTypography {
   }
 
   /// Bold editorial serif hero word matching The Lexical Curator specimen.
-  static TextStyle featuredWord(ElaraColors colors) => TextStyle(
+  static TextStyle featuredWord(ElaraColors colors, {double fontSize = 48}) =>
+      TextStyle(
         fontFamily: serifFamily,
-        fontSize: 48,
+        fontSize: fontSize,
         fontWeight: FontWeight.w700,
         height: 1.06,
         letterSpacing: -1.1,
         color: colors.textPrimary,
       );
 
-  /// Italic slate-blue IPA phonetic transcription.
-  static TextStyle phonetic(ElaraColors colors) => TextStyle(
+  /// Crisp slate-blue IPA phonetic transcription rendered with upright NotoSans
+  /// glyphs (avoiding synthetic slant on regular-only IPA font assets).
+  static TextStyle phonetic(ElaraColors colors, {double fontSize = 17}) =>
+      TextStyle(
         fontFamily: ipaFamily,
-        fontSize: 17,
-        fontStyle: FontStyle.italic,
+        fontSize: fontSize,
         fontWeight: FontWeight.w400,
         height: 1.4,
         letterSpacing: 0.3,

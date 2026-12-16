@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -26,6 +24,8 @@ class _BookmarkReviewScreenState extends ConsumerState<BookmarkReviewScreen> {
   List<WordDetailModel>? _words;
   String? _error;
   int _index = 0;
+  bool _animating = false;
+  int _loadGen = 0;
 
   @override
   void initState() {
@@ -40,29 +40,60 @@ class _BookmarkReviewScreenState extends ConsumerState<BookmarkReviewScreen> {
   }
 
   Future<void> _load() async {
+    final gen = ++_loadGen;
+    setState(() {
+      _error = null;
+      _words = null;
+      _index = 0;
+    });
     try {
       final list =
           await ref.read(bookmarkRepositoryProvider).getBookmarkedWordDetails();
-      if (mounted) setState(() => _words = list);
+      if (!mounted || gen != _loadGen) return;
+      setState(() => _words = list);
     } catch (e) {
-      if (mounted) setState(() => _error = e.toString());
+      if (!mounted || gen != _loadGen) return;
+      setState(() => _error = e.toString());
+    }
+  }
+
+  Future<void> _stepPage(int delta, int total) async {
+    if (_animating || !_controller.hasClients) return;
+    final next = _index + delta;
+    if (next < 0) return;
+    if (next >= total) {
+      context.pop();
+      return;
+    }
+
+    HapticFeedback.selectionClick();
+    _animating = true;
+    try {
+      await _controller.animateToPage(
+        next,
+        duration: AppSpacing.motion(context, AppSpacing.motionNormal),
+        curve: Curves.easeOutCubic,
+      );
+    } finally {
+      _animating = false;
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.elaraColors;
-
     if (_error != null) {
       return Scaffold(
-        appBar: AppBar(),
+        appBar: AppBar(title: const Text('Saved review')),
         body: ElaraErrorState(message: _error!, onRetry: _load),
       );
     }
 
     final words = _words;
     if (words == null) {
-      return const Scaffold(body: ElaraLoadingState());
+      return Scaffold(
+        appBar: AppBar(title: const Text('Saved review')),
+        body: const ElaraLoadingState(),
+      );
     }
     if (words.isEmpty) {
       return Scaffold(
@@ -76,6 +107,8 @@ class _BookmarkReviewScreenState extends ConsumerState<BookmarkReviewScreen> {
         ),
       );
     }
+
+    final safeIndex = _index.clamp(0, words.length - 1);
 
     return Scaffold(
       body: SafeArea(
@@ -96,7 +129,7 @@ class _BookmarkReviewScreenState extends ConsumerState<BookmarkReviewScreen> {
                   ),
                   Expanded(
                     child: Text(
-                      'Saved ${_index + 1} of ${words.length}',
+                      'Saved ${safeIndex + 1} of ${words.length}',
                       style: context.textTheme.labelMedium,
                       textAlign: TextAlign.center,
                     ),
@@ -109,8 +142,11 @@ class _BookmarkReviewScreenState extends ConsumerState<BookmarkReviewScreen> {
               child: PageView.builder(
                 controller: _controller,
                 itemCount: words.length,
-                onPageChanged: (i) => setState(() => _index = i),
+                onPageChanged: (i) {
+                  if (mounted) setState(() => _index = i);
+                },
                 itemBuilder: (context, index) => WordReadingView(
+                  key: ValueKey(words[index].id),
                   word: words[index],
                   showStudyInsights: true,
                 ),
@@ -119,71 +155,26 @@ class _BookmarkReviewScreenState extends ConsumerState<BookmarkReviewScreen> {
           ],
         ),
       ),
-      bottomNavigationBar: ClipRRect(
-        borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(AppSpacing.radiusXl),
-        ),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: colors.card.withValues(alpha: 0.88),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.04),
-                  blurRadius: 28,
-                  offset: const Offset(0, -8),
-                ),
-              ],
-            ),
-            child: SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed: _index > 0
-                            ? () {
-                                HapticFeedback.selectionClick();
-                                _controller.previousPage(
-                                  duration: AppSpacing.motion(
-                                    context,
-                                    AppSpacing.motionNormal,
-                                  ),
-                                  curve: Curves.easeOutCubic,
-                                );
-                              }
-                            : null,
-                        child: const Text('Previous'),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(
-                      child: ElaraPrimaryButton(
-                        label: _index < words.length - 1 ? 'Next' : 'Done',
-                        onPressed: () {
-                          HapticFeedback.selectionClick();
-                          if (_index < words.length - 1) {
-                            _controller.nextPage(
-                              duration: AppSpacing.motion(
-                                context,
-                                AppSpacing.motionNormal,
-                              ),
-                              curve: Curves.easeOutCubic,
-                            );
-                          } else {
-                            context.pop();
-                          }
-                        },
-                      ),
-                    ),
-                  ],
-                ),
+      bottomNavigationBar: ElaraGlassBottomBar(
+        padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
+        child: Row(
+          children: [
+            Expanded(
+              child: OutlinedButton(
+                onPressed: safeIndex > 0
+                    ? () => _stepPage(-1, words.length)
+                    : null,
+                child: const Text('Previous'),
               ),
             ),
-          ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: ElaraPrimaryButton(
+                label: safeIndex < words.length - 1 ? 'Next' : 'Done',
+                onPressed: () => _stepPage(1, words.length),
+              ),
+            ),
+          ],
         ),
       ),
     );

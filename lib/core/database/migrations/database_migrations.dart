@@ -1,5 +1,4 @@
 import 'package:drift/drift.dart';
-import 'package:flutter/foundation.dart';
 
 import '../../../app/constants/app_constants.dart';
 import '../app_database.dart';
@@ -12,7 +11,7 @@ abstract final class DatabaseMigrations {
         await m.createAll();
         await db.into(db.appMetadata).insertOnConflictUpdate(
               AppMetadataCompanion.insert(
-                id: const Value(1),
+                id: const Value(AppConstants.metadataSingletonId),
                 contentVersion: const Value(0),
                 schemaVersion: const Value(AppConstants.databaseSchemaVersion),
               ),
@@ -20,78 +19,81 @@ abstract final class DatabaseMigrations {
       },
       onUpgrade: (Migrator m, int from, int to) async {
         if (from < 2) {
-          // Schema v2 added detailed_meaning, audio_url, daily_activity, and
-          // confidence / ease_factor / interval_days columns on user_progress.
-          await _safeAddColumn(
+          // Schema v2 added detailed_meaning, audio_url, deleted_at, daily_activity,
+          // and confidence / ease_factor / interval_days / learned_at on user_progress.
+          await _addColumnIfMissing(db, m, db.categories, db.categories.deletedAt);
+          await _addColumnIfMissing(db, m, db.words, db.words.detailedMeaning);
+          await _addColumnIfMissing(db, m, db.words, db.words.audioUrl);
+          await _addColumnIfMissing(db, m, db.words, db.words.deletedAt);
+          await _addColumnIfMissing(
             db,
-            table: 'words',
-            column: 'detailed_meaning',
-            definition: "TEXT NOT NULL DEFAULT ''",
+            m,
+            db.userProgressTable,
+            db.userProgressTable.confidence,
           );
-          await _safeAddColumn(
+          await _addColumnIfMissing(
             db,
-            table: 'words',
-            column: 'audio_url',
-            definition: 'TEXT',
+            m,
+            db.userProgressTable,
+            db.userProgressTable.easeFactor,
           );
-          await _safeAddColumn(
+          await _addColumnIfMissing(
             db,
-            table: 'words',
-            column: 'deleted_at',
-            definition: 'INTEGER',
+            m,
+            db.userProgressTable,
+            db.userProgressTable.intervalDays,
           );
-          await _safeAddColumn(
+          await _addColumnIfMissing(
             db,
-            table: 'user_progress',
-            column: 'confidence',
-            definition: 'INTEGER NOT NULL DEFAULT 3',
+            m,
+            db.userProgressTable,
+            db.userProgressTable.learnedAt,
           );
-          await _safeAddColumn(
-            db,
-            table: 'user_progress',
-            column: 'ease_factor',
-            definition: 'REAL NOT NULL DEFAULT 2.5',
-          );
-          await _safeAddColumn(
-            db,
-            table: 'user_progress',
-            column: 'interval_days',
-            definition: 'INTEGER NOT NULL DEFAULT 0',
-          );
-          await _safeAddColumn(
-            db,
-            table: 'user_progress',
-            column: 'learned_at',
-            definition: 'INTEGER',
-          );
-          await m.createTable(db.dailyActivity);
-          await db.customStatement(
-            'UPDATE app_metadata SET schema_version = ? WHERE id = 1',
-            [to],
-          );
+
+          if (!await _tableExists(db, db.dailyActivity.actualTableName)) {
+            await m.createTable(db.dailyActivity);
+          }
         }
+
+        // Keep schema_version accurate across all future schema upgrades.
+        final existingMeta = await (db.select(db.appMetadata)
+              ..where((t) => t.id.equals(AppConstants.metadataSingletonId)))
+            .getSingleOrNull();
+        await db.into(db.appMetadata).insertOnConflictUpdate(
+              AppMetadataCompanion.insert(
+                id: const Value(AppConstants.metadataSingletonId),
+                contentVersion: Value(existingMeta?.contentVersion ?? 0),
+                lastSyncAt: Value(existingMeta?.lastSyncAt),
+                schemaVersion: Value(to),
+              ),
+            );
       },
       beforeOpen: (OpeningDetails details) async {
         await db.customStatement('PRAGMA foreign_keys = ON');
-        if (!kIsWeb) {
-          await db.customStatement('PRAGMA journal_mode = WAL');
-        }
       },
     );
   }
 
-  static Future<void> _safeAddColumn(
-    AppDatabase db, {
-    required String table,
-    required String column,
-    required String definition,
-  }) async {
-    final rows = await db.customSelect('PRAGMA table_info($table)').get();
-    final exists = rows.any((row) => row.read<String>('name') == column);
+  static Future<bool> _tableExists(AppDatabase db, String tableName) async {
+    final rows = await db.customSelect(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?",
+      variables: [Variable.withString(tableName)],
+    ).get();
+    return rows.isNotEmpty;
+  }
+
+  static Future<void> _addColumnIfMissing(
+    AppDatabase db,
+    Migrator m,
+    TableInfo<Table, dynamic> table,
+    GeneratedColumn<Object> column,
+  ) async {
+    final rows = await db
+        .customSelect('PRAGMA table_info("${table.actualTableName}")')
+        .get();
+    final exists = rows.any((row) => row.read<String>('name') == column.name);
     if (!exists) {
-      await db.customStatement(
-        'ALTER TABLE $table ADD COLUMN $column $definition',
-      );
+      await m.addColumn(table, column);
     }
   }
 }

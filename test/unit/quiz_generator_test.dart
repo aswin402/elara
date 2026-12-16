@@ -14,7 +14,7 @@ void main() {
       phonetic: '/rɪˈzɪliənt/',
       partOfSpeech: 'Adjective',
       definition: 'Able to recover quickly from difficult situations.',
-      usage: 'Describes someone who handles setbacks calmly.',
+      usage: 'Describes someone who stays resilient under setbacks.',
       difficulty: DifficultyLevel.intermediate,
       categoryId: 'cat_personality',
       categoryName: 'Personality',
@@ -87,6 +87,26 @@ void main() {
         ),
       ],
     ),
+    const WordDetailModel(
+      id: 'w5',
+      word: 'Synthesize',
+      pronunciation: 'SIN-thuh-size',
+      phonetic: '/ˈsɪnθəsaɪz/',
+      partOfSpeech: 'Verb',
+      definition: 'Combine ideas into a coherent whole.',
+      usage: 'Used when blending research insights.',
+      difficulty: DifficultyLevel.advanced,
+      categoryId: 'cat_academic',
+      categoryName: 'Academic English',
+      synonyms: ['Integrate', 'Blend'],
+      antonyms: ['Separate', 'Divide'],
+      examples: [
+        WordExampleModel(
+          id: 'e5',
+          sentence: 'Her essay synthesizes psychology and design.',
+        ),
+      ],
+    ),
   ];
 
   group('QuizGenerator (all 6 quiz types)', () {
@@ -103,9 +123,9 @@ void main() {
         final questions = generator.generateMultipleChoice(
           type: type,
           pool: samplePool,
-          count: 4,
+          count: 5,
         );
-        expect(questions, isNotEmpty);
+        expect(questions.length, 5);
         for (final q in questions) {
           expect(q.options.length, 4);
           expect(q.options.toSet().length, 4);
@@ -114,14 +134,37 @@ void main() {
           if (type == QuizType.fillInBlank) {
             expect(q.prompt, contains('_____'));
           }
+          if (type == QuizType.correctUsage) {
+            final answer = q.options[q.correctIndex].toLowerCase();
+            expect(q.prompt.toLowerCase(), isNot(contains(answer)));
+          }
         }
       });
     }
 
-    test('generates match pairs for QuizType.matchPairs', () {
-      final pairs = generator.generateMatchPairs(pool: samplePool, pairCount: 4);
-      expect(pairs.length, 4);
-      expect(pairs.map((p) => p.wordId).toSet().length, 4);
+    test('prioritizes same-POS distractors before falling back to other POS', () {
+      final questions = generator.generateMultipleChoice(
+        type: QuizType.fillInBlank,
+        pool: samplePool,
+        count: 5,
+      );
+      // All 4 Adjective targets have 3 other Adjectives available -> Verb 'Synthesize'
+      // should never appear as a distractor for an Adjective question!
+      for (final q in questions.where((q) => q.wordId != 'w5')) {
+        expect(q.options, isNot(contains('Synthesize')));
+      }
+    });
+
+    test('generates deterministically deranged match round', () {
+      final round = generator.generateMatchRound(pool: samplePool, pairCount: 4);
+      expect(round.pairs.length, 4);
+      expect(round.shuffledMeanings.length, 4);
+      expect(round.pairs.map((p) => p.wordId).toSet().length, 4);
+      final identicalOrder = List.generate(
+        round.pairs.length,
+        (i) => round.pairs[i].wordId == round.shuffledMeanings[i].wordId,
+      ).every((same) => same);
+      expect(identicalOrder, isFalse);
     });
   });
 }

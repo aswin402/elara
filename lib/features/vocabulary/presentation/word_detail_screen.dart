@@ -1,11 +1,8 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme/app_colors.dart';
-import '../../../app/theme/app_spacing.dart';
 import '../../../core/widgets/elara_widgets.dart';
 import '../../../shared/models/vocabulary_models.dart';
 import '../../../shared/providers/app_providers.dart';
@@ -23,14 +20,18 @@ class WordDetailScreen extends ConsumerStatefulWidget {
 
 class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
   bool _busy = false;
+  bool _togglingBookmark = false;
 
   Future<void> _toggleBookmark() async {
+    if (_togglingBookmark) return;
+    _togglingBookmark = true;
     HapticFeedback.selectionClick();
-    final saved = await ref
-        .read(bookmarkRepositoryProvider)
-        .toggleBookmark(widget.wordId);
-    bumpDataRefresh(ref);
-    if (mounted) {
+    try {
+      final saved = await ref
+          .read(bookmarkRepositoryProvider)
+          .toggleBookmark(widget.wordId);
+      if (!mounted) return;
+      bumpDataRefresh(ref);
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
@@ -41,6 +42,18 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
             duration: const Duration(seconds: 2),
           ),
         );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('Could not update bookmark. Please try again.'),
+            duration: Duration(seconds: 2),
+          ),
+        );
+    } finally {
+      _togglingBookmark = false;
     }
   }
 
@@ -54,17 +67,26 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
             wordId: widget.wordId,
             dailyGoal: dailyGoal,
           );
+      if (!mounted) return;
       bumpDataRefresh(ref);
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            const SnackBar(
-              content: Text('Marked as learned and scheduled for revision.'),
-              duration: Duration(seconds: 2),
-            ),
-          );
-      }
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('Marked as learned and scheduled for revision.'),
+            duration: Duration(seconds: 2),
+          ),
+        );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('Could not save progress. Please try again.'),
+            duration: Duration(seconds: 2),
+          ),
+        );
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -78,7 +100,10 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
     return detailAsync.when(
       skipLoadingOnReload: true,
       skipLoadingOnRefresh: true,
-      loading: () => const Scaffold(body: ElaraLoadingState()),
+      loading: () => Scaffold(
+        appBar: AppBar(),
+        body: const ElaraLoadingState(),
+      ),
       error: (err, _) => Scaffold(
         appBar: AppBar(),
         body: ElaraErrorState(
@@ -99,9 +124,7 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
           );
         }
 
-        final isLearned = word.progress != null &&
-            (word.progress!.status == LearningStatus.learned ||
-                word.progress!.status == LearningStatus.mastered);
+        final isLearned = word.progress?.status.isLearned ?? false;
 
         return Scaffold(
           appBar: AppBar(
@@ -112,7 +135,8 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
                   word.isBookmarked
                       ? Icons.bookmark_rounded
                       : Icons.bookmark_outline_rounded,
-                  color: word.isBookmarked ? colors.accent : colors.textSecondary,
+                  color:
+                      word.isBookmarked ? colors.accent : colors.textSecondary,
                 ),
                 tooltip:
                     word.isBookmarked ? 'Remove bookmark' : 'Bookmark word',
@@ -121,55 +145,33 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
             ],
           ),
           body: WordReadingView(
+            key: ValueKey(word.id),
             word: word,
             showStudyInsights: true,
           ),
-          bottomNavigationBar: ClipRRect(
-            borderRadius: const BorderRadius.vertical(
-              top: Radius.circular(AppSpacing.radiusXl),
-            ),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: colors.card.withValues(alpha: 0.88),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.04),
-                      blurRadius: 28,
-                      offset: const Offset(0, -8),
+          bottomNavigationBar: ElaraGlassBottomBar(
+            padding: const EdgeInsets.fromLTRB(24, 14, 24, 16),
+            child: SizedBox(
+              width: double.infinity,
+              child: isLearned
+                  ? OutlinedButton.icon(
+                      onPressed: null,
+                      icon: Icon(
+                        Icons.check_circle_outline_rounded,
+                        color: colors.success.withValues(alpha: 0.75),
+                      ),
+                      label: Text(
+                        word.progress!.status == LearningStatus.mastered
+                            ? 'Mastered'
+                            : 'In your learned vocabulary',
+                        style: TextStyle(color: colors.textSecondary),
+                      ),
+                    )
+                  : ElaraPrimaryButton(
+                      icon: Icons.done_rounded,
+                      label: 'Mark as learned',
+                      onPressed: _busy ? null : _markLearned,
                     ),
-                  ],
-                ),
-                child: SafeArea(
-                  top: false,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 14, 24, 16),
-                    child: isLearned
-                        ? OutlinedButton.icon(
-                            onPressed: null,
-                            icon: Icon(
-                              Icons.check_circle_outline_rounded,
-                              color: colors.success,
-                            ),
-                            label: Text(
-                              word.progress!.status == LearningStatus.mastered
-                                  ? 'Mastered'
-                                  : 'In your learned vocabulary',
-                              style: TextStyle(color: colors.textSecondary),
-                            ),
-                          )
-                        : SizedBox(
-                            width: double.infinity,
-                            child: ElaraPrimaryButton(
-                              icon: Icons.done_rounded,
-                              label: 'Mark as learned',
-                              onPressed: _busy ? null : _markLearned,
-                            ),
-                          ),
-                  ),
-                ),
-              ),
             ),
           ),
         );

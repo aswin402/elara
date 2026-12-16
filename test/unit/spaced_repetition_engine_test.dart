@@ -5,9 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   group('SpacedRepetitionEngine', () {
     const engine = SpacedRepetitionEngine();
-    final baseTime = DateTime(2026, 12, 16, 9, 0);
+    final baseTime = DateTime(2026, 12, 16, 22, 45);
 
-    test('schedules initial interval of 1 day on first Good rating', () {
+    test('schedules initial interval of 1 day anchored to local start-of-day', () {
       final result = engine.schedule(
         previous: null,
         rating: ReviewConfidence.good,
@@ -19,7 +19,31 @@ void main() {
       expect(result.reviewCount, 1);
       expect(result.correctCount, 1);
       expect(result.incorrectCount, 0);
-      expect(result.nextReviewAt, baseTime.add(const Duration(days: 1)));
+      // Even when reviewed at 22:45, card becomes due at 00:00 tomorrow.
+      expect(result.nextReviewAt, DateTime(2026, 12, 17));
+    });
+
+    test('Hard rating genuinely shortens multi-day intervals', () {
+      const progress = WordProgressModel(
+        wordId: 'word_011',
+        status: LearningStatus.mastered,
+        reviewCount: 4,
+        correctCount: 4,
+        incorrectCount: 0,
+        easeFactor: 2.5,
+        intervalDays: 20,
+      );
+
+      final update = engine.schedule(
+        previous: progress,
+        rating: ReviewConfidence.hard,
+        reviewedAt: baseTime,
+      );
+
+      expect(update.intervalDays, lessThan(20));
+      expect(update.intervalDays, 16); // floor(20 * 0.8)
+      expect(update.easeFactor, lessThan(2.5));
+      expect(ReviewConfidence.hard.isCleanRecall, isFalse);
     });
 
     test('grows intervals across repeated Good ratings and reaches mastery', () {

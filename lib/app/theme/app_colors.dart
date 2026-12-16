@@ -13,7 +13,7 @@ abstract final class AppColors {
   static const Color lightTextPrimary = Color(0xFF2D3432); // on_surface
   static const Color lightTextSecondary = Color(0xFF5A605E); // on_surface_variant
   static const Color lightOutline = Color(0xFF767C79); // outline
-  static const Color lightOutlineVariant = Color(0xFFADB3B0); // ghost border (15%)
+  static const Color lightOutlineVariant = Color(0xFFADB3B0); // ghost border (22%)
 
   static const Color lightPrimary = Color(0xFF5F5E5E); // silk primary
   static const Color lightPrimaryDim = Color(0xFF535252);
@@ -56,6 +56,135 @@ abstract final class AppColors {
   static const Color darkWarningSoft = Color(0xFF31281B);
   static const Color darkError = Color(0xFFEA8A84);
   static const Color darkErrorSoft = Color(0xFF382221);
+
+  // Atmospheric gallery plate palette (light overcast & nocturnal mist variants)
+  static const Color moodLightSkyTop = Color(0xFFB5BCBA);
+  static const Color moodLightSkyMid = Color(0xFF8B9492);
+  static const Color moodLightSkyLow = Color(0xFF474E4D);
+  static const Color moodLightSkyDeep = Color(0xFF1A1E1D);
+  static const Color moodLightGlow = Color(0xFFE7ECEA);
+  static const Color moodLightGlowFade = Color(0xFFB7C0BD);
+  static const Color moodLightFarRidge = Color(0xFF636B69);
+  static const Color moodLightMidLeft = Color(0xFF343A38);
+  static const Color moodLightMidRight = Color(0xFF2D3331);
+  static const Color moodLightMist = Color(0xFFDDE3E0);
+  static const Color moodLightFgLeft = Color(0xFF181C1B);
+  static const Color moodLightFgRight = Color(0xFF141817);
+  static const Color moodLightRiver = Color(0xFFE5ECE9);
+  static const Color moodScrimBase = Color(0xFF0C0F0E);
+  static const Color moodForeground = Color(0xFFFFFFFF);
+
+  static const Color moodDarkSkyTop = Color(0xFF4F5A58);
+  static const Color moodDarkSkyMid = Color(0xFF36403E);
+  static const Color moodDarkSkyLow = Color(0xFF202625);
+  static const Color moodDarkSkyDeep = Color(0xFF0F1211);
+  static const Color moodDarkGlow = Color(0xFF9FB5BE);
+  static const Color moodDarkGlowFade = Color(0xFF4F6066);
+  static const Color moodDarkFarRidge = Color(0xFF2D3635);
+  static const Color moodDarkMidLeft = Color(0xFF1D2322);
+  static const Color moodDarkMidRight = Color(0xFF171C1B);
+  static const Color moodDarkMist = Color(0xFF8EA1A8);
+  static const Color moodDarkFgLeft = Color(0xFF101413);
+  static const Color moodDarkFgRight = Color(0xFF0B0E0D);
+  static const Color moodDarkRiver = Color(0xFFB5DCF0);
+}
+
+/// Semantic atmospheric palette tokens for offline visual context plates.
+@immutable
+class ElaraMoodPalette {
+  const ElaraMoodPalette({
+    required this.skyTop,
+    required this.skyMid,
+    required this.skyLow,
+    required this.skyDeep,
+    required this.glow,
+    required this.glowFade,
+    required this.farRidge,
+    required this.midLeft,
+    required this.midRight,
+    required this.mist,
+    required this.fgLeft,
+    required this.fgRight,
+    required this.river,
+    required this.scrimBase,
+    required this.foreground,
+  });
+
+  final Color skyTop;
+  final Color skyMid;
+  final Color skyLow;
+  final Color skyDeep;
+  final Color glow;
+  final Color glowFade;
+  final Color farRidge;
+  final Color midLeft;
+  final Color midRight;
+  final Color mist;
+  final Color fgLeft;
+  final Color fgRight;
+  final Color river;
+  final Color scrimBase;
+  final Color foreground;
+
+  static const ElaraMoodPalette light = ElaraMoodPalette(
+    skyTop: AppColors.moodLightSkyTop,
+    skyMid: AppColors.moodLightSkyMid,
+    skyLow: AppColors.moodLightSkyLow,
+    skyDeep: AppColors.moodLightSkyDeep,
+    glow: AppColors.moodLightGlow,
+    glowFade: AppColors.moodLightGlowFade,
+    farRidge: AppColors.moodLightFarRidge,
+    midLeft: AppColors.moodLightMidLeft,
+    midRight: AppColors.moodLightMidRight,
+    mist: AppColors.moodLightMist,
+    fgLeft: AppColors.moodLightFgLeft,
+    fgRight: AppColors.moodLightFgRight,
+    river: AppColors.moodLightRiver,
+    scrimBase: AppColors.moodScrimBase,
+    foreground: AppColors.moodForeground,
+  );
+
+  static const ElaraMoodPalette dark = ElaraMoodPalette(
+    skyTop: AppColors.moodDarkSkyTop,
+    skyMid: AppColors.moodDarkSkyMid,
+    skyLow: AppColors.moodDarkSkyLow,
+    skyDeep: AppColors.moodDarkSkyDeep,
+    glow: AppColors.moodDarkGlow,
+    glowFade: AppColors.moodDarkGlowFade,
+    farRidge: AppColors.moodDarkFarRidge,
+    midLeft: AppColors.moodDarkMidLeft,
+    midRight: AppColors.moodDarkMidRight,
+    mist: AppColors.moodDarkMist,
+    fgLeft: AppColors.moodDarkFgLeft,
+    fgRight: AppColors.moodDarkFgRight,
+    river: AppColors.moodDarkRiver,
+    scrimBase: AppColors.moodScrimBase,
+    foreground: AppColors.moodForeground,
+  );
+
+  static ElaraMoodPalette lerp(
+    ElaraMoodPalette a,
+    ElaraMoodPalette b,
+    double t,
+  ) {
+    return ElaraMoodPalette(
+      skyTop: Color.lerp(a.skyTop, b.skyTop, t)!,
+      skyMid: Color.lerp(a.skyMid, b.skyMid, t)!,
+      skyLow: Color.lerp(a.skyLow, b.skyLow, t)!,
+      skyDeep: Color.lerp(a.skyDeep, b.skyDeep, t)!,
+      glow: Color.lerp(a.glow, b.glow, t)!,
+      glowFade: Color.lerp(a.glowFade, b.glowFade, t)!,
+      farRidge: Color.lerp(a.farRidge, b.farRidge, t)!,
+      midLeft: Color.lerp(a.midLeft, b.midLeft, t)!,
+      midRight: Color.lerp(a.midRight, b.midRight, t)!,
+      mist: Color.lerp(a.mist, b.mist, t)!,
+      fgLeft: Color.lerp(a.fgLeft, b.fgLeft, t)!,
+      fgRight: Color.lerp(a.fgRight, b.fgRight, t)!,
+      river: Color.lerp(a.river, b.river, t)!,
+      scrimBase: Color.lerp(a.scrimBase, b.scrimBase, t)!,
+      foreground: Color.lerp(a.foreground, b.foreground, t)!,
+    );
+  }
 }
 
 /// Semantic tonal tokens accessible via `context.elaraColors`.
@@ -83,6 +212,8 @@ class ElaraColors extends ThemeExtension<ElaraColors> {
     required this.warningSoft,
     required this.error,
     required this.errorSoft,
+    required this.dockShadowColor,
+    required this.mood,
   });
 
   final Color background;
@@ -106,6 +237,8 @@ class ElaraColors extends ThemeExtension<ElaraColors> {
   final Color warningSoft;
   final Color error;
   final Color errorSoft;
+  final Color dockShadowColor;
+  final ElaraMoodPalette mood;
 
   /// Backwards-compatible aliases for clean tonal transitions.
   Color get border => ghostBorder;
@@ -122,6 +255,14 @@ class ElaraColors extends ThemeExtension<ElaraColors> {
           color: textPrimary.withValues(alpha: 0.035),
           blurRadius: 24,
           offset: const Offset(0, 10),
+        ),
+      ];
+
+  List<BoxShadow> get dockShadow => [
+        BoxShadow(
+          color: dockShadowColor,
+          blurRadius: 28,
+          offset: const Offset(0, -8),
         ),
       ];
 
@@ -147,6 +288,8 @@ class ElaraColors extends ThemeExtension<ElaraColors> {
     warningSoft: AppColors.lightWarningSoft,
     error: AppColors.lightError,
     errorSoft: AppColors.lightErrorSoft,
+    dockShadowColor: Colors.black.withValues(alpha: 0.04),
+    mood: ElaraMoodPalette.light,
   );
 
   static final ElaraColors dark = ElaraColors(
@@ -171,6 +314,8 @@ class ElaraColors extends ThemeExtension<ElaraColors> {
     warningSoft: AppColors.darkWarningSoft,
     error: AppColors.darkError,
     errorSoft: AppColors.darkErrorSoft,
+    dockShadowColor: Colors.black.withValues(alpha: 0.22),
+    mood: ElaraMoodPalette.dark,
   );
 
   @override
@@ -196,6 +341,8 @@ class ElaraColors extends ThemeExtension<ElaraColors> {
     Color? warningSoft,
     Color? error,
     Color? errorSoft,
+    Color? dockShadowColor,
+    ElaraMoodPalette? mood,
   }) {
     return ElaraColors(
       background: background ?? this.background,
@@ -219,6 +366,8 @@ class ElaraColors extends ThemeExtension<ElaraColors> {
       warningSoft: warningSoft ?? this.warningSoft,
       error: error ?? this.error,
       errorSoft: errorSoft ?? this.errorSoft,
+      dockShadowColor: dockShadowColor ?? this.dockShadowColor,
+      mood: mood ?? this.mood,
     );
   }
 
@@ -247,13 +396,20 @@ class ElaraColors extends ThemeExtension<ElaraColors> {
       warningSoft: Color.lerp(warningSoft, other.warningSoft, t)!,
       error: Color.lerp(error, other.error, t)!,
       errorSoft: Color.lerp(errorSoft, other.errorSoft, t)!,
+      dockShadowColor: Color.lerp(dockShadowColor, other.dockShadowColor, t)!,
+      mood: ElaraMoodPalette.lerp(mood, other.mood, t),
     );
   }
 }
 
 extension ElaraThemeContext on BuildContext {
-  ElaraColors get elaraColors =>
-      Theme.of(this).extension<ElaraColors>() ?? ElaraColors.light;
+  ElaraColors get elaraColors {
+    final theme = Theme.of(this);
+    return theme.extension<ElaraColors>() ??
+        (theme.brightness == Brightness.dark
+            ? ElaraColors.dark
+            : ElaraColors.light);
+  }
 
   TextTheme get textTheme => Theme.of(this).textTheme;
 }

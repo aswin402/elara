@@ -8,26 +8,69 @@ part 'user_preferences.g.dart';
 
 enum LearningGoal {
   @JsonValue('everyday_communication')
-  everydayCommunication('Everyday communication', 'Speak with warmth and clarity in daily life.'),
+  everydayCommunication(
+    'everyday_communication',
+    'Everyday communication',
+    'Speak with warmth and clarity in daily life.',
+    {'everyday', 'communication', 'expression', 'common'},
+  ),
   @JsonValue('professional_english')
-  professionalEnglish('Professional English', 'Communicate crisply across meetings and writing.'),
+  professionalEnglish(
+    'professional_english',
+    'Professional English',
+    'Communicate crisply across meetings and writing.',
+    {'professional', 'business', 'communication', 'workplace'},
+  ),
   @JsonValue('academic_english')
-  academicEnglish('Academic English', 'Articulate complex ideas with precision.'),
+  academicEnglish(
+    'academic_english',
+    'Academic English',
+    'Articulate complex ideas with precision.',
+    {'academic', 'thinking', 'idea', 'advanced', 'analysis'},
+  ),
   @JsonValue('vocabulary_improvement')
-  vocabularyImprovement('Vocabulary improvement', 'Steadily broaden your active English lexicon.'),
+  vocabularyImprovement(
+    'vocabulary_improvement',
+    'Vocabulary improvement',
+    'Steadily broaden your active English lexicon.',
+    {'advanced', 'descriptive', 'thinking', 'nuance'},
+  ),
   @JsonValue('better_self_expression')
-  betterSelfExpression('Better self-expression', 'Find the exact word for subtle thoughts and feelings.');
+  betterSelfExpression(
+    'better_self_expression',
+    'Better self-expression',
+    'Find the exact word for subtle thoughts and feelings.',
+    {'emotion', 'personality', 'relationship', 'descriptive', 'feeling'},
+  );
 
-  const LearningGoal(this.label, this.description);
+  const LearningGoal(
+    this.jsonKey,
+    this.label,
+    this.description,
+    this.categoryKeywords,
+  );
 
+  final String jsonKey;
   final String label;
   final String description;
 
+  /// Semantic keywords matched dynamically against category names/descriptions
+  /// so daily word ranking stays resilient even if remote category IDs change.
+  final Set<String> categoryKeywords;
+
+  bool matchesCategory({required String name, required String description}) {
+    final haystack = '${name.toLowerCase()} ${description.toLowerCase()}';
+    return categoryKeywords.any(haystack.contains);
+  }
+
   static LearningGoal fromString(String value) {
-    return LearningGoal.values.firstWhere(
-      (g) => g.name == value,
-      orElse: () => LearningGoal.everydayCommunication,
-    );
+    final normalized = value.trim().toLowerCase();
+    for (final goal in LearningGoal.values) {
+      if (goal.name.toLowerCase() == normalized || goal.jsonKey == normalized) {
+        return goal;
+      }
+    }
+    return LearningGoal.everydayCommunication;
   }
 }
 
@@ -50,10 +93,11 @@ enum ThemePreference {
       };
 
   static ThemePreference fromString(String value) {
-    return ThemePreference.values.firstWhere(
-      (t) => t.name == value,
-      orElse: () => ThemePreference.system,
-    );
+    final normalized = value.trim().toLowerCase();
+    for (final pref in ThemePreference.values) {
+      if (pref.name == normalized) return pref;
+    }
+    return ThemePreference.system;
   }
 }
 

@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show TableUpdateQuery;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -31,7 +32,8 @@ import '../models/vocabulary_models.dart';
 
 /// Overridden in `main.dart` with the initialized SharedPreferences instance.
 final sharedPreferencesProvider = Provider<SharedPreferences>(
-  (ref) => throw UnimplementedError('sharedPreferencesProvider must be overridden'),
+  (ref) =>
+      throw UnimplementedError('sharedPreferencesProvider must be overridden'),
 );
 
 /// Overridden in `main.dart` (or in tests with an in-memory AppDatabase).
@@ -50,7 +52,9 @@ final networkInfoProvider = Provider<NetworkInfo>((ref) {
 });
 
 final remoteContentClientProvider = Provider<RemoteContentClient>((ref) {
-  return SupabaseApiClient();
+  final client = SupabaseApiClient();
+  ref.onDispose(client.close);
+  return client;
 });
 
 final syncServiceProvider = Provider<SyncService>((ref) {
@@ -115,7 +119,50 @@ final progressRepositoryProvider = Provider<ProgressRepository>((ref) {
 
 /// Bumped whenever local vocabulary, progress, bookmarks, or sync data changes
 /// so dependent async providers refresh instantaneously from SQLite.
+/// Also stays synced automatically with Drift's reactive table update stream.
 final dataRefreshTickProvider = StateProvider<int>((ref) => 0);
+
+/// Table-scoped invalidation ticks driven directly by Drift's reactive SQLite
+/// stream so bookmarking one word doesn't force unrelated screens to reload.
+final catalogRefreshTickProvider = StreamProvider<int>((ref) async* {
+  final db = ref.watch(appDatabaseProvider);
+  var tick = 0;
+  yield tick;
+  await for (final _ in db.tableUpdates(
+    TableUpdateQuery.onAllTables([db.words, db.categories]),
+  )) {
+    yield ++tick;
+  }
+});
+
+final bookmarksRefreshTickProvider = StreamProvider<int>((ref) async* {
+  final db = ref.watch(appDatabaseProvider);
+  var tick = 0;
+  yield tick;
+  await for (final _ in db.tableUpdates(
+    TableUpdateQuery.onAllTables([db.bookmarks, db.words, db.categories]),
+  )) {
+    yield ++tick;
+  }
+});
+
+final progressRefreshTickProvider = StreamProvider<int>((ref) async* {
+  final db = ref.watch(appDatabaseProvider);
+  var tick = 0;
+  yield tick;
+  await for (final _ in db.tableUpdates(
+    TableUpdateQuery.onAllTables([
+      db.userProgressTable,
+      db.dailyActivity,
+      db.dailyLessons,
+      db.quizResults,
+      db.bookmarks,
+      db.words,
+    ]),
+  )) {
+    yield ++tick;
+  }
+});
 
 void bumpDataRefresh(WidgetRef ref) {
   ref.read(dataRefreshTickProvider.notifier).state++;
@@ -189,29 +236,42 @@ class UserPreferencesNotifier extends StateNotifier<UserPreferences> {
     await _repo.savePreferences(updated);
   }
 
-  Future<void> updateNotifications({
+  /// Updates reminder settings and schedules/cancels OS notifications cleanly.
+  /// If OS scheduling fails or permission is denied, rolls back `notificationsEnabled`
+  /// to `false` so the switch never misleads the user.
+  Future<ReminderScheduleResult> updateNotifications({
     required bool enabled,
     int? hour,
     int? minute,
   }) async {
     final nextHour = hour ?? state.reminderHour;
     final nextMinute = minute ?? state.reminderMinute;
+
+    if (!enabled) {
+      await _notifications.cancelDailyReminder();
+      final updated = state.copyWith(
+        notificationsEnabled: false,
+        reminderHour: nextHour,
+        reminderMinute: nextMinute,
+      );
+      state = updated;
+      await _repo.savePreferences(updated);
+      return ReminderScheduleResult.scheduled;
+    }
+
+    final result = await _notifications.scheduleDailyReminder(
+      hour: nextHour,
+      minute: nextMinute,
+    );
+    final actuallyEnabled = result == ReminderScheduleResult.scheduled;
     final updated = state.copyWith(
-      notificationsEnabled: enabled,
+      notificationsEnabled: actuallyEnabled,
       reminderHour: nextHour,
       reminderMinute: nextMinute,
     );
     state = updated;
     await _repo.savePreferences(updated);
-
-    if (enabled) {
-      await _notifications.scheduleDailyReminder(
-        hour: nextHour,
-        minute: nextMinute,
-      );
-    } else {
-      await _notifications.cancelDailyReminder();
-    }
+    return result;
   }
 }
 
@@ -235,26 +295,45 @@ final themeModeProvider = Provider<ThemeMode>((ref) {
   );
 });
 
-// Core reactive data providers backed by local SQLite.
+// Core reactive data providers backed by local SQLite & Drift table streams.
 final categoriesProvider = FutureProvider<List<CategoryModel>>((ref) async {
   ref.watch(dataRefreshTickProvider);
+  ref.watch(catalogRefreshTickProvider);
   return ref.watch(vocabularyRepositoryProvider).getCategories();
 });
 
 final wordDetailProvider =
-    FutureProvider.family<WordDetailModel?, String>((ref, wordId) async {
+    FutureProvider.autoDispose.family<WordDetailModel?, String>((ref, wordId) async {
   ref.watch(dataRefreshTickProvider);
+  ref.watch(bookmarksRefreshTickProvider);
+  ref.watch(progressRefreshTickProvider);
   return ref.watch(vocabularyRepositoryProvider).getWordDetail(wordId);
 });
 
 final todaySessionProvider = FutureProvider<DailySession>((ref) async {
   ref.watch(dataRefreshTickProvider);
-  final prefs = ref.watch(userPreferencesProvider);
+  ref.watch(progressRefreshTickProvider);
+  // Watch only session-shaping preferences so theme/notification edits never
+  // trigger unnecessary SQLite reloads.
+  final key = ref.watch(
+    userPreferencesProvider.select(
+      (p) => (
+        p.dailyWordGoal,
+        p.englishLevel,
+        p.primaryGoal,
+        p.interestCategoryIds.join(','),
+      ),
+    ),
+  );
+  // Read full preferences once the scoped selector fires.
+  final prefs = ref.read(userPreferencesProvider);
+  assert(prefs.dailyWordGoal == key.$1);
   return ref.watch(dailyLearningRepositoryProvider).getTodaySession(prefs);
 });
 
 final progressStatsProvider = FutureProvider<ProgressStats>((ref) async {
   ref.watch(dataRefreshTickProvider);
+  ref.watch(progressRefreshTickProvider);
   final dailyGoal = ref.watch(
     userPreferencesProvider.select((p) => p.dailyWordGoal),
   );
@@ -265,17 +344,22 @@ final progressStatsProvider = FutureProvider<ProgressStats>((ref) async {
 
 final revisionOverviewProvider = FutureProvider<RevisionOverview>((ref) async {
   ref.watch(dataRefreshTickProvider);
+  ref.watch(progressRefreshTickProvider);
   return ref.watch(revisionRepositoryProvider).getOverview();
 });
 
-final bookmarkedWordsProvider =
-    FutureProvider.family<List<WordSummaryModel>, String>((ref, query) async {
+/// Auto-disposing family provider so typing search queries in Bookmarks never
+/// leaks stale provider instances in memory.
+final bookmarkedWordsProvider = FutureProvider.autoDispose
+    .family<List<WordSummaryModel>, String>((ref, query) async {
   ref.watch(dataRefreshTickProvider);
+  ref.watch(bookmarksRefreshTickProvider);
   return ref.watch(bookmarkRepositoryProvider).getBookmarkedWords(query: query);
 });
 
 final syncMetadataProvider = FutureProvider<AppMetadataData?>((ref) async {
   ref.watch(dataRefreshTickProvider);
+  ref.watch(catalogRefreshTickProvider);
   return ref.watch(syncServiceProvider).getMetadata();
 });
 

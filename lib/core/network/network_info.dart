@@ -11,6 +11,13 @@ class ConnectivityNetworkInfo implements NetworkInfo {
 
   final Connectivity _connectivity;
 
+  static const Set<ConnectivityResult> _internetCapable = {
+    ConnectivityResult.wifi,
+    ConnectivityResult.mobile,
+    ConnectivityResult.ethernet,
+    ConnectivityResult.vpn,
+  };
+
   @override
   Future<bool> get isConnected async {
     try {
@@ -23,10 +30,12 @@ class ConnectivityNetworkInfo implements NetworkInfo {
 
   @override
   Stream<bool> get onConnectivityChanged {
-    return _connectivity.onConnectivityChanged.map(_hasConnection);
+    return _connectivity.onConnectivityChanged
+        .map(_hasConnection)
+        .distinct();
   }
 
   bool _hasConnection(List<ConnectivityResult> results) {
-    return results.any((r) => r != ConnectivityResult.none);
+    return results.any(_internetCapable.contains);
   }
 }

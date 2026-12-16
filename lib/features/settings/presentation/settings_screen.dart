@@ -7,6 +7,7 @@ import '../../../app/constants/app_constants.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../../app/theme/app_typography.dart';
+import '../../../core/notifications/notification_service.dart';
 import '../../../core/widgets/elara_widgets.dart';
 import '../../../shared/models/sync_models.dart';
 import '../../../shared/models/user_preferences.dart';
@@ -30,17 +31,49 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     setState(() => _syncing = true);
     try {
       final result = await ref.read(syncServiceProvider).syncContent();
+      if (!mounted) return;
       ref.read(lastSyncResultProvider.notifier).state = result;
-      if (result.status == SyncStatus.updated) {
+      if (result.status == SyncStatus.updated ||
+          result.status == SyncStatus.upToDate) {
         bumpDataRefresh(ref);
       }
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(result.message)));
-      }
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(result.message)));
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('Sync failed. Local vocabulary remains intact.'),
+          ),
+        );
     } finally {
       if (mounted) setState(() => _syncing = false);
+    }
+  }
+
+  Future<void> _handleNotificationToggle(bool enabled) async {
+    HapticFeedback.selectionClick();
+    final result = await ref
+        .read(userPreferencesProvider.notifier)
+        .updateNotifications(enabled: enabled);
+    if (!mounted || !enabled) return;
+
+    final message = switch (result) {
+      ReminderScheduleResult.scheduled => null,
+      ReminderScheduleResult.permissionDenied =>
+        'Notification permission was not granted. Enable it in device settings.',
+      ReminderScheduleResult.unsupported =>
+        'Daily reminders are available on Android and iOS devices.',
+      ReminderScheduleResult.failed =>
+        'Could not schedule reminder right now. Please try again.',
+    };
+    if (message != null) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(message)));
     }
   }
 
@@ -52,12 +85,23 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         minute: prefs.reminderMinute,
       ),
     );
-    if (picked != null) {
-      await ref.read(userPreferencesProvider.notifier).updateNotifications(
-            enabled: true,
-            hour: picked.hour,
-            minute: picked.minute,
-          );
+    if (!mounted || picked == null) return;
+    final result = await ref
+        .read(userPreferencesProvider.notifier)
+        .updateNotifications(
+          enabled: true,
+          hour: picked.hour,
+          minute: picked.minute,
+        );
+    if (!mounted) return;
+    if (result != ReminderScheduleResult.scheduled) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('Could not update reminder schedule.'),
+          ),
+        );
     }
   }
 
@@ -67,7 +111,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       context: context,
       isScrollControlled: true,
       builder: (context) => SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(28),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -101,43 +145,71 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
-  void _showPrivacySheet() {
+  Future<void> _showPrivacySheet() async {
+    String policyText;
+    try {
+      policyText = await rootBundle.loadString(
+        AppConstants.privacyPolicyAssetPath,
+      );
+    } catch (_) {
+      policyText =
+          'ELARA works completely offline without an account. Your progress, streaks, bookmarks, and preferences stay on your device.';
+    }
+    if (!mounted) return;
+
     final colors = context.elaraColors;
-    showModalBottomSheet<void>(
+    await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      builder: (context) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(28),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const ElaraAccentHeading('Privacy Policy'),
-              const SizedBox(height: AppSpacing.md),
-              Text(
-                '• No account required: ELARA works completely offline without sign-up.\n'
-                '• Local-first data: Your learning progress, streaks, bookmarks, quiz scores, and preferences stay on your device in local SQLite storage.\n'
-                '• Read-only content updates: When connected and configured, ELARA only checks for updated public vocabulary packages and never uploads your personal study history.\n'
-                '• Zero tracking or ads: No behavioral advertising SDKs or third-party trackers.',
-                style: context.textTheme.bodyMedium?.copyWith(
-                  color: colors.textSecondary,
-                  height: 1.65,
+      builder: (context) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.72,
+        minChildSize: 0.4,
+        maxChildSize: 0.92,
+        builder: (context, scrollController) => SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const ElaraAccentHeading('Privacy Policy'),
+                const SizedBox(height: AppSpacing.md),
+                Expanded(
+                  child: SingleChildScrollView(
+                    controller: scrollController,
+                    child: SelectableText(
+                      policyText,
+                      style: context.textTheme.bodyMedium?.copyWith(
+                        color: colors.textSecondary,
+                        height: 1.65,
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              SizedBox(
-                width: double.infinity,
-                child: ElaraPrimaryButton(
-                  label: 'Understood',
-                  onPressed: () => Navigator.of(context).pop(),
+                const SizedBox(height: AppSpacing.md),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElaraPrimaryButton(
+                    label: 'Understood',
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
     );
+  }
+
+  Color _syncStatusColor(SyncStatus status, ElaraColors colors) {
+    return switch (status) {
+      SyncStatus.error => colors.error,
+      SyncStatus.offline || SyncStatus.unconfigured => colors.outline,
+      SyncStatus.updated => colors.success,
+      SyncStatus.upToDate || SyncStatus.syncing || SyncStatus.idle =>
+        colors.accent,
+    };
   }
 
   @override
@@ -175,11 +247,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 final selected = prefs.dailyWordGoal == goal;
                 return Expanded(
                   child: _SegmentedPill(
-                    label: '$goal words',
+                    label: pluralize(goal, 'word'),
                     selected: selected,
                     onTap: () async {
                       HapticFeedback.selectionClick();
                       await notifier.updateDailyGoal(goal);
+                      if (!mounted) return;
                       bumpDataRefresh(ref);
                     },
                   ),
@@ -205,6 +278,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     onTap: () async {
                       HapticFeedback.selectionClick();
                       await notifier.updateEnglishLevel(level);
+                      if (!mounted) return;
                       bumpDataRefresh(ref);
                     },
                   ),
@@ -214,39 +288,64 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
 
           const SizedBox(height: AppSpacing.xl),
-          const ElaraSectionLabel('Learning interests'),
+          const ElaraSectionLabel('Primary learning goal'),
           const SizedBox(height: AppSpacing.sm),
-          categoriesAsync.when(
-            data: (categories) => ElaraCard(
-              tier: ElaraSurfaceTier.low,
-              padding: const EdgeInsets.all(18),
-              child: Wrap(
-                spacing: AppSpacing.xs,
-                runSpacing: AppSpacing.xs,
-                children: categories.map((cat) {
-                  final selected = prefs.interestCategoryIds.contains(cat.id);
-                  return InkWell(
-                    onTap: () async {
-                      HapticFeedback.selectionClick();
-                      await notifier.toggleInterestCategory(cat.id);
-                      bumpDataRefresh(ref);
-                    },
-                    borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-                    child: ElaraPillBadge(
-                      label: cat.name,
-                      backgroundColor:
-                          selected ? colors.accentSoft : colors.card,
-                      foregroundColor:
-                          selected ? colors.onAccentSoft : colors.textSecondary,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 8,
-                      ),
-                    ),
-                  );
-                }).toList(),
-              ),
+          ElaraCard(
+            tier: ElaraSurfaceTier.low,
+            padding: const EdgeInsets.all(14),
+            child: Wrap(
+              spacing: AppSpacing.xs,
+              runSpacing: AppSpacing.xs,
+              children: LearningGoal.values.map((goal) {
+                final selected = prefs.primaryGoal == goal;
+                return _InteractivePill(
+                  label: goal.label,
+                  selected: selected,
+                  onTap: () async {
+                    HapticFeedback.selectionClick();
+                    await notifier.updatePrimaryGoal(goal);
+                    if (!mounted) return;
+                    bumpDataRefresh(ref);
+                  },
+                );
+              }).toList(),
             ),
+          ),
+
+          categoriesAsync.when(
+            data: (categories) {
+              if (categories.isEmpty) return const SizedBox.shrink();
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: AppSpacing.xl),
+                  const ElaraSectionLabel('Learning interests'),
+                  const SizedBox(height: AppSpacing.sm),
+                  ElaraCard(
+                    tier: ElaraSurfaceTier.low,
+                    padding: const EdgeInsets.all(14),
+                    child: Wrap(
+                      spacing: AppSpacing.xs,
+                      runSpacing: AppSpacing.xs,
+                      children: categories.map((cat) {
+                        final selected =
+                            prefs.interestCategoryIds.contains(cat.id);
+                        return _InteractivePill(
+                          label: cat.name,
+                          selected: selected,
+                          onTap: () async {
+                            HapticFeedback.selectionClick();
+                            await notifier.toggleInterestCategory(cat.id);
+                            if (!mounted) return;
+                            bumpDataRefresh(ref);
+                          },
+                        );
+                      }).toList(),
+                    ),
+                  ),
+                ],
+              );
+            },
             loading: () => const SizedBox.shrink(),
             error: (_, __) => const SizedBox.shrink(),
           ),
@@ -294,10 +393,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     'One calm reminder each day at $formattedTime',
                     style: context.textTheme.bodySmall,
                   ),
-                  onChanged: (enabled) {
-                    HapticFeedback.selectionClick();
-                    notifier.updateNotifications(enabled: enabled);
-                  },
+                  onChanged: _handleNotificationToggle,
                 ),
                 if (prefs.notificationsEnabled) ...[
                   Padding(
@@ -334,7 +430,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 metadataAsync.when(
                   data: (meta) {
                     final syncText = meta?.lastSyncAt != null
-                        ? 'Last synced ${DateFormat('MMM d, HH:mm').format(meta!.lastSyncAt!.toLocal())}'
+                        ? 'Last synced ${DateFormat.MMMd().add_jm().format(meta!.lastSyncAt!.toLocal())}'
                         : 'Bundled offline catalog active';
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -359,7 +455,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   Text(
                     lastSync.message,
                     style: context.textTheme.bodySmall?.copyWith(
-                      color: colors.accent,
+                      color: _syncStatusColor(lastSync.status, colors),
                     ),
                   ),
                 ],
@@ -458,22 +554,92 @@ class _SegmentedPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.elaraColors;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-      child: AnimatedContainer(
-        duration: AppSpacing.motion(context, AppSpacing.motionFast),
-        constraints: const BoxConstraints(minHeight: 44),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: selected ? colors.accentSoft : Colors.transparent,
+    return Semantics(
+      selected: selected,
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: Material(
+        color: selected ? colors.accentSoft : Colors.transparent,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
           borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+          child: Container(
+            constraints: const BoxConstraints(
+              minHeight: AppSpacing.minTouchTarget,
+            ),
+            alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: context.textTheme.labelLarge?.copyWith(
+                fontSize: 13.5,
+                color: selected ? colors.onAccentSoft : colors.textSecondary,
+              ),
+            ),
+          ),
         ),
-        child: Text(
-          label,
-          style: context.textTheme.labelLarge?.copyWith(
-            fontSize: 13.5,
-            color: selected ? colors.onAccentSoft : colors.textSecondary,
+      ),
+    );
+  }
+}
+
+class _InteractivePill extends StatelessWidget {
+  const _InteractivePill({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.elaraColors;
+    return Semantics(
+      selected: selected,
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: Material(
+        color: selected ? colors.accentSoft : colors.card,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: AppSpacing.minTouchTarget,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.textTheme.bodySmall?.copyWith(
+                        color: selected
+                            ? colors.onAccentSoft
+                            : colors.textSecondary,
+                        fontWeight:
+                            selected ? FontWeight.w600 : FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),

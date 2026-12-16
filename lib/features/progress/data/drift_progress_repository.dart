@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import '../../../app/constants/app_constants.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/utils/date_utils.dart';
 import '../../../shared/models/vocabulary_models.dart';
@@ -19,20 +20,26 @@ class DriftProgressRepository implements ProgressRepository {
     final current = now ?? DateTime.now();
     final todayKey = ElaraDateUtils.toLocalDateKey(current);
 
-    final [progressRows, activities, quizRows, bookmarks, publishedCount] =
-        await Future.wait([
-      _db.select(_db.userProgressTable).get(),
+    final [
+      activeProgressRaw,
+      activitiesRaw,
+      quizAggRaw,
+      bookmarkCountRaw,
+      publishedCountRaw,
+    ] = await Future.wait([
+      _loadActiveProgressRows(),
       _db.select(_db.dailyActivity).get(),
-      _db.select(_db.quizResults).get(),
-      _db.select(_db.bookmarks).get(),
+      _loadQuizAggregates(),
+      _countActiveBookmarks(),
       _countPublishedWords(),
     ]);
 
-    final progresses = progressRows as List<UserProgressTableData>;
-    final dailyList = activities as List<DailyActivityData>;
-    final quizzes = quizRows as List<QuizResult>;
-    final bookmarkList = bookmarks as List<Bookmark>;
-    final totalCatalog = publishedCount as int;
+    final progresses = activeProgressRaw as List<UserProgressTableData>;
+    final dailyList = activitiesRaw as List<DailyActivityData>;
+    final quizAgg =
+        quizAggRaw as ({int count, int totalScore, int totalQuestions});
+    final bookmarkCount = bookmarkCountRaw as int;
+    final totalCatalog = publishedCountRaw as int;
 
     var totalLearned = 0;
     var totalMastered = 0;
@@ -40,11 +47,11 @@ class DriftProgressRepository implements ProgressRepository {
     var dueCount = 0;
 
     for (final p in progresses) {
-      if (p.status == LearningStatus.learned.dbValue ||
-          p.status == LearningStatus.mastered.dbValue) {
+      final status = LearningStatus.fromString(p.status);
+      if (status.isLearned) {
         totalLearned++;
       }
-      if (p.status == LearningStatus.mastered.dbValue) {
+      if (status == LearningStatus.mastered) {
         totalMastered++;
       }
       totalReviewed += p.reviewCount;
@@ -81,28 +88,39 @@ class DriftProgressRepository implements ProgressRepository {
       );
     }
 
-    // Consistency across last 14 calendar days (active = any learning or review).
-    var activeDays14 = 0;
-    for (var offset = -13; offset <= 0; offset++) {
+    // Consistency across the rolling window (capped at AppConstants.consistencyWindowDays,
+    // scaled fairly to actual days since the user's first recorded activity so Day-1
+    // learners aren't penalized with "7%" on their very first completed session).
+    const maxWindow = AppConstants.consistencyWindowDays;
+    var effectiveWindow = maxWindow;
+    if (dailyList.isNotEmpty) {
+      final earliestDate = dailyList
+          .map((d) => d.date)
+          .reduce((a, b) => a.compareTo(b) < 0 ? a : b);
+      try {
+        final daysSinceStart =
+            ElaraDateUtils.calendarDaysBetween(earliestDate, todayKey) + 1;
+        effectiveWindow = daysSinceStart.clamp(1, maxWindow);
+      } on FormatException {
+        effectiveWindow = maxWindow;
+      }
+    }
+
+    var activeDays = 0;
+    for (var offset = -(effectiveWindow - 1); offset <= 0; offset++) {
       final key = ElaraDateUtils.addCalendarDays(todayKey, offset);
       final day = activityByDate[key];
       if (day != null &&
           (day.wordsLearned > 0 ||
               day.wordsReviewed > 0 ||
               day.quizzesCompleted > 0)) {
-        activeDays14++;
+        activeDays++;
       }
     }
 
-    var totalCorrect = 0;
-    var totalQuestions = 0;
-    for (final q in quizzes) {
-      totalCorrect += q.score;
-      totalQuestions += q.totalQuestions;
-    }
-
-    final quizAccuracy =
-        totalQuestions == 0 ? 0.0 : (totalCorrect / totalQuestions) * 100.0;
+    final quizAccuracy = quizAgg.totalQuestions == 0
+        ? 0.0
+        : (quizAgg.totalScore / quizAgg.totalQuestions) * 100.0;
 
     return ProgressStats(
       totalWordsLearned: totalLearned,
@@ -112,22 +130,81 @@ class DriftProgressRepository implements ProgressRepository {
       wordsLearnedToday: activityByDate[todayKey]?.wordsLearned ?? 0,
       dailyGoal: dailyGoal,
       dueRevisionCount: dueCount,
-      bookmarkCount: bookmarkList.length,
+      bookmarkCount: bookmarkCount,
       currentStreak: streaks.current,
       longestStreak: streaks.longest,
       quizAccuracy: quizAccuracy,
-      totalQuizzesCompleted: quizzes.length,
-      consistencyPercent: (activeDays14 / 14.0) * 100.0,
+      totalQuizzesCompleted: quizAgg.count,
+      consistencyPercent: (activeDays / effectiveWindow) * 100.0,
       weeklyActivity: weekly,
     );
   }
 
+  Future<List<UserProgressTableData>> _loadActiveProgressRows() async {
+    final joined = _db.select(_db.userProgressTable).join([
+      innerJoin(
+        _db.words,
+        _db.words.id.equalsExp(_db.userProgressTable.wordId) &
+            _db.words.published.equals(true) &
+            _db.words.deletedAt.isNull(),
+      ),
+      innerJoin(
+        _db.categories,
+        _db.categories.id.equalsExp(_db.words.categoryId) &
+            _db.categories.deletedAt.isNull(),
+      ),
+    ]);
+    final rows = await joined.get();
+    return rows.map((r) => r.readTable(_db.userProgressTable)).toList();
+  }
+
+  Future<({int count, int totalScore, int totalQuestions})>
+      _loadQuizAggregates() async {
+    final countExp = _db.quizResults.id.count();
+    final scoreSumExp = _db.quizResults.score.sum();
+    final totalSumExp = _db.quizResults.totalQuestions.sum();
+    final q = _db.selectOnly(_db.quizResults)
+      ..addColumns([countExp, scoreSumExp, totalSumExp]);
+    final row = await q.getSingle();
+    return (
+      count: row.read(countExp) ?? 0,
+      totalScore: row.read(scoreSumExp) ?? 0,
+      totalQuestions: row.read(totalSumExp) ?? 0,
+    );
+  }
+
+  Future<int> _countActiveBookmarks() async {
+    final countExp = _db.bookmarks.id.count();
+    final joined = _db.selectOnly(_db.bookmarks).join([
+      innerJoin(
+        _db.words,
+        _db.words.id.equalsExp(_db.bookmarks.wordId) &
+            _db.words.published.equals(true) &
+            _db.words.deletedAt.isNull(),
+      ),
+      innerJoin(
+        _db.categories,
+        _db.categories.id.equalsExp(_db.words.categoryId) &
+            _db.categories.deletedAt.isNull(),
+      ),
+    ])
+      ..addColumns([countExp]);
+    final row = await joined.getSingle();
+    return row.read(countExp) ?? 0;
+  }
+
   Future<int> _countPublishedWords() async {
     final countExp = _db.words.id.count();
-    final q = _db.selectOnly(_db.words)
+    final joined = _db.selectOnly(_db.words).join([
+      innerJoin(
+        _db.categories,
+        _db.categories.id.equalsExp(_db.words.categoryId) &
+            _db.categories.deletedAt.isNull(),
+      ),
+    ])
       ..addColumns([countExp])
       ..where(_db.words.published.equals(true) & _db.words.deletedAt.isNull());
-    final row = await q.getSingle();
+    final row = await joined.getSingle();
     return row.read(countExp) ?? 0;
   }
 }

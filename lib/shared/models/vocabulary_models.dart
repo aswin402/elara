@@ -19,11 +19,16 @@ enum DifficultyLevel {
 
   String get dbValue => name;
 
+  static DifficultyLevel? tryFromString(String value) {
+    final normalized = value.toLowerCase().trim();
+    for (final level in DifficultyLevel.values) {
+      if (level.name == normalized) return level;
+    }
+    return null;
+  }
+
   static DifficultyLevel fromString(String value) {
-    return DifficultyLevel.values.firstWhere(
-      (e) => e.name == value.toLowerCase().trim(),
-      orElse: () => DifficultyLevel.intermediate,
-    );
+    return tryFromString(value) ?? DifficultyLevel.intermediate;
   }
 }
 
@@ -38,11 +43,16 @@ enum LearningStatus {
   final String dbValue;
   final String label;
 
+  /// True once the word has been completed in a daily session or mastered.
+  bool get isLearned =>
+      this == LearningStatus.learned || this == LearningStatus.mastered;
+
   static LearningStatus fromString(String value) {
-    return LearningStatus.values.firstWhere(
-      (e) => e.dbValue == value.toLowerCase().trim(),
-      orElse: () => LearningStatus.newWord,
-    );
+    final normalized = value.toLowerCase().trim();
+    for (final status in LearningStatus.values) {
+      if (status.dbValue == normalized) return status;
+    }
+    return LearningStatus.newWord;
   }
 }
 

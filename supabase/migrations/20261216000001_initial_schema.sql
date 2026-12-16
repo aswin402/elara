@@ -12,13 +12,13 @@ create extension if not exists "pgcrypto";
 -- -----------------------------------------------------------------------------
 create table if not exists public.content_metadata (
   id integer primary key check (id = 1),
-  content_version integer not null default 1,
-  min_schema_version integer not null default 1,
+  content_version integer not null default 1 check (content_version >= 1),
+  min_schema_version integer not null default 2 check (min_schema_version >= 1),
   updated_at timestamptz not null default now()
 );
 
 insert into public.content_metadata (id, content_version, min_schema_version)
-values (1, 1, 1)
+values (1, 1, 2)
 on conflict (id) do nothing;
 
 -- -----------------------------------------------------------------------------
@@ -53,10 +53,12 @@ create table if not exists public.words (
   audio_url text,
   review_status text not null default 'draft' check (review_status in ('draft', 'in_review', 'approved')),
   published boolean not null default false,
+  published_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   deleted_at timestamptz,
-  constraint chk_published_requires_approval check (not published or review_status = 'approved')
+  constraint chk_published_requires_approval check (not published or review_status = 'approved'),
+  constraint chk_published_not_deleted check (not published or deleted_at is null)
 );
 
 create unique index if not exists idx_words_unique_word_ci
@@ -116,15 +118,48 @@ create table if not exists public.daily_lessons (
 create index if not exists idx_daily_lessons_date on public.daily_lessons (lesson_date);
 
 -- -----------------------------------------------------------------------------
--- 6. Automatic updated_at triggers
+-- 6. Automatic updated_at, publication tombstone & child-relation triggers
 -- -----------------------------------------------------------------------------
 create or replace function public.set_updated_at()
 returns trigger
 language plpgsql
+set search_path = ''
 as $$
 begin
   new.updated_at = now();
   return new;
+end;
+$$;
+
+create or replace function public.stamp_word_published_at()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if new.published = true and new.published_at is null then
+    new.published_at = now();
+  end if;
+  return new;
+end;
+$$;
+
+-- Propagate child edits (synonyms, antonyms, examples, phrases) to parent
+-- words.updated_at so incremental sync always delivers updated relations.
+create or replace function public.touch_parent_word_updated_at()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  target_word_id text;
+begin
+  target_word_id := coalesce(new.word_id, old.word_id);
+  if target_word_id is not null then
+    update public.words set updated_at = now() where id = target_word_id;
+  end if;
+  return coalesce(new, old);
 end;
 $$;
 
@@ -138,11 +173,42 @@ create trigger trg_words_updated_at
   before update on public.words
   for each row execute function public.set_updated_at();
 
--- Helper RPC for editors to bump content_version atomically after publishing.
+drop trigger if exists trg_words_published_at on public.words;
+create trigger trg_words_published_at
+  before insert or update on public.words
+  for each row execute function public.stamp_word_published_at();
+
+drop trigger if exists trg_daily_lessons_updated_at on public.daily_lessons;
+create trigger trg_daily_lessons_updated_at
+  before update on public.daily_lessons
+  for each row execute function public.set_updated_at();
+
+drop trigger if exists trg_synonyms_touch_word on public.synonyms;
+create trigger trg_synonyms_touch_word
+  after insert or update or delete on public.synonyms
+  for each row execute function public.touch_parent_word_updated_at();
+
+drop trigger if exists trg_antonyms_touch_word on public.antonyms;
+create trigger trg_antonyms_touch_word
+  after insert or update or delete on public.antonyms
+  for each row execute function public.touch_parent_word_updated_at();
+
+drop trigger if exists trg_examples_touch_word on public.examples;
+create trigger trg_examples_touch_word
+  after insert or update or delete on public.examples
+  for each row execute function public.touch_parent_word_updated_at();
+
+drop trigger if exists trg_phrases_touch_word on public.phrases;
+create trigger trg_phrases_touch_word
+  after insert or update or delete on public.phrases
+  for each row execute function public.touch_parent_word_updated_at();
+
+-- Helper RPC for service-role / admin publishing only.
 create or replace function public.bump_content_version()
 returns integer
 language plpgsql
 security definer
+set search_path = public, pg_temp
 as $$
 declare
   next_ver integer;
@@ -155,6 +221,11 @@ begin
   return next_ver;
 end;
 $$;
+
+revoke execute on function public.bump_content_version() from public, anon, authenticated;
+grant execute on function public.bump_content_version() to service_role;
+
+revoke execute on function public.touch_parent_word_updated_at() from public, anon, authenticated;
 
 -- -----------------------------------------------------------------------------
 -- 7. Strict Row Level Security (Read-Only for anon / mobile clients)
@@ -178,54 +249,74 @@ create policy "Public read categories"
   to anon, authenticated
   using (true);
 
--- Clients can read published words AND soft-deleted/unpublished tombstones of
--- previously approved words so incremental sync can unpublish them cleanly.
-create policy "Public read approved words"
+-- Clients can read currently published words AND previously published tombstones
+-- (published_at is not null), while unreleased drafts and unapproved reviews
+-- remain strictly invisible even if pre-approved.
+create policy "Public read published or tombstoned words"
   on public.words for select
   to anon, authenticated
-  using (review_status = 'approved');
+  using (
+    (published = true and review_status = 'approved' and deleted_at is null)
+    or published_at is not null
+  );
 
-create policy "Public read synonyms of approved words"
+create policy "Public read synonyms of visible words"
   on public.synonyms for select
   to anon, authenticated
   using (
     exists (
       select 1 from public.words w
-      where w.id = synonyms.word_id and w.review_status = 'approved'
+      where w.id = synonyms.word_id
+        and ((w.published = true and w.review_status = 'approved' and w.deleted_at is null)
+             or w.published_at is not null)
     )
   );
 
-create policy "Public read antonyms of approved words"
+create policy "Public read antonyms of visible words"
   on public.antonyms for select
   to anon, authenticated
   using (
     exists (
       select 1 from public.words w
-      where w.id = antonyms.word_id and w.review_status = 'approved'
+      where w.id = antonyms.word_id
+        and ((w.published = true and w.review_status = 'approved' and w.deleted_at is null)
+             or w.published_at is not null)
     )
   );
 
-create policy "Public read examples of approved words"
+create policy "Public read examples of visible words"
   on public.examples for select
   to anon, authenticated
   using (
     exists (
       select 1 from public.words w
-      where w.id = examples.word_id and w.review_status = 'approved'
+      where w.id = examples.word_id
+        and ((w.published = true and w.review_status = 'approved' and w.deleted_at is null)
+             or w.published_at is not null)
     )
   );
 
-create policy "Public read phrases of approved words"
+create policy "Public read phrases of visible words"
   on public.phrases for select
   to anon, authenticated
   using (
     exists (
       select 1 from public.words w
-      where w.id = phrases.word_id and w.review_status = 'approved'
+      where w.id = phrases.word_id
+        and ((w.published = true and w.review_status = 'approved' and w.deleted_at is null)
+             or w.published_at is not null)
     )
   );
 
-create policy "Public read daily_lessons"
+create policy "Public read daily_lessons of published words"
   on public.daily_lessons for select
   to anon, authenticated
-  using (true);
+  using (
+    exists (
+      select 1 from public.words w
+      where w.id = daily_lessons.word_id
+        and w.published = true
+        and w.review_status = 'approved'
+        and w.deleted_at is null
+    )
+  );
