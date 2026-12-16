@@ -1,0 +1,61 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../shared/models/sync_models.dart';
+import '../shared/providers/app_providers.dart';
+import 'constants/app_constants.dart';
+import 'router.dart';
+import 'theme/app_theme.dart';
+
+/// Root ELARA application widget.
+class ElaraApp extends ConsumerStatefulWidget {
+  const ElaraApp({super.key, this.enableBackgroundSync = true});
+
+  final bool enableBackgroundSync;
+
+  @override
+  ConsumerState<ElaraApp> createState() => _ElaraAppState();
+}
+
+class _ElaraAppState extends ConsumerState<ElaraApp> {
+  @override
+  void initState() {
+    super.initState();
+    if (widget.enableBackgroundSync) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        unawaited(_runQuietBackgroundSync());
+      });
+    }
+  }
+
+  /// Checks for remote content updates silently after local UI is already live.
+  Future<void> _runQuietBackgroundSync() async {
+    try {
+      final result = await ref.read(syncServiceProvider).syncContent();
+      if (!mounted) return;
+      ref.read(lastSyncResultProvider.notifier).state = result;
+      if (result.status == SyncStatus.updated) {
+        bumpDataRefresh(ref);
+      }
+    } catch (_) {
+      // Never disturb the offline-first reading experience on background sync errors.
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final router = ref.watch(appRouterProvider);
+    final themeMode = ref.watch(themeModeProvider);
+
+    return MaterialApp.router(
+      title: AppConstants.appName,
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode: themeMode,
+      routerConfig: router,
+    );
+  }
+}

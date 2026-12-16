@@ -1,0 +1,17 @@
+{
+  "name": "elara",
+  "description": "ELARA — A little better every day. Offline-first English vocabulary learning application.",
+  "runtime": "flutter",
+  "package_manager": "flutter",
+  "entrypoint": "lib/main.dart",
+  "architecture": {
+    "app": "lib/app",
+    "core": "lib/core",
+    "features": "lib/features",
+    "shared": "lib/shared",
+    "database": "lib/core/database/app_database.dart",
+    "router": "lib/app/router.dart",
+    "theme": "lib/app/theme/app_theme.dart",
+    "backend": "supabase/migrations"
+  }
+}

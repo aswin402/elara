@@ -1,0 +1,2239 @@
+{
+  "content_version": 1,
+  "categories": [
+    {
+      "id": "cat_everyday",
+      "name": "Everyday English",
+      "description": "Natural, versatile words for effortless daily conversation.",
+      "sort_order": 1
+    },
+    {
+      "id": "cat_communication",
+      "name": "Communication",
+      "description": "Express ideas clearly, persuasively, and with nuance.",
+      "sort_order": 2
+    },
+    {
+      "id": "cat_personality",
+      "name": "Personality",
+      "description": "Capture human character, temperament, and inner strength.",
+      "sort_order": 3
+    },
+    {
+      "id": "cat_emotions",
+      "name": "Emotions",
+      "description": "Articulate subtle feelings and inner states with honesty.",
+      "sort_order": 4
+    },
+    {
+      "id": "cat_professional",
+      "name": "Professional English",
+      "description": "Polished language for modern workplaces and collaboration.",
+      "sort_order": 5
+    },
+    {
+      "id": "cat_academic",
+      "name": "Academic English",
+      "description": "Precise vocabulary for essays, research, and critical reading.",
+      "sort_order": 6
+    },
+    {
+      "id": "cat_business",
+      "name": "Business English",
+      "description": "Strategic language for decisions, markets, and leadership.",
+      "sort_order": 7
+    },
+    {
+      "id": "cat_relationships",
+      "name": "Relationships",
+      "description": "Words that describe trust, empathy, and human connection.",
+      "sort_order": 8
+    },
+    {
+      "id": "cat_thinking",
+      "name": "Thinking and Ideas",
+      "description": "Sharpen reasoning, curiosity, and creative problem-solving.",
+      "sort_order": 9
+    },
+    {
+      "id": "cat_advanced",
+      "name": "Advanced Vocabulary",
+      "description": "Literary and high-precision words for elevated expression.",
+      "sort_order": 10
+    },
+    {
+      "id": "cat_expressions",
+      "name": "Common Expressions",
+      "description": "Idiomatic phrases native speakers use naturally every day.",
+      "sort_order": 11
+    },
+    {
+      "id": "cat_descriptive",
+      "name": "Descriptive Words",
+      "description": "Vivid language to paint places, moments, and sensory details.",
+      "sort_order": 12
+    }
+  ],
+  "words": [
+    {
+      "id": "word_001",
+      "word": "Mindful",
+      "pronunciation": "MIND-fuhl",
+      "phonetic": "/ˈmaɪndfəl/",
+      "part_of_speech": "Adjective",
+      "definition": "Conscious or aware of something in the present moment.",
+      "detailed_meaning": "Paying deliberate, calm attention to your surroundings, choices, or the impact of your actions on others.",
+      "usage": "Use 'mindful of' before a noun or action when reminding yourself or someone else to stay considerate or attentive.",
+      "difficulty": "beginner",
+      "category_id": "cat_everyday",
+      "synonyms": ["Aware", "Attentive", "Conscious", "Observant"],
+      "antonyms": ["Oblivious", "Careless", "Heedless"],
+      "phrases": [
+        {
+          "phrase": "Be mindful of",
+          "meaning": "Keep something carefully in mind",
+          "example": "Please be mindful of the neighbors when leaving late."
+        },
+        {
+          "phrase": "Mindful habit",
+          "meaning": "An intentional daily practice",
+          "example": "Reading ten pages each morning became a mindful habit."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "She was mindful of how her tone affected the room.",
+          "explanation": "Shows quiet awareness of social atmosphere."
+        },
+        {
+          "sentence": "Walking without headphones helped him stay mindful during his commute.",
+          "explanation": "Highlights present-moment awareness in everyday life."
+        }
+      ]
+    },
+    {
+      "id": "word_002",
+      "word": "Practical",
+      "pronunciation": "PRAK-ti-kuhl",
+      "phonetic": "/ˈpræktɪkəl/",
+      "part_of_speech": "Adjective",
+      "definition": "Focused on real-world usefulness rather than pure theory.",
+      "detailed_meaning": "Sensible, workable, and well suited to actual daily needs or constraints.",
+      "usage": "Use it to praise advice, designs, or choices that genuinely work in ordinary situations.",
+      "difficulty": "beginner",
+      "category_id": "cat_everyday",
+      "synonyms": ["Useful", "Sensible", "Workable", "Functional"],
+      "antonyms": ["Impractical", "Theoretical", "Unrealistic"],
+      "phrases": [
+        {
+          "phrase": "Practical advice",
+          "meaning": "Guidance you can apply right away",
+          "example": "Her guide offered practical advice for packing light."
+        },
+        {
+          "phrase": "For all practical purposes",
+          "meaning": "In effect, even if not technically",
+          "example": "The renovation is, for all practical purposes, complete."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "He prefers practical gifts that people use every week.",
+          "explanation": "Describes everyday usefulness."
+        },
+        {
+          "sentence": "We need a practical schedule that still leaves room to rest.",
+          "explanation": "Refers to a realistic, sustainable plan."
+        }
+      ]
+    },
+    {
+      "id": "word_003",
+      "word": "Cozy",
+      "pronunciation": "KOH-zee",
+      "phonetic": "/ˈkoʊzi/",
+      "part_of_speech": "Adjective",
+      "definition": "Giving a feeling of warmth, comfort, and relaxation.",
+      "detailed_meaning": "Small and inviting in a way that feels safe, sheltered, and unhurried.",
+      "usage": "Commonly used for rooms, cafes, clothes, or quiet evenings indoors.",
+      "difficulty": "beginner",
+      "category_id": "cat_everyday",
+      "synonyms": ["Snug", "Comfortable", "Inviting", "Homely"],
+      "antonyms": ["Stark", "Drafty", "Uncomfortable"],
+      "phrases": [
+        {
+          "phrase": "Cozy corner",
+          "meaning": "A quiet, comfortable nook for reading or relaxing",
+          "example": "She claimed a cozy corner by the rain-streaked window."
+        },
+        {
+          "phrase": "Get cozy",
+          "meaning": "Settle in comfortably",
+          "example": "Let's make tea and get cozy with a good book."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "The neighborhood bakery has a cozy wooden counter and warm lighting.",
+          "explanation": "Captures an inviting physical atmosphere."
+        },
+        {
+          "sentence": "Nothing beats a cozy blanket on a cool autumn evening.",
+          "explanation": "Expresses simple physical warmth and ease."
+        }
+      ]
+    },
+    {
+      "id": "word_004",
+      "word": "Routine",
+      "pronunciation": "roo-TEEN",
+      "phonetic": "/ruːˈtiːn/",
+      "part_of_speech": "Noun",
+      "definition": "A regular sequence of actions followed habitually.",
+      "detailed_meaning": "An established rhythm of daily tasks that creates stability and reduces decision fatigue.",
+      "usage": "Can be used positively for healthy habits or neutrally for ordinary, repeatable procedures.",
+      "difficulty": "beginner",
+      "category_id": "cat_everyday",
+      "synonyms": ["Habit", "Rhythm", "Pattern", "Regimen"],
+      "antonyms": ["Spontaneity", "Disorder", "Exception"],
+      "phrases": [
+        {
+          "phrase": "Morning routine",
+          "meaning": "The consistent sequence you follow after waking up",
+          "example": "Five minutes of reading anchors her morning routine."
+        },
+        {
+          "phrase": "Break out of a routine",
+          "meaning": "Deliberately change your usual pattern",
+          "example": "A weekend hike helped them break out of their routine."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "A gentle evening routine helps your mind unwind before sleep.",
+          "explanation": "Shows routine as a supportive daily structure."
+        },
+        {
+          "sentence": "Once vocabulary study became part of his routine, progress felt effortless.",
+          "explanation": "Highlights how consistency compounds over time."
+        }
+      ]
+    },
+    {
+      "id": "word_005",
+      "word": "Seamless",
+      "pronunciation": "SEEM-luhs",
+      "phonetic": "/ˈsiːmləs/",
+      "part_of_speech": "Adjective",
+      "definition": "Smooth and continuous, with no awkward breaks or interruptions.",
+      "detailed_meaning": "So well connected or thoughtfully designed that transitions feel invisible and effortless.",
+      "usage": "Often describes travel connections, software experiences, teamwork, or changes in plans.",
+      "difficulty": "intermediate",
+      "category_id": "cat_everyday",
+      "synonyms": ["Effortless", "Fluid", "Smooth", "Uninterrupted"],
+      "antonyms": ["Clunky", "Disjointed", "Abrupt"],
+      "phrases": [
+        {
+          "phrase": "Seamless transition",
+          "meaning": "A change that happens smoothly without friction",
+          "example": "Her handover notes made the shift a seamless transition."
+        },
+        {
+          "phrase": "Seamless experience",
+          "meaning": "An interaction free of frustrating obstacles",
+          "example": "Offline caching ensures a seamless experience on flights."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "The train-to-ferry transfer was completely seamless.",
+          "explanation": "Describes smooth coordination in daily travel."
+        },
+        {
+          "sentence": "Good design feels seamless because every detail anticipates what you need next.",
+          "explanation": "Applies the word to thoughtful craftsmanship."
+        }
+      ]
+    },
+    {
+      "id": "word_006",
+      "word": "Articulate",
+      "pronunciation": "ahr-TIK-yuh-luht",
+      "phonetic": "/ɑːrˈtɪkjələt/",
+      "part_of_speech": "Adjective",
+      "definition": "Able to express thoughts and feelings clearly and effectively.",
+      "detailed_meaning": "Speaking or writing with precision, fluency, and ease so listeners grasp the intended nuance.",
+      "usage": "As an adjective (pronounced -luht), it describes a speaker; as a verb (pronounced -layt), it means to put an idea into clear words.",
+      "difficulty": "intermediate",
+      "category_id": "cat_communication",
+      "synonyms": ["Eloquent", "Clear", "Expressive", "Lucid"],
+      "antonyms": ["Inarticulate", "Hesitant", "Muddled"],
+      "phrases": [
+        {
+          "phrase": "Articulate a vision",
+          "meaning": "Explain a future goal so others can clearly picture it",
+          "example": "She can articulate a vision in two calm sentences."
+        },
+        {
+          "phrase": "Remarkably articulate",
+          "meaning": "Exceptionally clear and poised in speech",
+          "example": "The young pianist was remarkably articulate during the interview."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "He is an articulate storyteller who never wastes a word.",
+          "explanation": "Praises clarity and poise in speaking."
+        },
+        {
+          "sentence": "Journaling helped her articulate why the decision felt rushed.",
+          "explanation": "Demonstrates the verb form meaning to clarify thoughts."
+        }
+      ]
+    },
+    {
+      "id": "word_007",
+      "word": "Concise",
+      "pronunciation": "kuhn-SYSE",
+      "phonetic": "/kənˈsaɪs/",
+      "part_of_speech": "Adjective",
+      "definition": "Giving a lot of information clearly in just a few words.",
+      "detailed_meaning": "Brief yet complete—removing filler while preserving every essential detail.",
+      "usage": "Ideal for praising emails, summaries, explanations, or presentations that respect the reader's time.",
+      "difficulty": "beginner",
+      "category_id": "cat_communication",
+      "synonyms": ["Brief", "Succinct", "Crisp", "Compact"],
+      "antonyms": ["Wordy", "Rambling", "Verbose"],
+      "phrases": [
+        {
+          "phrase": "Concise summary",
+          "meaning": "A short overview covering all essential points",
+          "example": "Please share a concise summary before tomorrow's call."
+        },
+        {
+          "phrase": "Clear and concise",
+          "meaning": "Both easy to understand and free of clutter",
+          "example": "Her instructions were clear and concise."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "A concise note often carries more weight than a three-page memo.",
+          "explanation": "Contrasts brevity with unnecessary length."
+        },
+        {
+          "sentence": "He revised the paragraph twice to make his argument more concise.",
+          "explanation": "Shows conciseness as an editorial craft."
+        }
+      ]
+    },
+    {
+      "id": "word_008",
+      "word": "Candid",
+      "pronunciation": "KAN-did",
+      "phonetic": "/ˈkændɪd/",
+      "part_of_speech": "Adjective",
+      "definition": "Truthful, direct, and open, even when the topic is sensitive.",
+      "detailed_meaning": "Speaking sincerely without disguising the facts or using evasive politeness.",
+      "usage": "Used for honest conversations, feedback, or unposed photographs that capture genuine moments.",
+      "difficulty": "intermediate",
+      "category_id": "cat_communication",
+      "synonyms": ["Frank", "Honest", "Forthright", "Direct"],
+      "antonyms": ["Guarded", "Evasive", "Insincere"],
+      "phrases": [
+        {
+          "phrase": "Candid conversation",
+          "meaning": "An open, honest talk without hidden agendas",
+          "example": "A candid conversation cleared up weeks of quiet tension."
+        },
+        {
+          "phrase": "To be candid",
+          "meaning": "To speak honestly and directly",
+          "example": "To be candid, the timeline looks tighter than we expected."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "I appreciate your candid feedback on the early draft.",
+          "explanation": "Values honest critique given constructively."
+        },
+        {
+          "sentence": "She gave a candid account of the mistakes she made in her first year.",
+          "explanation": "Highlights openness and authenticity."
+        }
+      ]
+    },
+    {
+      "id": "word_009",
+      "word": "Nuance",
+      "pronunciation": "NOO-ahns",
+      "phonetic": "/ˈnjuːɑːns/",
+      "part_of_speech": "Noun",
+      "definition": "A subtle difference in meaning, tone, expression, or color.",
+      "detailed_meaning": "The fine shade of distinction that separates a shallow reading from deep understanding.",
+      "usage": "Use when highlighting complexity that shouldn't be reduced to black-and-white extremes.",
+      "difficulty": "intermediate",
+      "category_id": "cat_communication",
+      "synonyms": ["Subtlety", "Shade", "Distinction", "Refinement"],
+      "antonyms": ["Bluntness", "Oversimplification", "Obviousness"],
+      "phrases": [
+        {
+          "phrase": "Lost in translation",
+          "meaning": "Nuance that disappears between languages",
+          "example": "Some quiet nuance of the poem is lost in translation."
+        },
+        {
+          "phrase": "Appreciate the nuance",
+          "meaning": "Recognize subtle details in an argument or craft",
+          "example": "Reading widely helps you appreciate the nuance between near-synonyms."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "A skilled listener catches the nuance behind a brief pause.",
+          "explanation": "Shows sensitivity to subtle vocal cues."
+        },
+        {
+          "sentence": "Text messages often flatten the warmth and nuance of spoken dialogue.",
+          "explanation": "Illustrates how medium affects subtlety."
+        }
+      ]
+    },
+    {
+      "id": "word_010",
+      "word": "Tactful",
+      "pronunciation": "TAKT-fuhl",
+      "phonetic": "/ˈtæktfəl/",
+      "part_of_speech": "Adjective",
+      "definition": "Showing skill and sensitivity when dealing with delicate matters.",
+      "detailed_meaning": "Knowing how to deliver difficult truths or navigate awkward moments without causing needless hurt.",
+      "usage": "Use to describe thoughtful phrasing, diplomatic responses, or considerate people.",
+      "difficulty": "intermediate",
+      "category_id": "cat_communication",
+      "synonyms": ["Diplomatic", "Considerate", "Thoughtful", "Gracious"],
+      "antonyms": ["Blunt", "Insensitive", "Indiscreet"],
+      "phrases": [
+        {
+          "phrase": "Tactful reminder",
+          "meaning": "A gentle prompt that avoids embarrassing someone",
+          "example": "She sent a tactful reminder about the shared deadline."
+        },
+        {
+          "phrase": "Tactful way",
+          "meaning": "A kind and careful manner of handling a topic",
+          "example": "He found a tactful way to decline the invitation."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "It takes a tactful host to steer dinner conversation away from conflict.",
+          "explanation": "Shows social grace in real time."
+        },
+        {
+          "sentence": "Her tactful phrasing let the team see the flaw without feeling criticized.",
+          "explanation": "Combines honesty with kindness."
+        }
+      ]
+    },
+    {
+      "id": "word_011",
+      "word": "Resilient",
+      "pronunciation": "ri-ZIL-yuhnt",
+      "phonetic": "/rɪˈzɪliənt/",
+      "part_of_speech": "Adjective",
+      "definition": "Able to recover quickly from difficult situations.",
+      "detailed_meaning": "Capable of absorbing setbacks, adapting calmly under pressure, and emerging steady and whole.",
+      "usage": "Used to describe someone who can handle challenges and recover from setbacks, or systems built to endure stress.",
+      "difficulty": "intermediate",
+      "category_id": "cat_personality",
+      "synonyms": ["Strong", "Adaptable", "Persistent", "Hardy"],
+      "antonyms": ["Fragile", "Vulnerable", "Brittle"],
+      "phrases": [
+        {
+          "phrase": "Resilient mindset",
+          "meaning": "A way of thinking that treats setbacks as recoverable",
+          "example": "Building a resilient mindset takes patience."
+        },
+        {
+          "phrase": "Emotionally resilient",
+          "meaning": "Able to stay grounded through emotional turbulence",
+          "example": "Daily reflection made her more emotionally resilient."
+        },
+        {
+          "phrase": "Resilient personality",
+          "meaning": "A steady character that bounces back from adversity",
+          "example": "Friends admired his calm, resilient personality."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "She remained resilient during difficult times.",
+          "explanation": "Highlights quiet endurance through personal challenges."
+        },
+        {
+          "sentence": "Building a resilient mindset takes patience.",
+          "explanation": "Shows resilience as a skill cultivated over time."
+        }
+      ]
+    },
+    {
+      "id": "word_012",
+      "word": "Grounded",
+      "pronunciation": "GROWN-did",
+      "phonetic": "/ˈɡraʊndɪd/",
+      "part_of_speech": "Adjective",
+      "definition": "Well balanced, sensible, and steady even amid success or stress.",
+      "detailed_meaning": "Connected to reality and core values without being swept away by ego, panic, or distraction.",
+      "usage": "Often used to praise someone who remains humble, calm, and clear-headed.",
+      "difficulty": "beginner",
+      "category_id": "cat_personality",
+      "synonyms": ["Balanced", "Steady", "Humble", "Level-headed"],
+      "antonyms": ["Unsettled", "Pretentious", "Flighty"],
+      "phrases": [
+        {
+          "phrase": "Stay grounded",
+          "meaning": "Keep perspective and remain calm and humble",
+          "example": "Long evening walks help him stay grounded after busy weeks."
+        },
+        {
+          "phrase": "Deeply grounded",
+          "meaning": "Rooted in steady values and calm self-awareness",
+          "example": "Despite rapid recognition, the author remained deeply grounded."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "Her grounded presence immediately calmed the nervous studio.",
+          "explanation": "Describes steadiness that reassures others."
+        },
+        {
+          "sentence": "Spending time with family keeps me grounded when work gets hectic.",
+          "explanation": "Connects personal balance with everyday habits."
+        }
+      ]
+    },
+    {
+      "id": "word_013",
+      "word": "Earnest",
+      "pronunciation": "UR-nist",
+      "phonetic": "/ˈɜːrnɪst/",
+      "part_of_speech": "Adjective",
+      "definition": "Showing sincere, serious, and heartfelt conviction.",
+      "detailed_meaning": "Free from cynicism or irony; genuinely committed to what one says and does.",
+      "usage": "Use for honest effort, heartfelt apologies, or people who care deeply about their craft.",
+      "difficulty": "intermediate",
+      "category_id": "cat_personality",
+      "synonyms": ["Sincere", "Heartfelt", "Dedicated", "Genuine"],
+      "antonyms": ["Flippant", "Cynical", "Half-hearted"],
+      "phrases": [
+        {
+          "phrase": "In earnest",
+          "meaning": "With serious focus and real momentum",
+          "example": "After months of sketching, the book project began in earnest."
+        },
+        {
+          "phrase": "Earnest effort",
+          "meaning": "A wholehearted, sincere attempt",
+          "example": "Everyone respected his earnest effort to learn the local language."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "She made an earnest promise to listen more closely.",
+          "explanation": "Conveys deep sincerity."
+        },
+        {
+          "sentence": "There is something refreshing about earnest curiosity.",
+          "explanation": "Contrasts genuine enthusiasm with detachment."
+        }
+      ]
+    },
+    {
+      "id": "word_014",
+      "word": "Resourceful",
+      "pronunciation": "ri-ZORS-fuhl",
+      "phonetic": "/rɪˈzɔːrsfəl/",
+      "part_of_speech": "Adjective",
+      "definition": "Able to find clever, effective ways to overcome difficulties.",
+      "detailed_meaning": "Skilled at making the most of limited tools, time, or information to solve real problems.",
+      "usage": "A strong compliment in both personal life and professional reviews.",
+      "difficulty": "beginner",
+      "category_id": "cat_personality",
+      "synonyms": ["Inventive", "Capable", "Ingenious", "Enterprising"],
+      "antonyms": ["Helpless", "Unimaginative", "Dependent"],
+      "phrases": [
+        {
+          "phrase": "Resourceful thinker",
+          "meaning": "Someone who consistently finds practical paths forward",
+          "example": "Every small team thrives with a resourceful thinker."
+        },
+        {
+          "phrase": "Remarkably resourceful",
+          "meaning": "Impressive in turning constraints into solutions",
+          "example": "Even without Wi-Fi, she was remarkably resourceful."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "When the projector failed, the resourceful speaker turned the talk into an intimate dialogue.",
+          "explanation": "Shows adaptability under unexpected constraints."
+        },
+        {
+          "sentence": "Traveling solo teaches you how resourceful you already are.",
+          "explanation": "Highlights self-reliance in unfamiliar situations."
+        }
+      ]
+    },
+    {
+      "id": "word_015",
+      "word": "Steadfast",
+      "pronunciation": "STED-fast",
+      "phonetic": "/ˈstedfæst/",
+      "part_of_speech": "Adjective",
+      "definition": "Firm, loyal, and unwavering in purpose or support.",
+      "detailed_meaning": "Holding steady to one's commitments, principles, or friendships without wavering when circumstances shift.",
+      "usage": "Carries an elevated, respectful tone suited to enduring loyalty, values, or discipline.",
+      "difficulty": "advanced",
+      "category_id": "cat_personality",
+      "synonyms": ["Unwavering", "Loyal", "Resolute", "Devoted"],
+      "antonyms": ["Fickle", "Wavering", "Inconsistent"],
+      "phrases": [
+        {
+          "phrase": "Steadfast support",
+          "meaning": "Dependable backing that never fades in hard seasons",
+          "example": "Their steadfast support carried her through graduate school."
+        },
+        {
+          "phrase": "Remain steadfast",
+          "meaning": "Stay firm in values or resolve",
+          "example": "The editors remained steadfast in protecting reader trust."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "He kept a steadfast commitment to learning five words every morning.",
+          "explanation": "Shows quiet, enduring discipline."
+        },
+        {
+          "sentence": "Through every setback, her mentor proved to be a steadfast ally.",
+          "explanation": "Emphasizes dependable loyalty."
+        }
+      ]
+    },
+    {
+      "id": "word_016",
+      "word": "Serene",
+      "pronunciation": "suh-REEN",
+      "phonetic": "/səˈriːn/",
+      "part_of_speech": "Adjective",
+      "definition": "Calm, peaceful, and untroubled.",
+      "detailed_meaning": "Marked by deep stillness and clarity, untouched by noise, hurry, or anxiety.",
+      "usage": "Describes tranquil places, composed facial expressions, or unhurried states of mind.",
+      "difficulty": "intermediate",
+      "category_id": "cat_emotions",
+      "synonyms": ["Tranquil", "Peaceful", "Placid", "Composed"],
+      "antonyms": ["Agitated", "Turbulent", "Frantic"],
+      "phrases": [
+        {
+          "phrase": "Serene atmosphere",
+          "meaning": "A calm, unhurried environment",
+          "example": "Soft daylight gave the library a serene atmosphere."
+        },
+        {
+          "phrase": "Serene composure",
+          "meaning": "Unshaken inner calm",
+          "example": "She answered every difficult question with serene composure."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "The lake looked serene in the pale light before sunrise.",
+          "explanation": "Evokes visual and emotional stillness."
+        },
+        {
+          "sentence": "Closing his notebook left him feeling unexpectedly serene.",
+          "explanation": "Describes calm mental closure."
+        }
+      ]
+    },
+    {
+      "id": "word_017",
+      "word": "Wistful",
+      "pronunciation": "WIST-fuhl",
+      "phonetic": "/ˈwɪstfəl/",
+      "part_of_speech": "Adjective",
+      "definition": "Having a gentle, longing sadness for something past or distant.",
+      "detailed_meaning": "A quiet blend of fondness and regret when remembering something cherished or imagining what might have been.",
+      "usage": "Use when pure 'sad' feels too heavy and 'nostalgic' feels too general.",
+      "difficulty": "advanced",
+      "category_id": "cat_emotions",
+      "synonyms": ["Longing", "Nostalgic", "Pensive", "Yearning"],
+      "antonyms": ["Indifferent", "Content", "Unsentimental"],
+      "phrases": [
+        {
+          "phrase": "Wistful smile",
+          "meaning": "A soft smile tinged with gentle longing",
+          "example": "He folded the old train ticket with a wistful smile."
+        },
+        {
+          "phrase": "Wistful glance",
+          "meaning": "A quiet look back filled with memory",
+          "example": "She cast one wistful glance at the empty coastal road."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "Autumn light often brings a wistful mood as summer fades.",
+          "explanation": "Captures gentle seasonal nostalgia."
+        },
+        {
+          "sentence": "Listening to childhood songs made him unexpectedly wistful.",
+          "explanation": "Expresses tender longing for earlier years."
+        }
+      ]
+    },
+    {
+      "id": "word_018",
+      "word": "Grateful",
+      "pronunciation": "GRAYT-fuhl",
+      "phonetic": "/ˈɡreɪtfəl/",
+      "part_of_speech": "Adjective",
+      "definition": "Feeling or showing warm appreciation for kindness or good fortune.",
+      "detailed_meaning": "Recognizing the value of what you have received—whether help from someone else or quiet ordinary blessings.",
+      "usage": "Pair with 'for' for things ('grateful for your time') and 'to' for people ('grateful to my teachers').",
+      "difficulty": "beginner",
+      "category_id": "cat_emotions",
+      "synonyms": ["Thankful", "Appreciative", "Indebted"],
+      "antonyms": ["Ungrateful", "Entitled", "Resentful"],
+      "phrases": [
+        {
+          "phrase": "Deeply grateful",
+          "meaning": "Feeling strong, heartfelt appreciation",
+          "example": "We are deeply grateful for your patience this week."
+        },
+        {
+          "phrase": "Grateful heart",
+          "meaning": "A disposition inclined toward gratitude",
+          "example": "Ending the day by listing three small joys cultivates a grateful heart."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "I am grateful for quiet mornings before the city wakes up.",
+          "explanation": "Expresses appreciation for ordinary moments."
+        },
+        {
+          "sentence": "She sent a handwritten card to show how grateful she felt.",
+          "explanation": "Demonstrates gratitude in action."
+        }
+      ]
+    },
+    {
+      "id": "word_019",
+      "word": "Contentment",
+      "pronunciation": "kuhn-TENT-muhnt",
+      "phonetic": "/kənˈtentmənt/",
+      "part_of_speech": "Noun",
+      "definition": "A quiet state of peaceful happiness and satisfaction.",
+      "detailed_meaning": "Feeling complete with what is present right now, without restlessness or the urge to chase more.",
+      "usage": "Stronger and calmer than fleeting excitement; conveys enduring inner ease.",
+      "difficulty": "intermediate",
+      "category_id": "cat_emotions",
+      "synonyms": ["Satisfaction", "Fulfillment", "Ease", "Serenity"],
+      "antonyms": ["Restlessness", "Discontent", "Dissatisfaction"],
+      "phrases": [
+        {
+          "phrase": "Quiet contentment",
+          "meaning": "Deep, understated happiness",
+          "example": "Baking bread on Sunday filled the kitchen with quiet contentment."
+        },
+        {
+          "phrase": "Sense of contentment",
+          "meaning": "An inward feeling that things are enough",
+          "example": "Finishing meaningful work brings a lasting sense of contentment."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "True contentment rarely arrives loudly; it settles in gradually.",
+          "explanation": "Distinguishes lasting satisfaction from sudden thrills."
+        },
+        {
+          "sentence": "They sat on the porch in companionable contentment.",
+          "explanation": "Shows shared ease without needing to fill silence."
+        }
+      ]
+    },
+    {
+      "id": "word_020",
+      "word": "Apprehensive",
+      "pronunciation": "ap-ri-HEN-siv",
+      "phonetic": "/ˌæprɪˈhensɪv/",
+      "part_of_speech": "Adjective",
+      "definition": "Anxious or uneasy about something that might happen.",
+      "detailed_meaning": "Feeling cautious dread or nervous anticipation before an uncertain event.",
+      "usage": "More refined than 'scared'; ideal for describing pre-interview nerves, big moves, or uncertain changes.",
+      "difficulty": "intermediate",
+      "category_id": "cat_emotions",
+      "synonyms": ["Uneasy", "Anxious", "Hesitant", "Nervous"],
+      "antonyms": ["Confident", "Assured", "Unworried"],
+      "phrases": [
+        {
+          "phrase": "Apprehensive about",
+          "meaning": "Nervous regarding an upcoming situation",
+          "example": "He felt slightly apprehensive about speaking in front of two hundred people."
+        },
+        {
+          "phrase": "Quietly apprehensive",
+          "meaning": "Privately uneasy while staying composed",
+          "example": "Though quietly apprehensive, she accepted the relocation."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "It is natural to feel apprehensive before starting a new chapter.",
+          "explanation": "Normalizes cautious anticipation."
+        },
+        {
+          "sentence": "Clear communication eased their apprehensive mood.",
+          "explanation": "Shows how transparency reduces uncertainty."
+        }
+      ]
+    },
+    {
+      "id": "word_021",
+      "word": "Diligent",
+      "pronunciation": "DIL-i-juhnt",
+      "phonetic": "/ˈdɪlɪdʒənt/",
+      "part_of_speech": "Adjective",
+      "definition": "Showing steady, careful, and persistent effort in your work.",
+      "detailed_meaning": "Attending to details thoroughly and reliably over time without cutting corners.",
+      "usage": "Frequently used in workplaces and academia to commend dependable, conscientious craftsmanship.",
+      "difficulty": "intermediate",
+      "category_id": "cat_professional",
+      "synonyms": ["Thorough", "Conscientious", "Industrious", "Careful"],
+      "antonyms": ["Negligent", "Careless", "Lax"],
+      "phrases": [
+        {
+          "phrase": "Diligent preparation",
+          "meaning": "Careful, thorough groundwork before a task",
+          "example": "Her diligent preparation turned a tough review into a calm discussion."
+        },
+        {
+          "phrase": "Due diligence",
+          "meaning": "Careful verification before making a formal commitment",
+          "example": "They completed due diligence before signing the partnership."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "Diligent note-taking saved the engineering team hours of guesswork.",
+          "explanation": "Shows how thoroughness compounds in teams."
+        },
+        {
+          "sentence": "Small, diligent improvements outperform occasional bursts of haste.",
+          "explanation": "Links diligence with sustainable daily craft."
+        }
+      ]
+    },
+    {
+      "id": "word_022",
+      "word": "Proactive",
+      "pronunciation": "proh-AK-tiv",
+      "phonetic": "/ˌproʊˈæktɪv/",
+      "part_of_speech": "Adjective",
+      "definition": "Taking initiative to prevent problems or shape outcomes before being asked.",
+      "detailed_meaning": "Acting thoughtfully in advance rather than waiting to react after issues arise.",
+      "usage": "Widely valued in modern teams when describing ownership, planning, and communication.",
+      "difficulty": "beginner",
+      "category_id": "cat_professional",
+      "synonyms": ["Forward-looking", "Enterprising", "Anticipatory", "Self-directed"],
+      "antonyms": ["Reactive", "Passive", "Complacent"],
+      "phrases": [
+        {
+          "phrase": "Proactive approach",
+          "meaning": "Addressing potential issues early by design",
+          "example": "A proactive approach to testing prevents late-night fixes."
+        },
+        {
+          "phrase": "Proactive update",
+          "meaning": "Sharing progress before anyone has to ask",
+          "example": "Clients love receiving a brief proactive update every Friday."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "She was proactive about flagging the scheduling conflict two weeks early.",
+          "explanation": "Demonstrates foresight in collaboration."
+        },
+        {
+          "sentence": "Being proactive builds trust far faster than working frantically at the last minute.",
+          "explanation": "Contrasts calm initiative with reactive urgency."
+        }
+      ]
+    },
+    {
+      "id": "word_023",
+      "word": "Streamline",
+      "pronunciation": "STREEM-lyne",
+      "phonetic": "/ˈstriːmlaɪn/",
+      "part_of_speech": "Verb",
+      "definition": "Make a process simpler, faster, and more effective by removing unnecessary steps.",
+      "detailed_meaning": "Eliminate friction, clutter, or redundancy so work flows smoothly with less wasted energy.",
+      "usage": "Use when talking about improving workflows, onboarding, documentation, or daily systems.",
+      "difficulty": "intermediate",
+      "category_id": "cat_professional",
+      "synonyms": ["Simplify", "Refine", "Optimize", "Rationalize"],
+      "antonyms": ["Complicate", "Clutter", "Bloat"],
+      "phrases": [
+        {
+          "phrase": "Streamline the workflow",
+          "meaning": "Remove unneeded friction from how work gets done",
+          "example": "Three small templates helped streamline the editorial workflow."
+        },
+        {
+          "phrase": "Streamlined design",
+          "meaning": "Clean, minimal design free of distractions",
+          "example": "Readers praised the streamlined design of the new edition."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "We cut four redundant approvals to streamline onboarding.",
+          "explanation": "Applies the verb to organizational clarity."
+        },
+        {
+          "sentence": "Streamlining your morning checklist leaves more focus for deep work.",
+          "explanation": "Shows personal productivity application."
+        }
+      ]
+    },
+    {
+      "id": "word_024",
+      "word": "Align",
+      "pronunciation": "uh-LYNE",
+      "phonetic": "/əˈlaɪn/",
+      "part_of_speech": "Verb",
+      "definition": "Bring people, goals, or actions into agreement and shared direction.",
+      "detailed_meaning": "Ensure that different teams or choices support the same overarching purpose rather than pulling apart.",
+      "usage": "Frequently used in meetings ('align on priorities') and values ('align with our principles').",
+      "difficulty": "beginner",
+      "category_id": "cat_professional",
+      "synonyms": ["Coordinate", "Harmonize", "Synchronize", "Agree"],
+      "antonyms": ["Diverge", "Conflict", "Clash"],
+      "phrases": [
+        {
+          "phrase": "Align on priorities",
+          "meaning": "Reach clear agreement on what matters most first",
+          "example": "Let's spend ten minutes to align on priorities before starting."
+        },
+        {
+          "phrase": "Align with values",
+          "meaning": "Match one's core principles",
+          "example": "Choose work that aligns with your long-term values."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "Design and engineering met early to align on the release scope.",
+          "explanation": "Shows cross-functional clarity."
+        },
+        {
+          "sentence": "When daily habits align with your goals, motivation requires less effort.",
+          "explanation": "Connects alignment with personal consistency."
+        }
+      ]
+    },
+    {
+      "id": "word_025",
+      "word": "Accountable",
+      "pronunciation": "uh-KOWN-tuh-buhl",
+      "phonetic": "/əˈkaʊntəbəl/",
+      "part_of_speech": "Adjective",
+      "definition": "Willing to take responsibility for your decisions, commitments, and outcomes.",
+      "detailed_meaning": "Standing behind your promises transparently—celebrating wins fairly and owning mistakes without excuses.",
+      "usage": "Use 'accountable for' an outcome and 'accountable to' the people who depend on you.",
+      "difficulty": "intermediate",
+      "category_id": "cat_professional",
+      "synonyms": ["Responsible", "Answerable", "Dependable", "Trustworthy"],
+      "antonyms": ["Unaccountable", "Irresponsible", "Evasive"],
+      "phrases": [
+        {
+          "phrase": "Hold oneself accountable",
+          "meaning": "Measure your actions honestly against your own commitments",
+          "example": "Tracking streaks gently helps learners hold themselves accountable."
+        },
+        {
+          "phrase": "Accountable for outcomes",
+          "meaning": "Taking clear ownership of results",
+          "example": "Strong leaders stay accountable for outcomes, not just intentions."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "Healthy teams hold one another accountable with respect rather than blame.",
+          "explanation": "Shows constructive ownership culture."
+        },
+        {
+          "sentence": "A study partner kept him accountable during exam season.",
+          "explanation": "Demonstrates everyday personal accountability."
+        }
+      ]
+    },
+    {
+      "id": "word_026",
+      "word": "Empirical",
+      "pronunciation": "em-PIR-i-kuhl",
+      "phonetic": "/ɪmˈpɪrɪkəl/",
+      "part_of_speech": "Adjective",
+      "definition": "Based on direct observation or experiment rather than pure theory.",
+      "detailed_meaning": "Supported by measurable evidence gathered through testing, data, or lived experience.",
+      "usage": "Essential in science, research papers, and evidence-based discussions.",
+      "difficulty": "advanced",
+      "category_id": "cat_academic",
+      "synonyms": ["Observational", "Evidence-based", "Experimental", "Verifiable"],
+      "antonyms": ["Theoretical", "Speculative", "Hypothetical"],
+      "phrases": [
+        {
+          "phrase": "Empirical evidence",
+          "meaning": "Proof drawn from real measurements or experiments",
+          "example": "Spaced repetition is backed by decades of empirical evidence."
+        },
+        {
+          "phrase": "Empirical study",
+          "meaning": "Research grounded in observed data",
+          "example": "The empirical study tracked memory retention over six months."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "Her thesis combined historical analysis with empirical data from three cities.",
+          "explanation": "Illustrates scholarly rigor."
+        },
+        {
+          "sentence": "Before adopting the new method, they requested empirical results.",
+          "explanation": "Emphasizes testing ideas against reality."
+        }
+      ]
+    },
+    {
+      "id": "word_027",
+      "word": "Coherent",
+      "pronunciation": "koh-HEER-uhnt",
+      "phonetic": "/koʊˈhɪərənt/",
+      "part_of_speech": "Adjective",
+      "definition": "Logical, well connected, and easy to follow as a whole.",
+      "detailed_meaning": "Structured so that every sentence, idea, or component reinforces the central point smoothly.",
+      "usage": "Frequently used to evaluate essays, arguments, theories, and design systems.",
+      "difficulty": "intermediate",
+      "category_id": "cat_academic",
+      "synonyms": ["Logical", "Unified", "Clear", "Consistent"],
+      "antonyms": ["Incoherent", "Fragmented", "Disjointed"],
+      "phrases": [
+        {
+          "phrase": "Coherent argument",
+          "meaning": "A well-structured case where each point supports the next",
+          "example": "Outlining first helps you craft a coherent argument."
+        },
+        {
+          "phrase": "Coherent whole",
+          "meaning": "Separate elements working together as one clear unity",
+          "example": "Typography and spacing unite the app into a coherent whole."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "Although the chapter covered three centuries, its narrative remained coherent.",
+          "explanation": "Praises structural clarity in writing."
+        },
+        {
+          "sentence": "We need a coherent explanation rather than scattered guesses.",
+          "explanation": "Contrasts clear reasoning with fragmented thought."
+        }
+      ]
+    },
+    {
+      "id": "word_028",
+      "word": "Synthesize",
+      "pronunciation": "SIN-thuh-syze",
+      "phonetic": "/ˈsɪnθəsaɪz/",
+      "part_of_speech": "Verb",
+      "definition": "Combine different ideas, facts, or elements into a new, unified understanding.",
+      "detailed_meaning": "Go beyond summarizing separate sources by weaving them together into a sharper original insight.",
+      "usage": "Use in research, writing, and strategy when distilling many inputs into one clear picture.",
+      "difficulty": "advanced",
+      "category_id": "cat_academic",
+      "synonyms": ["Integrate", "Unify", "Distill", "Blend"],
+      "antonyms": ["Fragment", "Separate", "Dissect"],
+      "phrases": [
+        {
+          "phrase": "Synthesize findings",
+          "meaning": "Bring multiple study results into one clear conclusion",
+          "example": "The review aims to synthesize findings from forty papers."
+        },
+        {
+          "phrase": "Synthesize ideas",
+          "meaning": "Connect insights across disciplines",
+          "example": "Great teachers synthesize complex ideas into simple metaphors."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "Her essay synthesizes psychology, linguistics, and habit design.",
+          "explanation": "Demonstrates cross-disciplinary synthesis."
+        },
+        {
+          "sentence": "After twenty user interviews, the designer synthesized three clear themes.",
+          "explanation": "Applies synthesis to practical research."
+        }
+      ]
+    },
+    {
+      "id": "word_029",
+      "word": "Plausible",
+      "pronunciation": "PLAW-zuh-buhl",
+      "phonetic": "/ˈplɔːzəbəl/",
+      "part_of_speech": "Adjective",
+      "definition": "Seeming reasonable, believable, or likely to be true.",
+      "detailed_meaning": "Credible enough to deserve serious consideration, even if not yet proven beyond doubt.",
+      "usage": "Useful for evaluating hypotheses, explanations, or future scenarios with balanced skepticism.",
+      "difficulty": "intermediate",
+      "category_id": "cat_academic",
+      "synonyms": ["Believable", "Credible", "Reasonable", "Feasible"],
+      "antonyms": ["Implausible", "Far-fetched", "Unlikely"],
+      "phrases": [
+        {
+          "phrase": "Plausible explanation",
+          "meaning": "A sensible account that fits the available facts",
+          "example": "That sounds like a plausible explanation for the sudden drop."
+        },
+        {
+          "phrase": "Plausible scenario",
+          "meaning": "A realistic possibility worth planning for",
+          "example": "They modeled three plausible scenarios for next year."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "The historian offered a plausible theory about the missing manuscripts.",
+          "explanation": "Shows cautious academic endorsement."
+        },
+        {
+          "sentence": "His excuse sounded plausible until we checked the calendar.",
+          "explanation": "Highlights how plausible means believable rather than guaranteed true."
+        }
+      ]
+    },
+    {
+      "id": "word_030",
+      "word": "Rigorous",
+      "pronunciation": "RIG-uh-ruhs",
+      "phonetic": "/ˈrɪɡərəs/",
+      "part_of_speech": "Adjective",
+      "definition": "Extremely thorough, accurate, and demanding high standards.",
+      "detailed_meaning": "Applying strict discipline and careful scrutiny so weaknesses are caught early.",
+      "usage": "Use for peer review, testing, training programs, or analytical methods.",
+      "difficulty": "advanced",
+      "category_id": "cat_academic",
+      "synonyms": ["Thorough", "Exacting", "Strict", "Meticulous"],
+      "antonyms": ["Lax", "Superficial", "Sloppy"],
+      "phrases": [
+        {
+          "phrase": "Rigorous analysis",
+          "meaning": "Deep, disciplined examination of evidence",
+          "example": "Every claim in the report underwent rigorous analysis."
+        },
+        {
+          "phrase": "Rigorous testing",
+          "meaning": "Comprehensive testing across edge cases",
+          "example": "Offline synchronization requires rigorous testing before launch."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "The fellowship is known for its rigorous reading list and thoughtful mentorship.",
+          "explanation": "Describes high scholarly standards."
+        },
+        {
+          "sentence": "Rigorous editing turned a promising draft into a lasting book.",
+          "explanation": "Connects rigor with craftsmanship."
+        }
+      ]
+    },
+    {
+      "id": "word_031",
+      "word": "Pragmatic",
+      "pronunciation": "prag-MAT-ik",
+      "phonetic": "/præɡˈmætɪk/",
+      "part_of_speech": "Adjective",
+      "definition": "Dealing with problems sensibly and realistically rather than ideally.",
+      "detailed_meaning": "Guided by what actually works under real constraints instead of rigid dogma.",
+      "usage": "Use to describe balanced leaders, practical compromises, and clear-eyed strategy.",
+      "difficulty": "intermediate",
+      "category_id": "cat_business",
+      "synonyms": ["Realistic", "Practical", "Sensible", "Level-headed"],
+      "antonyms": ["Idealistic", "Dogmatic", "Impractical"],
+      "phrases": [
+        {
+          "phrase": "Pragmatic solution",
+          "meaning": "A realistic fix that works within current limits",
+          "example": "They chose a pragmatic solution they could ship reliably this month."
+        },
+        {
+          "phrase": "Pragmatic mindset",
+          "meaning": "Focus on tangible results over perfectionism",
+          "example": "A pragmatic mindset keeps small teams moving steadily."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "She took a pragmatic view of the budget and prioritized the core experience.",
+          "explanation": "Shows disciplined decision-making under constraints."
+        },
+        {
+          "sentence": "Pragmatic optimism pairs high ambition with honest planning.",
+          "explanation": "Balances realism with forward momentum."
+        }
+      ]
+    },
+    {
+      "id": "word_032",
+      "word": "Viable",
+      "pronunciation": "VY-uh-buhl",
+      "phonetic": "/ˈvaɪəbəl/",
+      "part_of_speech": "Adjective",
+      "definition": "Capable of working successfully and lasting over time.",
+      "detailed_meaning": "Feasible both technically and financially under real-world conditions.",
+      "usage": "Common in business planning, product strategy, and evaluating options.",
+      "difficulty": "intermediate",
+      "category_id": "cat_business",
+      "synonyms": ["Feasible", "Workable", "Sustainable", "Achievable"],
+      "antonyms": ["Unviable", "Unworkable", "Unsustainable"],
+      "phrases": [
+        {
+          "phrase": "Viable alternative",
+          "meaning": "A credible backup option that can truly succeed",
+          "example": "Local-first storage is a viable alternative to always-online apps."
+        },
+        {
+          "phrase": "Commercially viable",
+          "meaning": "Able to sustain itself in the marketplace",
+          "example": "The studio proved that ad-free reading tools can be commercially viable."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "Before committing funds, the board asked whether the model was viable long term.",
+          "explanation": "Tests sustainability in business decisions."
+        },
+        {
+          "sentence": "Cycling became a viable commute once the new lane opened.",
+          "explanation": "Shows everyday non-business usage as well."
+        }
+      ]
+    },
+    {
+      "id": "word_033",
+      "word": "Leverage",
+      "pronunciation": "LEV-er-ij",
+      "phonetic": "/ˈlevərɪdʒ/",
+      "part_of_speech": "Verb",
+      "definition": "Use an existing strength, tool, or resource to gain maximum advantage.",
+      "detailed_meaning": "Multiply the impact of your effort by building thoughtfully on what you already have.",
+      "usage": "As a verb it means to put an asset to smart use; as a noun it refers to strategic advantage or bargaining power.",
+      "difficulty": "intermediate",
+      "category_id": "cat_business",
+      "synonyms": ["Utilize", "Capitalize on", "Harness", "Employ"],
+      "antonyms": ["Waste", "Squander", "Neglect"],
+      "phrases": [
+        {
+          "phrase": "Leverage existing strengths",
+          "meaning": "Build upon capabilities you already possess",
+          "example": "The publisher leveraged existing archives to launch a digital edition."
+        },
+        {
+          "phrase": "High-leverage work",
+          "meaning": "Focused effort that creates outsized value",
+          "example": "Clear writing is one of the highest-leverage skills in any career."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "They leveraged local partnerships to reach readers in twelve countries.",
+          "explanation": "Shows strategic amplification in business."
+        },
+        {
+          "sentence": "Spaced repetition leverages how human memory naturally strengthens.",
+          "explanation": "Illustrates harnessing an existing principle."
+        }
+      ]
+    },
+    {
+      "id": "word_034",
+      "word": "Sustainable",
+      "pronunciation": "suh-STAY-nuh-buhl",
+      "phonetic": "/səˈsteɪnəbəl/",
+      "part_of_speech": "Adjective",
+      "definition": "Able to be maintained steadily over the long term without burning out resources.",
+      "detailed_meaning": "Balanced so that growth, pace, or environmental impact can continue indefinitely without harm.",
+      "usage": "Applies equally to healthy work paces, business models, and environmental responsibility.",
+      "difficulty": "beginner",
+      "category_id": "cat_business",
+      "synonyms": ["Enduring", "Maintainable", "Lasting", "Balanced"],
+      "antonyms": ["Unsustainable", "Short-lived", "Exhausting"],
+      "phrases": [
+        {
+          "phrase": "Sustainable pace",
+          "meaning": "A rhythm of work or study you can keep up indefinitely",
+          "example": "Five words a day is a genuinely sustainable pace."
+        },
+        {
+          "phrase": "Sustainable growth",
+          "meaning": "Steady progress that preserves quality and trust",
+          "example": "The founders valued sustainable growth over rapid hype."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "A sustainable habit beats an intense three-day sprint every time.",
+          "explanation": "Connects sustainability to personal consistency."
+        },
+        {
+          "sentence": "The company shifted to sustainable packaging across its entire catalog.",
+          "explanation": "Uses the ecological sense of sustainability."
+        }
+      ]
+    },
+    {
+      "id": "word_035",
+      "word": "Foresight",
+      "pronunciation": "FOR-syte",
+      "phonetic": "/ˈfɔːrsaɪt/",
+      "part_of_speech": "Noun",
+      "definition": "The ability to anticipate what will be needed or what may happen in the future.",
+      "detailed_meaning": "Wise forward-looking judgment that prepares calmly today for tomorrow's challenges.",
+      "usage": "Often paired with 'have the foresight to...' when praising smart early decisions.",
+      "difficulty": "advanced",
+      "category_id": "cat_business",
+      "synonyms": ["Vision", "Prudence", "Anticipation", "Forethought"],
+      "antonyms": ["Hindsight", "Shortsightedness", "Neglect"],
+      "phrases": [
+        {
+          "phrase": "Have the foresight to",
+          "meaning": "Wisely plan ahead before a need becomes urgent",
+          "example": "She had the foresight to keep an offline backup before traveling."
+        },
+        {
+          "phrase": "Strategic foresight",
+          "meaning": "Disciplined thinking about long-term shifts",
+          "example": "Strategic foresight helped the firm adapt calmly to new markets."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "Designing clean migrations early showed remarkable technical foresight.",
+          "explanation": "Praises architectural anticipation."
+        },
+        {
+          "sentence": "A little foresight in October saved the team weeks of rush in December.",
+          "explanation": "Shows practical everyday value of thinking ahead."
+        }
+      ]
+    },
+    {
+      "id": "word_036",
+      "word": "Empathy",
+      "pronunciation": "EM-puh-thee",
+      "phonetic": "/ˈempəθi/",
+      "part_of_speech": "Noun",
+      "definition": "The ability to understand and share the feelings of another person.",
+      "detailed_meaning": "Stepping thoughtfully into someone else's perspective so they feel genuinely seen and heard.",
+      "usage": "Unlike sympathy (feeling pity for someone), empathy means feeling alongside them with understanding.",
+      "difficulty": "beginner",
+      "category_id": "cat_relationships",
+      "synonyms": ["Compassion", "Understanding", "Sensitivity", "Warmth"],
+      "antonyms": ["Apathy", "Indifference", "Coldness"],
+      "phrases": [
+        {
+          "phrase": "Listen with empathy",
+          "meaning": "Hear another person without rushing to judge or fix",
+          "example": "Great mentors listen with empathy before offering advice."
+        },
+        {
+          "phrase": "Deep empathy",
+          "meaning": "Profound emotional understanding of another's experience",
+          "example": "Reading literary fiction quietly strengthens deep empathy."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "Empathy turns a tense disagreement into a shared search for solutions.",
+          "explanation": "Shows empathy in interpersonal conflict."
+        },
+        {
+          "sentence": "Good user interfaces are ultimately acts of empathy.",
+          "explanation": "Extends empathy to thoughtful design."
+        }
+      ]
+    },
+    {
+      "id": "word_037",
+      "word": "Rapport",
+      "pronunciation": "ra-POR",
+      "phonetic": "/ræˈpɔːr/",
+      "part_of_speech": "Noun",
+      "definition": "A warm, harmonious connection built on mutual trust and ease.",
+      "detailed_meaning": "The natural sense of comfort and understanding that makes conversation flow effortlessly between people.",
+      "usage": "Note the silent final 't'. Commonly paired with 'build', 'establish', or 'share'.",
+      "difficulty": "intermediate",
+      "category_id": "cat_relationships",
+      "synonyms": ["Harmony", "Affinity", "Connection", "Chemistry"],
+      "antonyms": ["Friction", "Alienation", "Tension"],
+      "phrases": [
+        {
+          "phrase": "Build rapport",
+          "meaning": "Develop genuine ease and trust with someone",
+          "example": "Curiosity and attentive listening build rapport naturally."
+        },
+        {
+          "phrase": "Instant rapport",
+          "meaning": "Immediate warmth and mutual understanding",
+          "example": "The two illustrators felt an instant rapport over coffee."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "Her gentle humor created an easy rapport with the whole class.",
+          "explanation": "Shows warmth in group settings."
+        },
+        {
+          "sentence": "Long-lasting partnerships rest on honest rapport rather than polished scripts.",
+          "explanation": "Emphasizes authenticity over formality."
+        }
+      ]
+    },
+    {
+      "id": "word_038",
+      "word": "Reciprocal",
+      "pronunciation": "ri-SIP-ruh-kuhl",
+      "phonetic": "/rɪˈsɪprəkəl/",
+      "part_of_speech": "Adjective",
+      "definition": "Given, felt, or done equally by both sides.",
+      "detailed_meaning": "A balanced two-way exchange where care, respect, or support flows in both directions.",
+      "usage": "Use for healthy friendships, partnerships, trust, or agreements where both parties contribute.",
+      "difficulty": "advanced",
+      "category_id": "cat_relationships",
+      "synonyms": ["Mutual", "Shared", "Two-way", "Balanced"],
+      "antonyms": ["One-sided", "Unilateral", "Unequal"],
+      "phrases": [
+        {
+          "phrase": "Reciprocal trust",
+          "meaning": "Confidence shared equally between two people",
+          "example": "Healthy mentorship grows through reciprocal trust."
+        },
+        {
+          "phrase": "Reciprocal generosity",
+          "meaning": "Kindness freely returned on both sides",
+          "example": "Their neighborhood thrives on quiet, reciprocal generosity."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "Friendship lasts longest when effort is reciprocal.",
+          "explanation": "Highlights balance in human relationships."
+        },
+        {
+          "sentence": "The two universities signed a reciprocal library exchange agreement.",
+          "explanation": "Shows formal mutual exchange."
+        }
+      ]
+    },
+    {
+      "id": "word_039",
+      "word": "Forbearing",
+      "pronunciation": "for-BAIR-ing",
+      "phonetic": "/fɔːrˈbeərɪŋ/",
+      "part_of_speech": "Adjective",
+      "definition": "Patient and self-controlled when faced with irritation or mistakes.",
+      "detailed_meaning": "Choosing gentleness and restraint rather than reacting sharply when someone tests your patience.",
+      "usage": "An evocative, warm word for quiet grace in close relationships and teaching.",
+      "difficulty": "advanced",
+      "category_id": "cat_relationships",
+      "synonyms": ["Patient", "Tolerant", "Lenient", "Gracious"],
+      "antonyms": ["Impatient", "Harsh", "Short-tempered"],
+      "phrases": [
+        {
+          "phrase": "Forbearing patience",
+          "meaning": "Steady calm during frustrating moments",
+          "example": "Her forbearing patience made beginners feel safe asking questions."
+        },
+        {
+          "phrase": "Show forbearance",
+          "meaning": "Exercise gracious restraint",
+          "example": "He showed remarkable forbearance throughout the travel delay."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "A forbearing tone invites honesty instead of defensiveness.",
+          "explanation": "Demonstrates emotional maturity in dialogue."
+        },
+        {
+          "sentence": "Grandparents often bring a calm, forbearing presence to family gatherings.",
+          "explanation": "Illustrates gentle steadiness across generations."
+        }
+      ]
+    },
+    {
+      "id": "word_040",
+      "word": "Considerate",
+      "pronunciation": "kuhn-SID-er-uht",
+      "phonetic": "/kənˈsɪdərət/",
+      "part_of_speech": "Adjective",
+      "definition": "Thoughtful about the needs, comfort, and feelings of others.",
+      "detailed_meaning": "Noticing small ways to make life easier or kinder for the people around you.",
+      "usage": "A warm everyday compliment for gestures big and small.",
+      "difficulty": "beginner",
+      "category_id": "cat_relationships",
+      "synonyms": ["Thoughtful", "Kind", "Attentive", "Caring"],
+      "antonyms": ["Inconsiderate", "Selfish", "Thoughtless"],
+      "phrases": [
+        {
+          "phrase": "Considerate gesture",
+          "meaning": "A small act showing genuine care",
+          "example": "Bringing warm soup when a neighbor is unwell is a considerate gesture."
+        },
+        {
+          "phrase": "Considerate of others",
+          "meaning": "Careful not to inconvenience people around you",
+          "example": "Always be considerate of others in quiet study spaces."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "It was deeply considerate of you to check in after the interview.",
+          "explanation": "Appreciates thoughtful follow-through."
+        },
+        {
+          "sentence": "Considerate teammates leave clean notes for the next shift.",
+          "explanation": "Applies thoughtfulness to everyday collaboration."
+        }
+      ]
+    },
+    {
+      "id": "word_041",
+      "word": "Insightful",
+      "pronunciation": "IN-syte-fuhl",
+      "phonetic": "/ˈɪnsaɪtfəl/",
+      "part_of_speech": "Adjective",
+      "definition": "Showing a deep, clear, and perceptive understanding of something.",
+      "detailed_meaning": "Able to see beneath surface details and illuminate the real essence of a question or story.",
+      "usage": "Use for thoughtful questions, essays, observations, or people who spot what others miss.",
+      "difficulty": "beginner",
+      "category_id": "cat_thinking",
+      "synonyms": ["Perceptive", "Astute", "Discerning", "Penetrating"],
+      "antonyms": ["Superficial", "Shallow", "Unobservant"],
+      "phrases": [
+        {
+          "phrase": "Insightful question",
+          "meaning": "A question that opens a deeper level of thinking",
+          "example": "One insightful question reshaped the entire afternoon workshop."
+        },
+        {
+          "phrase": "Insightful commentary",
+          "meaning": "Thoughtful analysis that clarifies complex topics",
+          "example": "Readers return each week for her insightful commentary."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "Her brief margin notes were more insightful than the textbook summary.",
+          "explanation": "Highlights clarity and depth of perception."
+        },
+        {
+          "sentence": "Slowing down to observe makes your writing far more insightful.",
+          "explanation": "Links reflection with deeper understanding."
+        }
+      ]
+    },
+    {
+      "id": "word_042",
+      "word": "Discernment",
+      "pronunciation": "di-SURN-muhnt",
+      "phonetic": "/dɪˈsɜːrnmənt/",
+      "part_of_speech": "Noun",
+      "definition": "The ability to judge well and distinguish subtle quality or truth.",
+      "detailed_meaning": "Quiet wisdom that separates what genuinely matters from noise, hype, or distraction.",
+      "usage": "Used in leadership, aesthetics, reading, and personal decision-making.",
+      "difficulty": "advanced",
+      "category_id": "cat_thinking",
+      "synonyms": ["Judgment", "Wisdom", "Perception", "Acumen"],
+      "antonyms": ["Naivety", "Indiscretion", "Blindness"],
+      "phrases": [
+        {
+          "phrase": "Exercise discernment",
+          "meaning": "Evaluate choices thoughtfully rather than impulsively",
+          "example": "In an age of endless feeds, we must exercise discernment."
+        },
+        {
+          "phrase": "Quiet discernment",
+          "meaning": "Calm, refined taste and judgment",
+          "example": "The bookstore's shelves reflected the owner's quiet discernment."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "Good editing is an act of discernment: knowing what to leave out.",
+          "explanation": "Connects discernment with simplicity and craft."
+        },
+        {
+          "sentence": "Experience sharpens discernment more reliably than speed ever can.",
+          "explanation": "Emphasizes thoughtful maturity."
+        }
+      ]
+    },
+    {
+      "id": "word_043",
+      "word": "Curiosity",
+      "pronunciation": "kyoor-ee-OS-i-tee",
+      "phonetic": "/ˌkjʊəriˈɒsəti/",
+      "part_of_speech": "Noun",
+      "definition": "A strong, open desire to learn, understand, or discover something.",
+      "detailed_meaning": "An active wonder about how things work, why words carry history, and how others see the world.",
+      "usage": "Pairs naturally with 'intellectual', 'gentle', 'spark', or 'nurture'.",
+      "difficulty": "beginner",
+      "category_id": "cat_thinking",
+      "synonyms": ["Wonder", "Inquisitiveness", "Interest", "Eagerness"],
+      "antonyms": ["Indifference", "Boredom", "Apathy"],
+      "phrases": [
+        {
+          "phrase": "Spark curiosity",
+          "meaning": "Awaken fresh desire to explore a subject",
+          "example": "One vivid example sentence can spark curiosity about an entire field."
+        },
+        {
+          "phrase": "Intellectual curiosity",
+          "meaning": "Ongoing appetite to question and understand deeply",
+          "example": "Intellectual curiosity keeps learning joyful for a lifetime."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "Approach unfamiliar words with curiosity rather than pressure.",
+          "explanation": "Frames learning as exploration instead of chore."
+        },
+        {
+          "sentence": "Curiosity led her to compare how three authors used the same metaphor.",
+          "explanation": "Shows active discovery in reading."
+        }
+      ]
+    },
+    {
+      "id": "word_044",
+      "word": "Paradox",
+      "pronunciation": "PAIR-uh-doks",
+      "phonetic": "/ˈpærədɒks/",
+      "part_of_speech": "Noun",
+      "definition": "A statement or situation that seems contradictory yet reveals a deeper truth.",
+      "detailed_meaning": "Two apparently opposing realities that coexist and illuminate each other upon closer inspection.",
+      "usage": "Ideal for thoughtful essays, conversations about human nature, or subtle observations.",
+      "difficulty": "intermediate",
+      "category_id": "cat_thinking",
+      "synonyms": ["Contradiction", "Irony", "Enigma", "Puzzle"],
+      "antonyms": ["Certainty", "Consistency", "Truism"],
+      "phrases": [
+        {
+          "phrase": "Curious paradox",
+          "meaning": "An intriguing seeming contradiction",
+          "example": "It is a curious paradox that learning fewer words each day helps you remember more."
+        },
+        {
+          "phrase": "Paradox of choice",
+          "meaning": "The idea that too many options can make decisions harder",
+          "example": "A minimal menu avoids the paradox of choice."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "The paradox of rest is that pausing deliberately often makes you more productive.",
+          "explanation": "Shows a real-life counterintuitive truth."
+        },
+        {
+          "sentence": "Strict constraints can unlock surprising creativity—a classic artistic paradox.",
+          "explanation": "Applies paradox to creative work."
+        }
+      ]
+    },
+    {
+      "id": "word_045",
+      "word": "Lucid",
+      "pronunciation": "LOO-sid",
+      "phonetic": "/ˈluːsɪd/",
+      "part_of_speech": "Adjective",
+      "definition": "Expressed clearly and effortlessly easy to understand.",
+      "detailed_meaning": "Shining with mental clarity—free from confusion, fog, or unnecessary jargon.",
+      "usage": "Use to compliment exceptionally clear explanations, essays, prose, or moments of crisp thought.",
+      "difficulty": "advanced",
+      "category_id": "cat_thinking",
+      "synonyms": ["Clear", "Crystal-clear", "Luminous", "Coherent"],
+      "antonyms": ["Obscure", "Muddled", "Confusing"],
+      "phrases": [
+        {
+          "phrase": "Lucid prose",
+          "meaning": "Graceful, effortlessly clear writing",
+          "example": "Her lucid prose makes dense philosophy feel welcoming."
+        },
+        {
+          "phrase": "Lucid explanation",
+          "meaning": "An explanation that dissolves confusion immediately",
+          "example": "Thank you for the most lucid explanation of spaced repetition I have read."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "After a quiet walk, his thinking felt remarkably lucid.",
+          "explanation": "Describes mental freshness and clarity."
+        },
+        {
+          "sentence": "The essay offers a lucid guide to a notoriously tangled debate.",
+          "explanation": "Praises illuminating writing."
+        }
+      ]
+    },
+    {
+      "id": "word_046",
+      "word": "Ephemeral",
+      "pronunciation": "i-FEM-er-uhl",
+      "phonetic": "/ɪˈfemərəl/",
+      "part_of_speech": "Adjective",
+      "definition": "Lasting for only a very short time.",
+      "detailed_meaning": "Fleeting and delicate—often carrying quiet beauty precisely because it cannot be held forever.",
+      "usage": "Use for brief natural phenomena (morning mist, cherry blossoms) or passing digital trends.",
+      "difficulty": "advanced",
+      "category_id": "cat_advanced",
+      "synonyms": ["Fleeting", "Transient", "Brief", "Momentary"],
+      "antonyms": ["Enduring", "Permanent", "Lasting"],
+      "phrases": [
+        {
+          "phrase": "Ephemeral beauty",
+          "meaning": "Beauty cherished because it passes quickly",
+          "example": "Spring blossoms remind us of ephemeral beauty."
+        },
+        {
+          "phrase": "Ephemeral trend",
+          "meaning": "A fad that fades quickly",
+          "example": "Timeless typography outlives every ephemeral trend."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "The golden glow across the rooftops was ephemeral, fading within minutes.",
+          "explanation": "Captures a fleeting sensory moment."
+        },
+        {
+          "sentence": "Notebooks preserve reflections that would otherwise remain ephemeral.",
+          "explanation": "Contrasts fleeting thoughts with lasting records."
+        }
+      ]
+    },
+    {
+      "id": "word_047",
+      "word": "Ubiquitous",
+      "pronunciation": "yoo-BIK-wi-tuhs",
+      "phonetic": "/juːˈbɪkwɪtəs/",
+      "part_of_speech": "Adjective",
+      "definition": "Present, appearing, or found seemingly everywhere.",
+      "detailed_meaning": "So widespread in modern life or a given environment that it becomes an unspoken backdrop.",
+      "usage": "Great for writing about technology, cultural habits, or everyday objects.",
+      "difficulty": "advanced",
+      "category_id": "cat_advanced",
+      "synonyms": ["Omnipresent", "Everywhere", "Pervasive", "Widespread"],
+      "antonyms": ["Rare", "Scarce", "Uncommon"],
+      "phrases": [
+        {
+          "phrase": "Become ubiquitous",
+          "meaning": "Spread until seen nearly everywhere",
+          "example": "Pocket-sized cameras have become ubiquitous over the past decade."
+        },
+        {
+          "phrase": "Ubiquitous presence",
+          "meaning": "Something constantly encountered in daily life",
+          "example": "Notifications are a ubiquitous presence unless intentionally quieted."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "Corner espresso bars are ubiquitous across Milan.",
+          "explanation": "Describes a familiar cultural landscape."
+        },
+        {
+          "sentence": "When constant noise is ubiquitous, quiet apps feel like a sanctuary.",
+          "explanation": "Contrasts pervasiveness with intentional calm."
+        }
+      ]
+    },
+    {
+      "id": "word_048",
+      "word": "Equanimity",
+      "pronunciation": "ek-wuh-NIM-i-tee",
+      "phonetic": "/ˌekwəˈnɪməti/",
+      "part_of_speech": "Noun",
+      "definition": "Mental calmness, composure, and evenness of temper, especially under stress.",
+      "detailed_meaning": "Meeting both praise and setbacks with steady balance—neither swept away by panic nor puffed up by luck.",
+      "usage": "A literary, deeply admired quality often paired with 'with equanimity'.",
+      "difficulty": "advanced",
+      "category_id": "cat_advanced",
+      "synonyms": ["Composure", "Poise", "Serenity", "Calmness"],
+      "antonyms": ["Anxiety", "Agitation", "Volatility"],
+      "phrases": [
+        {
+          "phrase": "With equanimity",
+          "meaning": "With calm, balanced grace",
+          "example": "She greeted the unexpected rainstorm with equanimity."
+        },
+        {
+          "phrase": "Cultivate equanimity",
+          "meaning": "Practice steadiness of mind over time",
+          "example": "Reading philosophy each evening helped him cultivate equanimity."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "True mastery shows in the equanimity with which you handle an off day.",
+          "explanation": "Links emotional steadiness to long-term craft."
+        },
+        {
+          "sentence": "He listened to sharp criticism with quiet equanimity.",
+          "explanation": "Shows composure under pressure."
+        }
+      ]
+    },
+    {
+      "id": "word_049",
+      "word": "Serendipity",
+      "pronunciation": "ser-uhn-DIP-i-tee",
+      "phonetic": "/ˌserənˈdɪpəti/",
+      "part_of_speech": "Noun",
+      "definition": "The pleasant occurrence of discovering valuable things by happy chance.",
+      "detailed_meaning": "A fortunate, unplanned encounter—made possible when curiosity meets an open mind.",
+      "usage": "Beloved in storytelling for unplanned discoveries in bookshops, travels, or science.",
+      "difficulty": "intermediate",
+      "category_id": "cat_advanced",
+      "synonyms": ["Fortuity", "Happy chance", "Good fortune"],
+      "antonyms": ["Misfortune", "Design", "Calculation"],
+      "phrases": [
+        {
+          "phrase": "Pure serendipity",
+          "meaning": "Delightful, completely unplanned good luck",
+          "example": "Finding an out-of-print edition at the corner stall was pure serendipity."
+        },
+        {
+          "phrase": "Moment of serendipity",
+          "meaning": "A memorable stroke of happy chance",
+          "example": "Missing the earlier train led to a moment of serendipity."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "Browsing physical bookshelves invites serendipity that algorithms rarely replicate.",
+          "explanation": "Captures joyful unplanned discovery."
+        },
+        {
+          "sentence": "Several great scientific breakthroughs owed a quiet debt to serendipity.",
+          "explanation": "Connects happy chance with prepared observation."
+        }
+      ]
+    },
+    {
+      "id": "word_050",
+      "word": "Mellifluous",
+      "pronunciation": "muh-LIF-loo-uhs",
+      "phonetic": "/məˈlɪfluəs/",
+      "part_of_speech": "Adjective",
+      "definition": "Sweet, smooth, and musical to hear.",
+      "detailed_meaning": "Flowing effortlessly like honey—often used for rich voices, graceful prose, or gentle melodies.",
+      "usage": "Derived from Latin for 'honey' and 'flow'; save it for sounds or phrasing that truly delight the ear.",
+      "difficulty": "advanced",
+      "category_id": "cat_advanced",
+      "synonyms": ["Melodious", "Smooth", "Honeyed", "Harmonious"],
+      "antonyms": ["Harsh", "Grating", "Discordant"],
+      "phrases": [
+        {
+          "phrase": "Mellifluous voice",
+          "meaning": "A warm, soothing, musical speaking or singing voice",
+          "example": "The narrator's mellifluous voice made the audiobook unforgettable."
+        },
+        {
+          "phrase": "Mellifluous cadence",
+          "meaning": "A smoothly flowing rhythm of speech",
+          "example": "Reading poetry aloud reveals its mellifluous cadence."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "A cello's mellifluous notes drifted out of the open conservatory window.",
+          "explanation": "Describes warm musical resonance."
+        },
+        {
+          "sentence": "Her essays are admired for their crisp thought and mellifluous sentences.",
+          "explanation": "Applies the word to literary style."
+        }
+      ]
+    },
+    {
+      "id": "word_051",
+      "word": "Silver lining",
+      "pronunciation": "SIL-ver LY-ning",
+      "phonetic": "/ˌsɪlvər ˈlaɪnɪŋ/",
+      "part_of_speech": "Noun phrase",
+      "definition": "A comforting or hopeful aspect hidden inside a difficult situation.",
+      "detailed_meaning": "The unexpected benefit or quiet lesson that emerges out of disappointment or delay.",
+      "usage": "Used naturally in conversation when reframing a setback without denying its difficulty.",
+      "difficulty": "beginner",
+      "category_id": "cat_expressions",
+      "synonyms": ["Bright side", "Upside", "Consolation"],
+      "antonyms": ["Drawback", "Downside", "Setback"],
+      "phrases": [
+        {
+          "phrase": "Find the silver lining",
+          "meaning": "Notice the hopeful part inside an unwelcome event",
+          "example": "Even during the power outage, they found a silver lining in candlelit conversation."
+        },
+        {
+          "phrase": "Every cloud has a silver lining",
+          "meaning": "Difficult moments often carry hidden value",
+          "example": "Delayed flights are frustrating, yet every cloud has a silver lining—I finished my book."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "The silver lining of working offline was two uninterrupted hours of focus.",
+          "explanation": "Shows an unexpected upside to a constraint."
+        },
+        {
+          "sentence": "She didn't minimize the problem, but she gently pointed to its silver lining.",
+          "explanation": "Demonstrates balanced optimism."
+        }
+      ]
+    },
+    {
+      "id": "word_052",
+      "word": "In a nutshell",
+      "pronunciation": "in uh NUT-shel",
+      "phonetic": "/ɪn ə ˈnʌtʃel/",
+      "part_of_speech": "Idiom",
+      "definition": "Summarized briefly in just a few clear words.",
+      "detailed_meaning": "Capturing the essential point of a complex subject concisely without losing its core meaning.",
+      "usage": "Ideal at the beginning or end of an explanation when giving listeners the quick takeaway.",
+      "difficulty": "beginner",
+      "category_id": "cat_expressions",
+      "synonyms": ["In brief", "In short", "Concisely"],
+      "antonyms": ["At length", "In exhaustive detail"],
+      "phrases": [
+        {
+          "phrase": "Put it in a nutshell",
+          "meaning": "State the core idea as briefly as possible",
+          "example": "To put it in a nutshell: read daily, review gently, and stay curious."
+        },
+        {
+          "phrase": "The story in a nutshell",
+          "meaning": "The brief version of events",
+          "example": "That's the whole project in a nutshell."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "In a nutshell, spaced repetition brings words back right before you forget them.",
+          "explanation": "Distills a concept into one clear sentence."
+        },
+        {
+          "sentence": "Could you give me the committee's recommendation in a nutshell?",
+          "explanation": "Requests a concise spoken summary."
+        }
+      ]
+    },
+    {
+      "id": "word_053",
+      "word": "Rule of thumb",
+      "pronunciation": "rool uhv THUM",
+      "phonetic": "/ˌruːl əv ˈθʌm/",
+      "part_of_speech": "Noun phrase",
+      "definition": "A broadly reliable practical guideline based on experience rather than exact formula.",
+      "detailed_meaning": "A handy mental shortcut that guides everyday judgment well enough in most situations.",
+      "usage": "Frequently introduced with 'As a rule of thumb...' in conversation, teaching, and writing.",
+      "difficulty": "intermediate",
+      "category_id": "cat_expressions",
+      "synonyms": ["Guideline", "Heuristic", "General principle"],
+      "antonyms": ["Strict law", "Exact formula"],
+      "phrases": [
+        {
+          "phrase": "As a rule of thumb",
+          "meaning": "As a practical general guide",
+          "example": "As a rule of thumb, keep daily study short enough that you never dread it."
+        },
+        {
+          "phrase": "Good rule of thumb",
+          "meaning": "A reliable practical habit",
+          "example": "Using a new word in your own sentence is a good rule of thumb."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "A helpful rule of thumb in writing is to cut any word that does no work.",
+          "explanation": "Shares practical editorial wisdom."
+        },
+        {
+          "sentence": "As a rule of thumb, arrive ten minutes early to unfamiliar venues.",
+          "explanation": "Shows everyday practical guidance."
+        }
+      ]
+    },
+    {
+      "id": "word_054",
+      "word": "On the same page",
+      "pronunciation": "on thuh saym PAYJ",
+      "phonetic": "/ɒn ðə seɪm peɪdʒ/",
+      "part_of_speech": "Idiom",
+      "definition": "Sharing the same understanding, expectations, or plan.",
+      "detailed_meaning": "In clear agreement so everyone moves forward smoothly without crossed wires.",
+      "usage": "Warm and collaborative; works well with colleagues, friends, and family alike.",
+      "difficulty": "beginner",
+      "category_id": "cat_expressions",
+      "synonyms": ["Aligned", "In agreement", "In sync"],
+      "antonyms": ["At odds", "Out of sync", "Misaligned"],
+      "phrases": [
+        {
+          "phrase": "Get on the same page",
+          "meaning": "Clarify expectations together before acting",
+          "example": "A five-minute chat got everyone on the same page."
+        },
+        {
+          "phrase": "Stay on the same page",
+          "meaning": "Maintain ongoing shared understanding",
+          "example": "Short weekly notes keep distributed teams on the same page."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "Before booking the tickets, let's make sure we're on the same page about dates.",
+          "explanation": "Prevents misunderstandings in everyday plans."
+        },
+        {
+          "sentence": "It felt reassuring to see the whole design team on the same page.",
+          "explanation": "Highlights smooth collaboration."
+        }
+      ]
+    },
+    {
+      "id": "word_055",
+      "word": "Read between the lines",
+      "pronunciation": "reed bi-TWEEN thuh LYNZ",
+      "phonetic": "/riːd bɪˈtwiːn ðə laɪnz/",
+      "part_of_speech": "Idiom",
+      "definition": "Understand a hidden, indirect, or unspoken meaning.",
+      "detailed_meaning": "Notice what someone truly implies through tone, omission, or subtle wording beyond the literal words.",
+      "usage": "Use when interpreting polite refusals, subtle literature, or careful diplomacy.",
+      "difficulty": "intermediate",
+      "category_id": "cat_expressions",
+      "synonyms": ["Infer", "Sense", "Pick up on"],
+      "antonyms": ["Take literally", "Overlook"],
+      "phrases": [
+        {
+          "phrase": "Learn to read between the lines",
+          "meaning": "Develop sensitivity to implied meaning",
+          "example": "Living abroad taught him to read between the lines in polite conversation."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "Reading between the lines of her polite email, he realized she needed more time.",
+          "explanation": "Shows interpreting understated professional cues."
+        },
+        {
+          "sentence": "Great short stories reward readers who read between the lines.",
+          "explanation": "Applies the idiom to literature."
+        }
+      ]
+    },
+    {
+      "id": "word_056",
+      "word": "Luminous",
+      "pronunciation": "LOO-mi-nuhs",
+      "phonetic": "/ˈluːmɪnəs/",
+      "part_of_speech": "Adjective",
+      "definition": "Softly glowing with light, or radiating clarity and beauty.",
+      "detailed_meaning": "Emitting a gentle, pure radiance—used literally for light and metaphorically for brilliant prose or joyful presence.",
+      "usage": "More poetic and softer than 'bright'; ideal for twilight skies, lanterns, or illuminating ideas.",
+      "difficulty": "intermediate",
+      "category_id": "cat_descriptive",
+      "synonyms": ["Radiant", "Glowing", "Shining", "Incandescent"],
+      "antonyms": ["Dim", "Dull", "Murky"],
+      "phrases": [
+        {
+          "phrase": "Luminous prose",
+          "meaning": "Writing filled with clarity and quiet grace",
+          "example": "She was celebrated for her luminous prose and sharp eye."
+        },
+        {
+          "phrase": "Luminous twilight",
+          "meaning": "An evening sky holding soft lingering light",
+          "example": "They walked home under a luminous twilight."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "Raindrops caught the streetlamps like luminous beads along the window.",
+          "explanation": "Creates vivid visual imagery."
+        },
+        {
+          "sentence": "Her memoir offers a luminous portrait of a coastal childhood.",
+          "explanation": "Uses the figurative literary sense."
+        }
+      ]
+    },
+    {
+      "id": "word_057",
+      "word": "Crisp",
+      "pronunciation": "KRISP",
+      "phonetic": "/krɪsp/",
+      "part_of_speech": "Adjective",
+      "definition": "Cool, fresh, and invigorating—or sharply clear and neat.",
+      "detailed_meaning": "Conveys clean definition and freshness: autumn air, newly pressed paper, clear audio, or concise writing.",
+      "usage": "A wonderfully versatile sensory word that adds immediate tactile sharpness.",
+      "difficulty": "beginner",
+      "category_id": "cat_descriptive",
+      "synonyms": ["Brisk", "Sharp", "Fresh", "Clean"],
+      "antonyms": ["Stale", "Blurred", "Muffled"],
+      "phrases": [
+        {
+          "phrase": "Crisp morning air",
+          "meaning": "Cool, refreshing outdoor air",
+          "example": "He stepped outside into the crisp morning air."
+        },
+        {
+          "phrase": "Crisp typography",
+          "meaning": "Sharp, clean, highly legible lettering",
+          "example": "Crisp typography makes reading on a phone feel like opening a printed book."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "She turned the crisp cream pages of a brand-new notebook.",
+          "explanation": "Evokes tactile freshness."
+        },
+        {
+          "sentence": "His presentation was crisp, focused, and finished five minutes early.",
+          "explanation": "Applies crispness to clear communication."
+        }
+      ]
+    },
+    {
+      "id": "word_058",
+      "word": "Evocative",
+      "pronunciation": "i-VOK-uh-tiv",
+      "phonetic": "/ɪˈvɒkətɪv/",
+      "part_of_speech": "Adjective",
+      "definition": "Bringing vivid images, memories, or emotions powerfully to mind.",
+      "detailed_meaning": "Rich with sensory or emotional resonance that stirs the imagination effortlessly.",
+      "usage": "Frequently used for music, photography, scents, book passages, and thoughtful design.",
+      "difficulty": "intermediate",
+      "category_id": "cat_descriptive",
+      "synonyms": ["Suggestive", "Expressive", "Vivid", "Moving"],
+      "antonyms": ["Bland", "Flat", "Uninspiring"],
+      "phrases": [
+        {
+          "phrase": "Evocative imagery",
+          "meaning": "Descriptions that awaken strong visual and emotional recall",
+          "example": "Two lines of evocative imagery can transport a reader instantly."
+        },
+        {
+          "phrase": "Evocative of",
+          "meaning": "Reminiscent of a place, season, or feeling",
+          "example": "The scent of cedar was evocative of mountain cabins."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "Her photographs are deeply evocative of quiet Sunday mornings.",
+          "explanation": "Connects visual art to felt mood."
+        },
+        {
+          "sentence": "Choosing one evocative verb often beats stacking three adjectives.",
+          "explanation": "Offers practical writing craft advice."
+        }
+      ]
+    },
+    {
+      "id": "word_059",
+      "word": "Tranquil",
+      "pronunciation": "TRANG-kwil",
+      "phonetic": "/ˈtræŋkwɪl/",
+      "part_of_speech": "Adjective",
+      "definition": "Free from disturbance; quiet, still, and deeply peaceful.",
+      "detailed_meaning": "Characterized by calm stillness where hurried noise falls away.",
+      "usage": "Ideal for describing gardens, waters, unhurried retreats, or calm reading spaces.",
+      "difficulty": "beginner",
+      "category_id": "cat_descriptive",
+      "synonyms": ["Peaceful", "Still", "Calm", "Quiet"],
+      "antonyms": ["Chaotic", "Noisy", "Turbulent"],
+      "phrases": [
+        {
+          "phrase": "Tranquil sanctuary",
+          "meaning": "A calm refuge away from daily noise",
+          "example": "The courtyard garden served as a tranquil sanctuary downtown."
+        },
+        {
+          "phrase": "Tranquil waters",
+          "meaning": "Calm, glassy water without rough waves",
+          "example": "Kayaks glided smoothly across the tranquil waters."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "We sought out a tranquil bench beneath the olive trees to read.",
+          "explanation": "Evokes peaceful physical space."
+        },
+        {
+          "sentence": "A tranquil interface lets your attention rest entirely on the words.",
+          "explanation": "Links visual calm to distraction-free reading."
+        }
+      ]
+    },
+    {
+      "id": "word_060",
+      "word": "Intricate",
+      "pronunciation": "IN-tri-kuht",
+      "phonetic": "/ˈɪntrɪkət/",
+      "part_of_speech": "Adjective",
+      "definition": "Having many carefully interconnected details or delicate parts.",
+      "detailed_meaning": "Finely crafted and richly detailed in a way that rewards close attention.",
+      "usage": "Use positively for craftsmanship, lacework, plots, architecture, or ecosystems (unlike 'convoluted', which implies confusion).",
+      "difficulty": "intermediate",
+      "category_id": "cat_descriptive",
+      "synonyms": ["Detailed", "Elaborate", "Complex", "Delicate"],
+      "antonyms": ["Simple", "Plain", "Rudimentary"],
+      "phrases": [
+        {
+          "phrase": "Intricate pattern",
+          "meaning": "A finely woven, richly detailed visual motif",
+          "example": "Sunlight traced an intricate pattern through the wooden lattice."
+        },
+        {
+          "phrase": "Intricate balance",
+          "meaning": "A delicate harmony of interconnected parts",
+          "example": "Language holds an intricate balance between precision and poetry."
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "Watchmakers spend years mastering intricate mechanical movements.",
+          "explanation": "Highlights fine craftsmanship."
+        },
+        {
+          "sentence": "The novel weaves an intricate tapestry of three generations.",
+          "explanation": "Applies intricacy to layered storytelling."
+        }
+      ]
+    }
+  ]
+}

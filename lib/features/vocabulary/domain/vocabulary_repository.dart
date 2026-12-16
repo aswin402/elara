@@ -1,0 +1,22 @@
+import '../../../shared/models/vocabulary_models.dart';
+
+abstract interface class VocabularyRepository {
+  Future<List<CategoryModel>> getCategories();
+
+  Future<WordDetailModel?> getWordDetail(String wordId);
+
+  Future<List<WordDetailModel>> getWordDetailsByIds(List<String> wordIds);
+
+  Future<List<WordSummaryModel>> searchWords({
+    String? query,
+    String? categoryId,
+    DifficultyLevel? difficulty,
+    String? startsWithLetter,
+    int limit = 30,
+    int offset = 0,
+  });
+
+  Future<List<WordDetailModel>> getAllPublishedWordDetails();
+
+  Future<int> countPublishedWords();
+}
