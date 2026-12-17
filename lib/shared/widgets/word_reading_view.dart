@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_spacing.dart';
+import '../../app/theme/app_style_tokens.dart';
 import '../../app/theme/app_typography.dart';
 import '../../core/widgets/elara_widgets.dart';
 import '../models/vocabulary_models.dart';
@@ -59,6 +60,7 @@ class ElaraWordExhibitContent extends ConsumerStatefulWidget {
     super.key,
     required this.word,
     this.heroFontSize = 48,
+    this.showPronunciation = true,
     this.showCategoryMeta = true,
     this.metaTrailing,
     this.showPhrases = true,
@@ -69,6 +71,7 @@ class ElaraWordExhibitContent extends ConsumerStatefulWidget {
 
   final WordDetailModel word;
   final double heroFontSize;
+  final bool showPronunciation;
   final bool showCategoryMeta;
   final Widget? metaTrailing;
   final bool showPhrases;
@@ -137,6 +140,7 @@ class _ElaraWordExhibitContentState
   @override
   Widget build(BuildContext context) {
     final colors = context.elaraColors;
+    final styles = context.elaraStyles;
     final word = widget.word;
     final hasAudio = (word.audioUrl?.trim().isNotEmpty ?? false);
     final hasSpokenGuide = word.pronunciation.trim().isNotEmpty;
@@ -152,13 +156,15 @@ class _ElaraWordExhibitContentState
             style: AppTypography.featuredWord(
               colors,
               fontSize: widget.heroFontSize,
+              preset: styles.typographyStyle,
             ),
           ),
         ),
-        const SizedBox(height: AppSpacing.sm),
+        if (widget.showPronunciation &&
+            (word.phonetic.isNotEmpty || hasAudio || hasSpokenGuide)) ...[
+          const SizedBox(height: AppSpacing.sm),
 
-        // Phonetic + circular highlighter audio button
-        if (word.phonetic.isNotEmpty || hasAudio || hasSpokenGuide)
+          // Phonetic + circular highlighter audio button
           Row(
             children: [
               if (word.phonetic.isNotEmpty) ...[
@@ -212,24 +218,25 @@ class _ElaraWordExhibitContentState
             ],
           ),
 
-        // Spoken pronunciation whisper pill when toggled
-        AnimatedSize(
-          duration: AppSpacing.motion(context, AppSpacing.motionFast),
-          curve: Curves.easeOut,
-          child: _showPronunciationGuide && hasSpokenGuide
-              ? Padding(
-                  padding: const EdgeInsets.only(top: AppSpacing.sm),
-                  child: ElaraPillBadge(
-                    label: 'Say: ${word.pronunciation}',
-                    backgroundColor: colors.surfaceLow,
-                    foregroundColor: colors.textSecondary,
-                    icon: Icons.hearing_outlined,
-                  ),
-                )
-              : const SizedBox.shrink(),
-        ),
-
-        const SizedBox(height: AppSpacing.md),
+          // Spoken pronunciation whisper pill when toggled
+          AnimatedSize(
+            duration: AppSpacing.motion(context, AppSpacing.motionFast),
+            curve: Curves.easeOut,
+            child: _showPronunciationGuide && hasSpokenGuide
+                ? Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.sm),
+                    child: ElaraPillBadge(
+                      label: 'Say: ${word.pronunciation}',
+                      backgroundColor: colors.surfaceLow,
+                      foregroundColor: colors.textSecondary,
+                      icon: Icons.hearing_outlined,
+                    ),
+                  )
+                : const SizedBox.shrink(),
+          ),
+          const SizedBox(height: AppSpacing.md),
+        ] else
+          const SizedBox(height: AppSpacing.sm),
 
         // Uppercase tracked part of speech + optional category metadata or trailing status
         Row(
@@ -315,7 +322,10 @@ class _ElaraWordExhibitContentState
             ),
             child: Text(
               word.usage,
-              style: AppTypography.exampleQuote(colors).copyWith(
+              style: AppTypography.exampleQuote(
+                colors,
+                preset: styles.typographyStyle,
+              ).copyWith(
                 fontSize: 14.5,
                 color: colors.textSecondary,
               ),
@@ -436,16 +446,11 @@ class _ElaraUsageCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.elaraColors;
-    final phraseQuoteBase = AppTypography.exampleQuote(colors).copyWith(
-      fontSize: 14.5,
-    );
-    final phraseHighlight = phraseQuoteBase.copyWith(
-      color: colors.textPrimary,
-      fontWeight: FontWeight.w700,
-      decoration: TextDecoration.underline,
-      decorationColor: colors.accentSoft,
-      decorationThickness: 4.0,
-    );
+    final styles = context.elaraStyles;
+    final phraseQuoteBase = AppTypography.exampleQuote(
+      colors,
+      preset: styles.typographyStyle,
+    ).copyWith(fontSize: 14.5);
 
     return ElaraCard(
       tier: ElaraSurfaceTier.low,
@@ -493,7 +498,6 @@ class _ElaraUsageCard extends StatelessWidget {
                       prefix: '“',
                       suffix: '”',
                       baseStyle: phraseQuoteBase,
-                      highlightStyle: phraseHighlight,
                     ),
                   ],
                 ],
@@ -587,13 +591,10 @@ class _HighlightedExampleQuote extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.elaraColors;
-    final baseStyle = AppTypography.exampleQuote(colors);
-    final highlightStyle = baseStyle.copyWith(
-      color: colors.textPrimary,
-      fontWeight: FontWeight.w700,
-      decoration: TextDecoration.underline,
-      decorationColor: colors.accentSoft,
-      decorationThickness: 4.5,
+    final styles = context.elaraStyles;
+    final baseStyle = AppTypography.exampleQuote(
+      colors,
+      preset: styles.typographyStyle,
     );
 
     return Row(
@@ -604,7 +605,7 @@ class _HighlightedExampleQuote extends StatelessWidget {
           child: Text(
             '“',
             style: TextStyle(
-              fontFamily: AppTypography.serifFamily,
+              fontFamily: AppTypography.displayFamilyFor(styles.typographyStyle),
               fontSize: 22,
               fontStyle: FontStyle.italic,
               height: 1.1,
@@ -620,7 +621,6 @@ class _HighlightedExampleQuote extends StatelessWidget {
                 text: sentence,
                 targetWord: targetWord,
                 baseStyle: baseStyle,
-                highlightStyle: highlightStyle,
               ),
               if (explanation.isNotEmpty) ...[
                 const SizedBox(height: 6),

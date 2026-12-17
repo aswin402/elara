@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../app/theme/app_theme.dart';
 import '../../core/database/app_database.dart';
 import '../../core/database/database_seeder.dart';
 import '../../core/network/api_client.dart';
@@ -236,6 +237,64 @@ class UserPreferencesNotifier extends StateNotifier<UserPreferences> {
     await _repo.savePreferences(updated);
   }
 
+  Future<void> updateColorPalette(ColorPalettePreset palette) async {
+    final updated = state.copyWith(colorPalette: palette);
+    state = updated;
+    await _repo.savePreferences(updated);
+  }
+
+  Future<void> updateCardStyle(CardStylePreset cardStyle) async {
+    final updated = state.copyWith(cardStyle: cardStyle);
+    state = updated;
+    await _repo.savePreferences(updated);
+  }
+
+  Future<void> updateCornerStyle(CornerStylePreset cornerStyle) async {
+    final updated = state.copyWith(cornerStyle: cornerStyle);
+    state = updated;
+    await _repo.savePreferences(updated);
+  }
+
+  Future<void> updateTypographyStyle(
+    TypographyStylePreset typographyStyle,
+  ) async {
+    final updated = state.copyWith(typographyStyle: typographyStyle);
+    state = updated;
+    await _repo.savePreferences(updated);
+  }
+
+  Future<void> updateHighlightStyle(HighlightStylePreset highlightStyle) async {
+    final updated = state.copyWith(highlightStyle: highlightStyle);
+    state = updated;
+    await _repo.savePreferences(updated);
+  }
+
+  Future<void> updateNavBarStyle(NavBarStylePreset navBarStyle) async {
+    final updated = state.copyWith(navBarStyle: navBarStyle);
+    state = updated;
+    await _repo.savePreferences(updated);
+  }
+
+  Future<void> updateVisualPlateVariant(VisualPlateVariant variant) async {
+    final updated = state.copyWith(visualPlateVariant: variant);
+    state = updated;
+    await _repo.savePreferences(updated);
+  }
+
+  Future<void> resetVisualCustomization() async {
+    final updated = state.copyWith(
+      colorPalette: ColorPalettePreset.slateEditorial,
+      cardStyle: CardStylePreset.tonal,
+      cornerStyle: CornerStylePreset.balanced,
+      typographyStyle: TypographyStylePreset.editorialSerif,
+      highlightStyle: HighlightStylePreset.underline,
+      navBarStyle: NavBarStylePreset.frostedGlass,
+      visualPlateVariant: VisualPlateVariant.mistyValley,
+    );
+    state = updated;
+    await _repo.savePreferences(updated);
+  }
+
   /// Updates reminder settings and schedules/cancels OS notifications cleanly.
   /// If OS scheduling fails or permission is denied, rolls back `notificationsEnabled`
   /// to `false` so the switch never misleads the user.
@@ -292,6 +351,54 @@ final userPreferencesProvider =
 final themeModeProvider = Provider<ThemeMode>((ref) {
   return ref.watch(
     userPreferencesProvider.select((p) => p.themePreference.themeMode),
+  );
+});
+
+final lightThemeProvider = Provider<ThemeData>((ref) {
+  final style = ref.watch(
+    userPreferencesProvider.select(
+      (p) => (
+        p.colorPalette,
+        p.cardStyle,
+        p.cornerStyle,
+        p.typographyStyle,
+        p.highlightStyle,
+        p.navBarStyle,
+      ),
+    ),
+  );
+  return AppTheme.build(
+    brightness: Brightness.light,
+    colorPalette: style.$1,
+    cardStyle: style.$2,
+    cornerStyle: style.$3,
+    typographyStyle: style.$4,
+    highlightStyle: style.$5,
+    navBarStyle: style.$6,
+  );
+});
+
+final darkThemeProvider = Provider<ThemeData>((ref) {
+  final style = ref.watch(
+    userPreferencesProvider.select(
+      (p) => (
+        p.colorPalette,
+        p.cardStyle,
+        p.cornerStyle,
+        p.typographyStyle,
+        p.highlightStyle,
+        p.navBarStyle,
+      ),
+    ),
+  );
+  return AppTheme.build(
+    brightness: Brightness.dark,
+    colorPalette: style.$1,
+    cardStyle: style.$2,
+    cornerStyle: style.$3,
+    typographyStyle: style.$4,
+    highlightStyle: style.$5,
+    navBarStyle: style.$6,
   );
 });
 

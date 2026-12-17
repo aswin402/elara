@@ -1,7 +1,7 @@
 name: elara
 description: "ELARA — A little better every day. Premium, minimal, offline-first English vocabulary learning application."
 publish_to: none
-version: 0.0.2+2
+version: 0.0.3+3
 
 environment:
   sdk: ^3.8.0

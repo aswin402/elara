@@ -101,6 +101,116 @@ enum ThemePreference {
   }
 }
 
+/// Editorial color palette presets applied across Light & Dark themes.
+enum ColorPalettePreset {
+  @JsonValue('slate_editorial')
+  slateEditorial('Slate'),
+  @JsonValue('sage_botanical')
+  sageBotanical('Sage'),
+  @JsonValue('warm_terracotta')
+  warmTerracotta('Terracotta'),
+  @JsonValue('indigo_ink')
+  indigoInk('Indigo'),
+  @JsonValue('monochrome_gallery')
+  monochromeGallery('Monochrome');
+
+  const ColorPalettePreset(this.label);
+
+  final String label;
+}
+
+/// Surface treatment applied across all `ElaraCard` and tile components.
+enum CardStylePreset {
+  @JsonValue('tonal')
+  tonal('Tonal'),
+  @JsonValue('outlined')
+  outlined('Outlined'),
+  @JsonValue('elevated')
+  elevated('Elevated'),
+  @JsonValue('flat')
+  flat('Flat');
+
+  const CardStylePreset(this.label);
+
+  final String label;
+}
+
+/// Corner geometry applied across cards, inputs, pills, buttons, and docks.
+enum CornerStylePreset {
+  @JsonValue('sharp')
+  sharp('Sharp'),
+  @JsonValue('balanced')
+  balanced('Balanced'),
+  @JsonValue('soft')
+  soft('Soft');
+
+  const CornerStylePreset(this.label);
+
+  final String label;
+}
+
+/// Font pairing voice applied across featured words, headings, and reading copy.
+enum TypographyStylePreset {
+  @JsonValue('editorial_serif')
+  editorialSerif('Editorial'),
+  @JsonValue('modern_sans')
+  modernSans('Modern Sans'),
+  @JsonValue('classic_book')
+  classicBook('Classic Book');
+
+  const TypographyStylePreset(this.label);
+
+  final String label;
+}
+
+/// Visual emphasis applied to target words inside contextual usage examples.
+enum HighlightStylePreset {
+  @JsonValue('underline')
+  underline('Underline'),
+  @JsonValue('pill_fill')
+  pillFill('Soft Fill'),
+  @JsonValue('bold_accent')
+  boldAccent('Bold Accent');
+
+  const HighlightStylePreset(this.label);
+
+  final String label;
+}
+
+/// Navigation bar appearance preset.
+enum NavBarStylePreset {
+  @JsonValue('frosted_glass')
+  frostedGlass('Frosted Glass'),
+  @JsonValue('floating_capsule')
+  floatingCapsule('Floating Pill'),
+  @JsonValue('solid_minimal')
+  solidMinimal('Solid Bar');
+
+  const NavBarStylePreset(this.label);
+
+  final String label;
+}
+
+/// Home page visual context card artwork variants.
+enum VisualPlateVariant {
+  @JsonValue('misty_valley')
+  mistyValley('Misty Valley'),
+  @JsonValue('coastal_horizon')
+  coastalHorizon('Coastal Mist'),
+  @JsonValue('rolling_dunes')
+  rollingDunes('Quiet Dunes'),
+  @JsonValue('botanical_mist')
+  botanicalMist('Botanical'),
+  @JsonValue('geometric_zen')
+  geometricZen('Editorial Arcs'),
+  @JsonValue('compact_none')
+  compactNone('Minimal Card');
+
+  const VisualPlateVariant(this.label);
+
+  final String label;
+}
+
 @freezed
 abstract class UserPreferences with _$UserPreferences {
   const factory UserPreferences({
@@ -110,6 +220,16 @@ abstract class UserPreferences with _$UserPreferences {
     @Default(LearningGoal.everydayCommunication) LearningGoal primaryGoal,
     @Default([]) List<String> interestCategoryIds,
     @Default(ThemePreference.system) ThemePreference themePreference,
+    @Default(ColorPalettePreset.slateEditorial) ColorPalettePreset colorPalette,
+    @Default(CardStylePreset.tonal) CardStylePreset cardStyle,
+    @Default(CornerStylePreset.balanced) CornerStylePreset cornerStyle,
+    @Default(TypographyStylePreset.editorialSerif)
+    TypographyStylePreset typographyStyle,
+    @Default(HighlightStylePreset.underline)
+    HighlightStylePreset highlightStyle,
+    @Default(NavBarStylePreset.frostedGlass) NavBarStylePreset navBarStyle,
+    @Default(VisualPlateVariant.mistyValley)
+    VisualPlateVariant visualPlateVariant,
     @Default(false) bool notificationsEnabled,
     @Default(9) int reminderHour,
     @Default(0) int reminderMinute,

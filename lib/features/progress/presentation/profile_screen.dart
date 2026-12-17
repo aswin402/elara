@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../app/constants/app_constants.dart';
-import '../../../app/constants/app_routes.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../../core/widgets/elara_widgets.dart';
 import '../../../shared/providers/app_providers.dart';
 import '../domain/progress_models.dart';
 
-/// Organic Minimalist Profile & Progress gallery with tonal metric blocks.
+/// Organic Minimalist Profile & Progress gallery focused strictly on personal
+/// learning statistics, streaks, and weekly activity.
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
@@ -19,6 +18,7 @@ class ProfileScreen extends ConsumerWidget {
     final colors = context.elaraColors;
     final statsAsync = ref.watch(progressStatsProvider);
     final prefs = ref.watch(userPreferencesProvider);
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
 
     return Scaffold(
       body: SafeArea(
@@ -35,37 +35,21 @@ class ProfileScreen extends ConsumerWidget {
           },
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(
+            padding: EdgeInsets.fromLTRB(
               AppSpacing.screenHorizontal,
               AppSpacing.md,
               AppSpacing.screenHorizontal,
-              AppSpacing.floatingNavBottomClearance,
+              bottomInset + AppSpacing.md,
             ),
             children: [
-              Row(
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Profile', style: context.textTheme.displayMedium),
-                        const SizedBox(height: 4),
-                        Text(
-                          '${prefs.englishLevel.label} · ${pluralize(prefs.dailyWordGoal, 'word')} daily',
-                          style: context.textTheme.bodySmall,
-                        ),
-                      ],
-                    ),
-                  ),
-                  Material(
-                    color: colors.surfaceLow,
-                    shape: const CircleBorder(),
-                    clipBehavior: Clip.antiAlias,
-                    child: IconButton(
-                      onPressed: () => context.push(AppRoutes.settings),
-                      icon: const Icon(Icons.tune_rounded, size: 20),
-                      tooltip: 'Settings',
-                    ),
+                  Text('Profile', style: context.textTheme.displayMedium),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${prefs.englishLevel.label} · ${pluralize(prefs.dailyWordGoal, 'word')} daily',
+                    style: context.textTheme.bodySmall,
                   ),
                 ],
               ),
@@ -119,9 +103,11 @@ class ProfileScreen extends ConsumerWidget {
                         const SizedBox(width: AppSpacing.sm),
                         Expanded(
                           child: _StatCard(
-                            label: 'Words reviewed',
-                            value: '${stats.totalWordsReviewed}',
-                            unit: 'total',
+                            label: 'Saved words',
+                            value: '${stats.bookmarkCount}',
+                            unit: stats.bookmarkCount == 1
+                                ? 'bookmark'
+                                : 'bookmarks',
                           ),
                         ),
                       ],
@@ -157,34 +143,6 @@ class ProfileScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: AppSpacing.lg),
                     _WeeklyActivityChart(stats: stats),
-                    const SizedBox(height: AppSpacing.xl),
-                    const ElaraSectionLabel('Library & Preferences'),
-                    const SizedBox(height: AppSpacing.sm),
-                    ElaraCard(
-                      tier: ElaraSurfaceTier.low,
-                      padding: EdgeInsets.zero,
-                      child: Column(
-                        children: [
-                          _NavRow(
-                            icon: Icons.bookmarks_outlined,
-                            title: 'Saved bookmarks',
-                            trailing: '${stats.bookmarkCount}',
-                            onTap: () => context.push(AppRoutes.bookmarks),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 20),
-                            child:
-                                Container(height: 1, color: colors.surfaceMid),
-                          ),
-                          _NavRow(
-                            icon: Icons.tune_rounded,
-                            title: 'Settings & synchronization',
-                            trailing: prefs.themePreference.label,
-                            onTap: () => context.push(AppRoutes.settings),
-                          ),
-                        ],
-                      ),
-                    ),
                   ],
                 ),
               ),
@@ -377,42 +335,5 @@ class _WeeklyActivityChart extends StatelessWidget {
     if (day.goalMet) return colors.accent;
     if (day.totalTouches > 0) return colors.accentSoft;
     return colors.surfaceMid;
-  }
-}
-
-class _NavRow extends StatelessWidget {
-  const _NavRow({
-    required this.icon,
-    required this.title,
-    required this.trailing,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String title;
-  final String trailing;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.elaraColors;
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-        child: Row(
-          children: [
-            Icon(icon, size: 20, color: colors.textSecondary),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: Text(title, style: context.textTheme.titleMedium),
-            ),
-            Text(trailing, style: context.textTheme.bodySmall),
-            const SizedBox(width: 4),
-            Icon(Icons.chevron_right_rounded, size: 20, color: colors.outline),
-          ],
-        ),
-      ),
-    );
   }
 }

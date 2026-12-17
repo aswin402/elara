@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../app/constants/app_constants.dart';
+import '../../../app/constants/app_routes.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_spacing.dart';
+import '../../../app/theme/app_style_tokens.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../core/notifications/notification_service.dart';
 import '../../../core/widgets/elara_widgets.dart';
@@ -13,8 +16,11 @@ import '../../../shared/models/sync_models.dart';
 import '../../../shared/models/user_preferences.dart';
 import '../../../shared/models/vocabulary_models.dart';
 import '../../../shared/providers/app_providers.dart';
+import '../../../shared/widgets/atmospheric_mood_card.dart';
 
-/// Organic Minimalist Settings screen with tonal pill selectors and clean sheets.
+/// Dedicated Settings & Customization studio covering Library (Bookmarks),
+/// Theme & Color Palettes, Home Visual Card variants, Component Styles,
+/// Learning Preferences, Notifications, Sync, and About.
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
 
@@ -24,6 +30,16 @@ class SettingsScreen extends ConsumerStatefulWidget {
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   bool _syncing = false;
+
+  bool _hasCustomVisuals(UserPreferences prefs) {
+    return prefs.colorPalette != ColorPalettePreset.slateEditorial ||
+        prefs.cardStyle != CardStylePreset.tonal ||
+        prefs.cornerStyle != CornerStylePreset.balanced ||
+        prefs.typographyStyle != TypographyStylePreset.editorialSerif ||
+        prefs.highlightStyle != HighlightStylePreset.underline ||
+        prefs.navBarStyle != NavBarStylePreset.frostedGlass ||
+        prefs.visualPlateVariant != VisualPlateVariant.mistyValley;
+  }
 
   Future<void> _syncNow() async {
     if (_syncing) return;
@@ -107,6 +123,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   void _showAboutSheet() {
     final colors = context.elaraColors;
+    final styles = context.elaraStyles;
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -117,7 +134,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(AppConstants.appName, style: AppTypography.wordmark(colors)),
+              Text(
+                AppConstants.appName,
+                style: AppTypography.wordmark(
+                  colors,
+                  preset: styles.typographyStyle,
+                ),
+              ),
               const SizedBox(height: AppSpacing.xs),
               Text(
                 AppConstants.tagline,
@@ -125,7 +148,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
               const SizedBox(height: AppSpacing.md),
               Text(
-                'ELARA is designed like a calm reading gallery. Learn a few meaningful English words every day, explore how they live in natural sentences, and retain them effortlessly with spaced repetition—even completely offline.',
+                'ELARA is designed like a calm reading gallery. Learn a few meaningful English words every day, explore how they live in natural sentences, and customize your reading environment—even completely offline.',
                 style: context.textTheme.bodyMedium?.copyWith(
                   color: colors.textSecondary,
                 ),
@@ -215,11 +238,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = context.elaraColors;
+    final brightness = Theme.of(context).brightness;
     final prefs = ref.watch(userPreferencesProvider);
     final notifier = ref.read(userPreferencesProvider.notifier);
+    final statsAsync = ref.watch(progressStatsProvider);
     final categoriesAsync = ref.watch(categoriesProvider);
     final metadataAsync = ref.watch(syncMetadataProvider);
     final lastSync = ref.watch(lastSyncResultProvider);
+    final bookmarkCount = statsAsync.valueOrNull?.bookmarkCount;
 
     final formattedTime = TimeOfDay(
       hour: prefs.reminderHour,
@@ -236,6 +262,255 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           AppSpacing.xxl,
         ),
         children: [
+          // 1. Library (Saved Bookmarks moved cleanly from Profile)
+          const ElaraSectionLabel('Library'),
+          const SizedBox(height: AppSpacing.sm),
+          ElaraCard(
+            tier: ElaraSurfaceTier.elevated,
+            onTap: () => context.push(AppRoutes.bookmarks),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.bookmarks_outlined,
+                  size: 20,
+                  color: colors.accent,
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Saved bookmarks',
+                        style: context.textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Browse, search, and review favourite words offline',
+                        style: context.textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
+                ),
+                if (bookmarkCount != null) ...[
+                  ElaraPillBadge(
+                    label: '$bookmarkCount',
+                    backgroundColor: colors.accentSoft,
+                    foregroundColor: colors.onAccentSoft,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                ],
+                Icon(
+                  Icons.chevron_right_rounded,
+                  size: 20,
+                  color: colors.outline,
+                ),
+              ],
+            ),
+          ),
+
+          // 2. Theme & Color Palette
+          const SizedBox(height: AppSpacing.xl),
+          ElaraSectionLabel(
+            'Theme & Palette',
+            trailing: _hasCustomVisuals(prefs)
+                ? TextButton(
+                    onPressed: () {
+                      HapticFeedback.selectionClick();
+                      notifier.resetVisualCustomization();
+                    },
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      minimumSize: const Size(0, 32),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    child: const Text('Reset defaults'),
+                  )
+                : null,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          ElaraCard(
+            tier: ElaraSurfaceTier.low,
+            borderRadius: AppSpacing.radiusPill,
+            padding: const EdgeInsets.all(6),
+            child: Row(
+              children: ThemePreference.values.map((themePref) {
+                final selected = prefs.themePreference == themePref;
+                return Expanded(
+                  child: _SegmentedPill(
+                    label: themePref.label,
+                    selected: selected,
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      notifier.updateTheme(themePref);
+                    },
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          SizedBox(
+            height: 92,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: ColorPalettePreset.values.length,
+              separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.xs),
+              itemBuilder: (context, index) {
+                final preset = ColorPalettePreset.values[index];
+                final swatch = AppColors.previewFor(preset, brightness);
+                return _PaletteSwatchCard(
+                  label: preset.label,
+                  paperColor: swatch.paper,
+                  softColor: swatch.soft,
+                  accentColor: swatch.accent,
+                  selected: prefs.colorPalette == preset,
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    notifier.updateColorPalette(preset);
+                  },
+                );
+              },
+            ),
+          ),
+
+          // 3. Home Visual Card Artwork Variants
+          const SizedBox(height: AppSpacing.xl),
+          const ElaraSectionLabel('Home visual card'),
+          const SizedBox(height: AppSpacing.sm),
+          SizedBox(
+            height: 118,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: VisualPlateVariant.values.length,
+              separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.sm),
+              itemBuilder: (context, index) {
+                final variant = VisualPlateVariant.values[index];
+                return _VisualVariantTile(
+                  variant: variant,
+                  selected: prefs.visualPlateVariant == variant,
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    notifier.updateVisualPlateVariant(variant);
+                  },
+                );
+              },
+            ),
+          ),
+
+          // 4. Component Styles + Live Style Preview
+          const SizedBox(height: AppSpacing.xl),
+          const ElaraSectionLabel('Component styles'),
+          const SizedBox(height: AppSpacing.sm),
+          const _LiveStylePreviewCard(),
+          const SizedBox(height: AppSpacing.md),
+
+          _StyleGroupCard(
+            title: 'Card surface',
+            subtitle: 'Applied to vocabulary, stats, and explorer cards',
+            child: Wrap(
+              spacing: AppSpacing.xs,
+              runSpacing: AppSpacing.xs,
+              children: CardStylePreset.values.map((style) {
+                return _InteractivePill(
+                  label: style.label,
+                  selected: prefs.cardStyle == style,
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    notifier.updateCardStyle(style);
+                  },
+                );
+              }).toList(),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+
+          _StyleGroupCard(
+            title: 'Corner shape',
+            subtitle: 'Cards, buttons, pills, inputs, and sheets',
+            child: Row(
+              children: CornerStylePreset.values.map((corner) {
+                return Expanded(
+                  child: _SegmentedPill(
+                    label: corner.label,
+                    selected: prefs.cornerStyle == corner,
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      notifier.updateCornerStyle(corner);
+                    },
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+
+          _StyleGroupCard(
+            title: 'Typography',
+            subtitle: 'Display word headings and reading copy pairing',
+            child: Row(
+              children: TypographyStylePreset.values.map((typo) {
+                return Expanded(
+                  child: _SegmentedPill(
+                    label: typo.label,
+                    selected: prefs.typographyStyle == typo,
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      notifier.updateTypographyStyle(typo);
+                    },
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+
+          _StyleGroupCard(
+            title: 'Quote highlight',
+            subtitle: 'How target words stand out in example sentences',
+            child: Row(
+              children: HighlightStylePreset.values.map((highlight) {
+                return Expanded(
+                  child: _SegmentedPill(
+                    label: highlight.label,
+                    selected: prefs.highlightStyle == highlight,
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      notifier.updateHighlightStyle(highlight);
+                    },
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+
+          _StyleGroupCard(
+            title: 'Navigation bar',
+            subtitle: 'Bottom dock layout and translucency',
+            child: Row(
+              children: NavBarStylePreset.values.map((navStyle) {
+                return Expanded(
+                  child: _SegmentedPill(
+                    label: navStyle.label,
+                    selected: prefs.navBarStyle == navStyle,
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      notifier.updateNavBarStyle(navStyle);
+                    },
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
+
+          // 5. Learning Preferences
+          const SizedBox(height: AppSpacing.xl),
           const ElaraSectionLabel('Daily word goal'),
           const SizedBox(height: AppSpacing.sm),
           ElaraCard(
@@ -350,30 +625,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             error: (_, __) => const SizedBox.shrink(),
           ),
 
-          const SizedBox(height: AppSpacing.xl),
-          const ElaraSectionLabel('Appearance'),
-          const SizedBox(height: AppSpacing.sm),
-          ElaraCard(
-            tier: ElaraSurfaceTier.low,
-            borderRadius: AppSpacing.radiusPill,
-            padding: const EdgeInsets.all(6),
-            child: Row(
-              children: ThemePreference.values.map((themePref) {
-                final selected = prefs.themePreference == themePref;
-                return Expanded(
-                  child: _SegmentedPill(
-                    label: themePref.label,
-                    selected: selected,
-                    onTap: () {
-                      HapticFeedback.selectionClick();
-                      notifier.updateTheme(themePref);
-                    },
-                  ),
-                );
-              }).toList(),
-            ),
-          ),
-
+          // 6. Notifications
           const SizedBox(height: AppSpacing.xl),
           const ElaraSectionLabel('Notifications'),
           const SizedBox(height: AppSpacing.sm),
@@ -418,6 +670,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
           ),
 
+          // 7. Data synchronization
           const SizedBox(height: AppSpacing.xl),
           const ElaraSectionLabel('Data synchronization'),
           const SizedBox(height: AppSpacing.sm),
@@ -483,6 +736,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
           ),
 
+          // 8. About
           const SizedBox(height: AppSpacing.xl),
           const ElaraSectionLabel('About'),
           const SizedBox(height: AppSpacing.sm),
@@ -540,6 +794,304 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 }
 
+/// Live preview card illustrating the active card style, corners, palette,
+/// typography pairing, and quote highlight in real time.
+class _LiveStylePreviewCard extends StatelessWidget {
+  const _LiveStylePreviewCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.elaraColors;
+    final styles = context.elaraStyles;
+    final quoteBase = AppTypography.exampleQuote(
+      colors,
+      preset: styles.typographyStyle,
+    ).copyWith(fontSize: 15);
+
+    return ElaraCard(
+      tier: ElaraSurfaceTier.elevated,
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Serene',
+                  style: AppTypography.featuredWord(
+                    colors,
+                    fontSize: 28,
+                    preset: styles.typographyStyle,
+                  ),
+                ),
+              ),
+              ElaraPillBadge(
+                label: 'Adjective',
+                backgroundColor: colors.accentSoft,
+                foregroundColor: colors.onAccentSoft,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 5,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          ElaraHighlightedText(
+            text: 'A serene evening settled quietly over the hillside.',
+            targetWord: 'serene',
+            prefix: '“',
+            suffix: '”',
+            baseStyle: quoteBase,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PaletteSwatchCard extends StatelessWidget {
+  const _PaletteSwatchCard({
+    required this.label,
+    required this.paperColor,
+    required this.softColor,
+    required this.accentColor,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final Color paperColor;
+  final Color softColor;
+  final Color accentColor;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.elaraColors;
+    final styles = context.elaraStyles;
+    final radius = BorderRadius.circular(styles.radiusMd);
+
+    return Semantics(
+      selected: selected,
+      button: true,
+      label: '$label palette',
+      excludeSemantics: true,
+      child: Material(
+        color: selected ? colors.accentSoft : colors.surfaceLow,
+        borderRadius: radius,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: radius,
+          child: AnimatedContainer(
+            duration: AppSpacing.motion(context, AppSpacing.motionFast),
+            width: 88,
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+            decoration: BoxDecoration(
+              borderRadius: radius,
+              border: Border.all(
+                color: selected ? colors.accent : colors.ghostBorder,
+                width: selected ? 1.6 : 1.0,
+              ),
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                SizedBox(
+                  width: 48,
+                  height: 22,
+                  child: Stack(
+                    alignment: Alignment.centerLeft,
+                    children: [
+                      Positioned(
+                        left: 0,
+                        child: _SwatchDot(
+                          color: paperColor,
+                          border: colors.ghostBorder,
+                        ),
+                      ),
+                      Positioned(
+                        left: 14,
+                        child: _SwatchDot(color: softColor),
+                      ),
+                      Positioned(
+                        left: 28,
+                        child: _SwatchDot(color: accentColor),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.textTheme.bodySmall?.copyWith(
+                    fontSize: 12,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    color:
+                        selected ? colors.onAccentSoft : colors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SwatchDot extends StatelessWidget {
+  const _SwatchDot({required this.color, this.border});
+
+  final Color color;
+  final Color? border;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 20,
+      height: 20,
+      decoration: BoxDecoration(
+        color: color,
+        shape: BoxShape.circle,
+        border: border != null ? Border.all(color: border!, width: 1) : null,
+      ),
+    );
+  }
+}
+
+class _VisualVariantTile extends StatelessWidget {
+  const _VisualVariantTile({
+    required this.variant,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final VisualPlateVariant variant;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.elaraColors;
+    final styles = context.elaraStyles;
+    final radius = BorderRadius.circular(styles.radiusMd);
+
+    return Semantics(
+      selected: selected,
+      button: true,
+      label: '${variant.label} home visual card',
+      excludeSemantics: true,
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: radius,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: radius,
+          child: SizedBox(
+            width: 122,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                AnimatedContainer(
+                  duration: AppSpacing.motion(context, AppSpacing.motionFast),
+                  padding: const EdgeInsets.all(3),
+                  decoration: BoxDecoration(
+                    borderRadius: radius,
+                    border: Border.all(
+                      color: selected ? colors.accent : Colors.transparent,
+                      width: 2,
+                    ),
+                  ),
+                  child: Stack(
+                    children: [
+                      VisualPlatePreview(
+                        variant: variant,
+                        width: 112,
+                        height: 76,
+                        borderRadius: (styles.radiusMd - 3).clamp(4.0, 28.0),
+                      ),
+                      if (selected)
+                        Positioned(
+                          right: 6,
+                          top: 6,
+                          child: Container(
+                            width: 20,
+                            height: 20,
+                            decoration: BoxDecoration(
+                              color: colors.accent,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.check_rounded,
+                              size: 13,
+                              color: Theme.of(context).colorScheme.onSecondary,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Text(
+                    variant.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.textTheme.bodySmall?.copyWith(
+                      fontSize: 12,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                      color:
+                          selected ? colors.textPrimary : colors.textSecondary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _StyleGroupCard extends StatelessWidget {
+  const _StyleGroupCard({
+    required this.title,
+    required this.subtitle,
+    required this.child,
+  });
+
+  final String title;
+  final String subtitle;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return ElaraCard(
+      tier: ElaraSurfaceTier.low,
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: context.textTheme.titleMedium),
+          const SizedBox(height: 2),
+          Text(subtitle, style: context.textTheme.bodySmall),
+          const SizedBox(height: AppSpacing.sm),
+          child,
+        ],
+      ),
+    );
+  }
+}
+
 class _SegmentedPill extends StatelessWidget {
   const _SegmentedPill({
     required this.label,
@@ -554,6 +1106,9 @@ class _SegmentedPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.elaraColors;
+    final styles = context.elaraStyles;
+    final radius = BorderRadius.circular(styles.buttonRadius);
+
     return Semantics(
       selected: selected,
       button: true,
@@ -561,23 +1116,23 @@ class _SegmentedPill extends StatelessWidget {
       excludeSemantics: true,
       child: Material(
         color: selected ? colors.accentSoft : Colors.transparent,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+        borderRadius: radius,
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+          borderRadius: radius,
           child: Container(
             constraints: const BoxConstraints(
               minHeight: AppSpacing.minTouchTarget,
             ),
             alignment: Alignment.center,
-            padding: const EdgeInsets.symmetric(horizontal: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 6),
             child: Text(
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: context.textTheme.labelLarge?.copyWith(
-                fontSize: 13.5,
+                fontSize: 13,
                 color: selected ? colors.onAccentSoft : colors.textSecondary,
               ),
             ),
@@ -602,6 +1157,9 @@ class _InteractivePill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.elaraColors;
+    final styles = context.elaraStyles;
+    final radius = BorderRadius.circular(styles.buttonRadius);
+
     return Semantics(
       selected: selected,
       button: true,
@@ -609,11 +1167,11 @@ class _InteractivePill extends StatelessWidget {
       excludeSemantics: true,
       child: Material(
         color: selected ? colors.accentSoft : colors.card,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+        borderRadius: radius,
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+          borderRadius: radius,
           child: ConstrainedBox(
             constraints: const BoxConstraints(
               minHeight: AppSpacing.minTouchTarget,

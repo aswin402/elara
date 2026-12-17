@@ -2,11 +2,13 @@ import 'dart:io';
 
 import 'package:drift/native.dart';
 import 'package:elara/app/app.dart';
+import 'package:elara/app/theme/app_spacing.dart';
 import 'package:elara/core/database/app_database.dart';
 import 'package:elara/core/database/database_seeder.dart';
 import 'package:elara/core/notifications/notification_service.dart';
 import 'package:elara/shared/models/user_preferences.dart';
 import 'package:elara/shared/providers/app_providers.dart';
+import 'package:elara/shared/widgets/atmospheric_mood_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -34,7 +36,8 @@ void main() {
     seedJson = File('assets/data/seed_vocabulary.json').readAsStringSync();
   });
 
-  testWidgets('Fresh offline launch flows through Onboarding -> Home -> Explore -> Revision -> Profile',
+  testWidgets(
+      'Fresh offline launch flows through Onboarding -> Home -> Explore -> Profile -> Settings',
       (WidgetTester tester) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
@@ -83,8 +86,34 @@ void main() {
     await tester.tap(find.text('Start learning'));
     await tester.pumpAndSettle();
 
-    // 2. Arrives on the editorial Home word exhibit with Meaning & Continue learning.
+    // 2. Arrives on Home with 3-tab bottom bar (no Revision tab),
+    // top navbar Settings button (no Profile button), no pronunciation audio row,
+    // and floating Bookmark pill positioned tightly above the bottom nav bar.
     expect(find.text('Meaning'), findsOneWidget);
+    expect(find.text('Revision'), findsNothing);
+    expect(find.byIcon(Icons.volume_up_rounded), findsNothing);
+    expect(find.byTooltip('Profile and progress'), findsNothing);
+    expect(find.byTooltip('Settings'), findsOneWidget);
+    expect(find.text('Bookmark'), findsOneWidget);
+
+    // Verify floating Bookmark pill sits closely above the bottom navigation bar
+    // (no excessive gap).
+    final bookmarkPillBottom = tester
+        .getRect(find.ancestor(
+          of: find.text('Bookmark'),
+          matching: find.byType(AnimatedContainer),
+        ).first)
+        .bottom;
+    final navBarTop = tester.getRect(find.byType(BackdropFilter).last).top;
+    final gapToNavBar = navBarTop - bookmarkPillBottom;
+    expect(gapToNavBar, inInclusiveRange(6.0, 20.0));
+
+    // Toggle bookmark directly from the Home floating bookmark pill.
+    await tester.tap(find.text('Bookmark'));
+    await tester.pumpAndSettle();
+    expect(find.text('Bookmarked'), findsOneWidget);
+
+    // Scroll to the responsive AtmosphericMoodCard and verify full width.
     await tester.scrollUntilVisible(
       find.text('Continue learning'),
       250,
@@ -92,21 +121,25 @@ void main() {
     );
     await tester.drag(find.byType(Scrollable).last, const Offset(0, -160));
     await tester.pumpAndSettle();
+
+    final viewportWidth = tester.getSize(find.byType(MaterialApp)).width;
+    final cardWidth = tester.getSize(find.byType(AtmosphericMoodCard)).width;
+    expect(
+      cardWidth,
+      closeTo(viewportWidth - (AppSpacing.screenHorizontal * 2), 1.0),
+    );
     expect(find.text('Continue learning'), findsOneWidget);
 
-    // Open full-screen Daily Learning session and bookmark + learn a word.
+    // Open full-screen Daily Learning session and mark first word learned.
     await tester.tap(find.text('Continue learning'));
     await tester.pumpAndSettle();
     expect(find.text('Word 1 of 3'), findsOneWidget);
-
-    await tester.tap(find.byTooltip('Bookmark word'));
-    await tester.pumpAndSettle();
 
     await tester.tap(find.text('Mark as learned'));
     await tester.pumpAndSettle();
     expect(find.text('Word 2 of 3'), findsOneWidget);
 
-    // Close Daily Learning back to Home (scroll back to top to see 1 of 3 progress).
+    // Close Daily Learning back to Home.
     await tester.tap(find.byTooltip('Close session'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
@@ -124,37 +157,30 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Resilient'), findsWidgets);
 
-    // 4. Navigate to Revision hub, scroll to quizzes, and open a quiz offline.
-    await tester.tap(find.text('Revision'));
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text('Choose the Meaning'),
-      250,
-      scrollable: find.byType(Scrollable).last,
-    );
-    await tester.drag(find.byType(Scrollable).last, const Offset(0, -200));
-    await tester.pumpAndSettle();
-    expect(find.text('Choose the Meaning'), findsOneWidget);
-
-    await tester.tap(find.text('Choose the Meaning'));
-    await tester.pumpAndSettle();
-    expect(find.text('Question 1 of 5'), findsOneWidget);
-    await tester.tap(find.byTooltip('Exit quiz'));
-    await tester.pumpAndSettle();
-
-    // 5. Navigate to Profile and open Settings to switch to Dark theme.
+    // 4. Navigate to Profile: displays stats only (no Settings or Library links).
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
     expect(find.text('Current streak'), findsOneWidget);
+    expect(find.text('Library & Preferences'), findsNothing);
+    expect(find.text('Settings & synchronization'), findsNothing);
+    expect(find.byTooltip('Settings'), findsNothing);
 
+    // 5. Return to Home, scroll back to top bar, and open dedicated Settings.
+    await tester.tap(find.text('Home'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byTooltip('Settings'),
+      -300,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
     expect(find.text('Settings'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('Dark'),
-      250,
-      scrollable: find.byType(Scrollable).last,
-    );
+    expect(find.text('Saved bookmarks'), findsOneWidget);
+    expect(find.text('Dark'), findsOneWidget);
+
+    // Switch to Dark theme in Settings.
     await tester.tap(find.text('Dark'));
     await tester.pumpAndSettle();
   });

@@ -7,6 +7,7 @@ import '../../../app/constants/app_constants.dart';
 import '../../../app/constants/app_routes.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_spacing.dart';
+import '../../../app/theme/app_style_tokens.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../core/widgets/elara_widgets.dart';
 import '../../../shared/models/user_preferences.dart';
@@ -264,7 +265,10 @@ class _WelcomeStep extends StatelessWidget {
                 const SizedBox(height: AppSpacing.xl),
                 Text(
                   AppConstants.appName,
-                  style: AppTypography.wordmark(colors).copyWith(fontSize: 22),
+                  style: AppTypography.wordmark(
+                    colors,
+                    preset: context.elaraStyles.typographyStyle,
+                  ).copyWith(fontSize: 22),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 Text(

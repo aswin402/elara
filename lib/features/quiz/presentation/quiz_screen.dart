@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_spacing.dart';
+import '../../../app/theme/app_style_tokens.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../core/widgets/elara_widgets.dart';
 import '../../../shared/providers/app_providers.dart';
@@ -351,12 +352,19 @@ class _MultipleChoiceQuizViewState extends State<_MultipleChoiceQuizView> {
                   Text(
                     question.prompt,
                     style: widget.quizType.usesSentencePrompt
-                        ? AppTypography.exampleQuote(colors).copyWith(
+                        ? AppTypography.exampleQuote(
+                            colors,
+                            preset: context.elaraStyles.typographyStyle,
+                          ).copyWith(
                             fontStyle: FontStyle.normal,
                             color: colors.textPrimary,
                             fontSize: 20,
                           )
-                        : AppTypography.featuredWord(colors, fontSize: 38),
+                        : AppTypography.featuredWord(
+                            colors,
+                            fontSize: 38,
+                            preset: context.elaraStyles.typographyStyle,
+                          ),
                   ),
                   if (question.subtitle != null) ...[
                     const SizedBox(height: AppSpacing.xs),
@@ -603,7 +611,9 @@ class _MatchPairsQuizViewState extends State<_MatchPairsQuizView> {
                         child: Text(
                           item.word,
                           style: context.textTheme.titleMedium?.copyWith(
-                            fontFamily: AppTypography.serifFamily,
+                            fontFamily: AppTypography.displayFamilyFor(
+                              context.elaraStyles.typographyStyle,
+                            ),
                             fontWeight: FontWeight.w700,
                             color: matched
                                 ? colors.success

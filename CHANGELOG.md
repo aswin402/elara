@@ -4,6 +4,35 @@ All notable changes to **ELARA** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.3] - 2026-12-17
+
+Dedicated Settings & visual customization studio, streamlined 3-tab navigation, responsive full-width Home visual plate with artwork variants, and cleaner Home/Profile ergonomics.
+
+### Added
+- **Theme & Color Palette Studio**: Added 5 harmonized Light & Dark color palettes (`Slate`, `Sage`, `Terracotta`, `Indigo`, `Monochrome`) persisted in `UserPreferences` and wired dynamically into `AppTheme.build` and memoized Riverpod theme providers.
+- **Component Style Customization (`ElaraStyleTokens`)**: Added live persisted customization with an in-Settings live preview card and one-tap **Reset defaults**:
+  - **Card surface**: `Tonal`, `Outlined`, `Elevated`, `Flat`
+  - **Corner shape**: `Sharp`, `Balanced`, `Soft`
+  - **Typography**: `Editorial`, `Modern Sans`, `Classic Book`
+  - **Quote highlight**: `Underline`, `Soft Fill`, `Bold Accent`
+  - **Navigation bar**: `Frosted Glass`, `Floating Pill`, `Solid Bar`
+- **Home Visual Card Artwork Variants**: Added 6 offline theme-harmonized `VisualPlateVariant` styles (`Misty Valley`, `Coastal Mist`, `Quiet Dunes`, `Botanical`, `Editorial Arcs`, `Minimal Card`) with live miniature previews (`VisualPlatePreview`) in Settings.
+
+### Changed
+- **Home Top Bar & Floating Bookmark Pill**: Replaced the Profile icon in the Home top navbar with a direct **Settings** button, hid the IPA pronunciation/speaker row on Home for a cleaner editorial layout, and replaced the circular bookmark FAB with a frosted/accent floating pill (`Bookmark` / `Bookmarked`) positioned tightly above the bottom navigation bar.
+- **Streamlined 3-Tab Shell & Focused Profile**: Simplified bottom navigation to **Home**, **Explore**, and **Profile**; removed Settings & Library links from Profile so Profile focuses exclusively on streaks, learned/saved counts, quiz accuracy, consistency, and Weekly Activity; moved **Saved bookmarks** (with live count) into Settings under **Library**.
+
+### Fixed
+- **Responsive Visual Card Width**: Fixed `AtmosphericMoodCard` shrink-wrapping to ~50% width inside left-aligned columns by enforcing full-width constraints (`minWidth: double.infinity`) and viewport-responsive height/typography via `LayoutBuilder`.
+- **Bottom Clearance Spacing**: Eliminated double-counted bottom nav spacing on Home, Explore, and Profile so scrollable content and the floating bookmark pill sit cleanly above the bottom navigation bar without wasted whitespace.
+
+### Removed
+- Removed the Revision tab, `/revision` & `/revision/session/:bucket` routes, Home revision strip, `RevisionHubScreen`, and `RevisionSessionScreen`.
+
+### Verified
+- `flutter analyze`: 0 issues.
+- `flutter test`: 46 automated unit, database, migration, sync, layout geometry, customization, and widget tests passing.
+
 ## [0.0.2] - 2026-12-16
 
 Comprehensive security, data-integrity, algorithmic, and UI lifecycle hardening pass across the entire codebase.
@@ -76,6 +105,7 @@ Initial offline-first release of **ELARA** (*"A little better every day."*).
 - `flutter build apk --release`: Verified Android release APK build.
 - Live responsive overflow audit across 5 viewport presets (`mobile-small`, `iphone`, `mobile`, `tablet`, `desktop`): 0 DOM and 0 RenderFlex overflows.
 
+[0.0.3]: https://github.com/aswin402/elara/compare/v0.0.2...v0.0.3
 [0.0.2]: https://github.com/aswin402/elara/compare/v0.0.1...v0.0.2
 [0.0.1]: https://github.com/aswin402/elara/releases/tag/v0.0.1
 

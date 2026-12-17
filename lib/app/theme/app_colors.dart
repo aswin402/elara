@@ -1,27 +1,29 @@
 import 'package:flutter/material.dart';
 
-/// ELARA "Lexical Curator" tonal palette — warm fine-paper neutrals, soft
-/// slate-blue book highlighter accents, and zero harsh 1px borders.
+import '../../shared/models/user_preferences.dart';
+
+/// ELARA "Lexical Curator" tonal palette — warm fine-paper neutrals, curated
+/// editorial accent palettes, and harmonized Light & Dark variants.
 abstract final class AppColors {
-  // Light theme — Fine Paper Digital Gallery
-  static const Color lightBackground = Color(0xFFF9F9F7); // surface
-  static const Color lightSurfaceLow = Color(0xFFF2F4F2); // surface_container_low
-  static const Color lightSurfaceMid = Color(0xFFECEFEC); // surface_container
-  static const Color lightSurfaceHigh = Color(0xFFE5E9E6); // surface_container_high
-  static const Color lightCard = Color(0xFFFFFFFF); // surface_container_lowest
+  // Default Light — Slate Editorial
+  static const Color lightBackground = Color(0xFFF9F9F7);
+  static const Color lightSurfaceLow = Color(0xFFF2F4F2);
+  static const Color lightSurfaceMid = Color(0xFFECEFEC);
+  static const Color lightSurfaceHigh = Color(0xFFE5E9E6);
+  static const Color lightCard = Color(0xFFFFFFFF);
 
-  static const Color lightTextPrimary = Color(0xFF2D3432); // on_surface
-  static const Color lightTextSecondary = Color(0xFF5A605E); // on_surface_variant
-  static const Color lightOutline = Color(0xFF767C79); // outline
-  static const Color lightOutlineVariant = Color(0xFFADB3B0); // ghost border (22%)
+  static const Color lightTextPrimary = Color(0xFF2D3432);
+  static const Color lightTextSecondary = Color(0xFF5A605E);
+  static const Color lightOutline = Color(0xFF767C79);
+  static const Color lightOutlineVariant = Color(0xFFADB3B0);
 
-  static const Color lightPrimary = Color(0xFF5F5E5E); // silk primary
+  static const Color lightPrimary = Color(0xFF5F5E5E);
   static const Color lightPrimaryDim = Color(0xFF535252);
   static const Color lightOnPrimary = Color(0xFFFAF7F6);
 
-  static const Color lightAccent = Color(0xFF466370); // secondary (slate blue)
-  static const Color lightAccentSoft = Color(0xFFC9E7F7); // secondary_container highlighter
-  static const Color lightOnAccentSoft = Color(0xFF395663); // on_secondary_container
+  static const Color lightAccent = Color(0xFF466370);
+  static const Color lightAccentSoft = Color(0xFFC9E7F7);
+  static const Color lightOnAccentSoft = Color(0xFF395663);
 
   static const Color lightSuccess = Color(0xFF3E6B52);
   static const Color lightSuccessSoft = Color(0xFFDCEEE3);
@@ -30,7 +32,7 @@ abstract final class AppColors {
   static const Color lightError = Color(0xFF9F403D);
   static const Color lightErrorSoft = Color(0xFFFBE4E2);
 
-  // Dark theme — Evening Editorial Gallery
+  // Default Dark — Evening Editorial Gallery
   static const Color darkBackground = Color(0xFF141615);
   static const Color darkSurfaceLow = Color(0xFF1B1E1D);
   static const Color darkSurfaceMid = Color(0xFF222624);
@@ -87,6 +89,15 @@ abstract final class AppColors {
   static const Color moodDarkFgLeft = Color(0xFF101413);
   static const Color moodDarkFgRight = Color(0xFF0B0E0D);
   static const Color moodDarkRiver = Color(0xFFB5DCF0);
+
+  /// Preview swatch colors for Settings palette cards.
+  static ({Color accent, Color soft, Color paper}) previewFor(
+    ColorPalettePreset preset,
+    Brightness brightness,
+  ) {
+    final c = ElaraColors.forPalette(preset, brightness);
+    return (accent: c.accent, soft: c.accentSoft, paper: c.background);
+  }
 }
 
 /// Semantic atmospheric palette tokens for offline visual context plates.
@@ -161,6 +172,27 @@ class ElaraMoodPalette {
     scrimBase: AppColors.moodScrimBase,
     foreground: AppColors.moodForeground,
   );
+
+  /// Harmonizes the monochrome atmospheric plate subtly toward an active accent.
+  ElaraMoodPalette tintedWith(Color accent, {double amount = 0.14}) {
+    return ElaraMoodPalette(
+      skyTop: Color.lerp(skyTop, accent, amount)!,
+      skyMid: Color.lerp(skyMid, accent, amount * 0.9)!,
+      skyLow: Color.lerp(skyLow, accent, amount * 0.7)!,
+      skyDeep: skyDeep,
+      glow: Color.lerp(glow, accent, amount * 0.5)!,
+      glowFade: Color.lerp(glowFade, accent, amount * 0.6)!,
+      farRidge: Color.lerp(farRidge, accent, amount * 0.6)!,
+      midLeft: midLeft,
+      midRight: midRight,
+      mist: Color.lerp(mist, accent, amount * 0.4)!,
+      fgLeft: fgLeft,
+      fgRight: fgRight,
+      river: Color.lerp(river, accent, amount * 0.8)!,
+      scrimBase: scrimBase,
+      foreground: foreground,
+    );
+  }
 
   static ElaraMoodPalette lerp(
     ElaraMoodPalette a,
@@ -240,7 +272,6 @@ class ElaraColors extends ThemeExtension<ElaraColors> {
   final Color dockShadowColor;
   final ElaraMoodPalette mood;
 
-  /// Backwards-compatible aliases for clean tonal transitions.
   Color get border => ghostBorder;
   Color get surfaceSubtle => surfaceLow;
 
@@ -255,6 +286,19 @@ class ElaraColors extends ThemeExtension<ElaraColors> {
           color: textPrimary.withValues(alpha: 0.035),
           blurRadius: 24,
           offset: const Offset(0, 10),
+        ),
+      ];
+
+  List<BoxShadow> get elevatedShadow => [
+        BoxShadow(
+          color: textPrimary.withValues(alpha: 0.08),
+          blurRadius: 28,
+          offset: const Offset(0, 12),
+        ),
+        BoxShadow(
+          color: textPrimary.withValues(alpha: 0.03),
+          blurRadius: 8,
+          offset: const Offset(0, 2),
         ),
       ];
 
@@ -275,7 +319,7 @@ class ElaraColors extends ThemeExtension<ElaraColors> {
     textPrimary: AppColors.lightTextPrimary,
     textSecondary: AppColors.lightTextSecondary,
     outline: AppColors.lightOutline,
-    ghostBorder: AppColors.lightOutlineVariant.withValues(alpha: 0.22),
+    ghostBorder: AppColors.lightOutlineVariant.withValues(alpha: 0.28),
     primary: AppColors.lightPrimary,
     primaryDim: AppColors.lightPrimaryDim,
     onPrimary: AppColors.lightOnPrimary,
@@ -301,7 +345,7 @@ class ElaraColors extends ThemeExtension<ElaraColors> {
     textPrimary: AppColors.darkTextPrimary,
     textSecondary: AppColors.darkTextSecondary,
     outline: AppColors.darkOutline,
-    ghostBorder: AppColors.darkOutlineVariant.withValues(alpha: 0.22),
+    ghostBorder: AppColors.darkOutlineVariant.withValues(alpha: 0.34),
     primary: AppColors.darkPrimary,
     primaryDim: AppColors.darkPrimaryDim,
     onPrimary: AppColors.darkOnPrimary,
@@ -317,6 +361,120 @@ class ElaraColors extends ThemeExtension<ElaraColors> {
     dockShadowColor: Colors.black.withValues(alpha: 0.22),
     mood: ElaraMoodPalette.dark,
   );
+
+  static ElaraColors forPalette(
+    ColorPalettePreset preset,
+    Brightness brightness,
+  ) {
+    final isDark = brightness == Brightness.dark;
+    final base = isDark ? dark : light;
+
+    return switch (preset) {
+      ColorPalettePreset.slateEditorial => base,
+      ColorPalettePreset.sageBotanical => isDark
+          ? base.copyWith(
+              background: const Color(0xFF151714),
+              surfaceLow: const Color(0xFF1C1F1A),
+              surfaceMid: const Color(0xFF242821),
+              surfaceHigh: const Color(0xFF2D3229),
+              card: const Color(0xFF262A23),
+              accent: const Color(0xFFA7BF96),
+              accentSoft: const Color(0xFF263322),
+              onAccentSoft: const Color(0xFFD5E6C9),
+              mood: ElaraMoodPalette.dark
+                  .tintedWith(const Color(0xFF7D9A6B), amount: 0.16),
+            )
+          : base.copyWith(
+              background: const Color(0xFFF8F7F2),
+              surfaceLow: const Color(0xFFF1F2EB),
+              surfaceMid: const Color(0xFFE9EBE1),
+              surfaceHigh: const Color(0xFFE0E3D6),
+              primary: const Color(0xFF53634A),
+              primaryDim: const Color(0xFF45543D),
+              accent: const Color(0xFF5C7154),
+              accentSoft: const Color(0xFFDCEAD5),
+              onAccentSoft: const Color(0xFF34472D),
+              mood: ElaraMoodPalette.light
+                  .tintedWith(const Color(0xFF5C7154), amount: 0.16),
+            ),
+      ColorPalettePreset.warmTerracotta => isDark
+          ? base.copyWith(
+              background: const Color(0xFF181514),
+              surfaceLow: const Color(0xFF211C1A),
+              surfaceMid: const Color(0xFF2A2421),
+              surfaceHigh: const Color(0xFF342C28),
+              card: const Color(0xFF2C2623),
+              accent: const Color(0xFFE4A58B),
+              accentSoft: const Color(0xFF3B261E),
+              onAccentSoft: const Color(0xFFF7D7C9),
+              mood: ElaraMoodPalette.dark
+                  .tintedWith(const Color(0xFFB56E52), amount: 0.16),
+            )
+          : base.copyWith(
+              background: const Color(0xFFFAF7F4),
+              surfaceLow: const Color(0xFFF4EEEA),
+              surfaceMid: const Color(0xFFECE4DE),
+              surfaceHigh: const Color(0xFFE4D9D1),
+              primary: const Color(0xFF6B4C41),
+              primaryDim: const Color(0xFF593D33),
+              accent: const Color(0xFF9A5A42),
+              accentSoft: const Color(0xFFF3DFD6),
+              onAccentSoft: const Color(0xFF633422),
+              mood: ElaraMoodPalette.light
+                  .tintedWith(const Color(0xFF9A5A42), amount: 0.14),
+            ),
+      ColorPalettePreset.indigoInk => isDark
+          ? base.copyWith(
+              background: const Color(0xFF13151A),
+              surfaceLow: const Color(0xFF1A1D24),
+              surfaceMid: const Color(0xFF222630),
+              surfaceHigh: const Color(0xFF2B303D),
+              card: const Color(0xFF242833),
+              accent: const Color(0xFFAEBEF0),
+              accentSoft: const Color(0xFF232C45),
+              onAccentSoft: const Color(0xFFD9E1FA),
+              mood: ElaraMoodPalette.dark
+                  .tintedWith(const Color(0xFF5A6FA8), amount: 0.18),
+            )
+          : base.copyWith(
+              background: const Color(0xFFF8F9FB),
+              surfaceLow: const Color(0xFFF0F2F7),
+              surfaceMid: const Color(0xFFE6E9F2),
+              surfaceHigh: const Color(0xFFDCE0EC),
+              primary: const Color(0xFF434C66),
+              primaryDim: const Color(0xFF353D54),
+              accent: const Color(0xFF475687),
+              accentSoft: const Color(0xFFDCE2F7),
+              onAccentSoft: const Color(0xFF2B365C),
+              mood: ElaraMoodPalette.light
+                  .tintedWith(const Color(0xFF475687), amount: 0.14),
+            ),
+      ColorPalettePreset.monochromeGallery => isDark
+          ? base.copyWith(
+              background: const Color(0xFF121212),
+              surfaceLow: const Color(0xFF1A1A1A),
+              surfaceMid: const Color(0xFF232323),
+              surfaceHigh: const Color(0xFF2C2C2C),
+              card: const Color(0xFF242424),
+              accent: const Color(0xFFDADADA),
+              accentSoft: const Color(0xFF303030),
+              onAccentSoft: const Color(0xFFF2F2F2),
+              mood: ElaraMoodPalette.dark,
+            )
+          : base.copyWith(
+              background: const Color(0xFFF7F7F6),
+              surfaceLow: const Color(0xFFEFEFEE),
+              surfaceMid: const Color(0xFFE7E7E5),
+              surfaceHigh: const Color(0xFFDEDEDC),
+              primary: const Color(0xFF262626),
+              primaryDim: const Color(0xFF171717),
+              accent: const Color(0xFF3A3D3B),
+              accentSoft: const Color(0xFFE4E7E5),
+              onAccentSoft: const Color(0xFF1F2120),
+              mood: ElaraMoodPalette.light,
+            ),
+    };
+  }
 
   @override
   ElaraColors copyWith({

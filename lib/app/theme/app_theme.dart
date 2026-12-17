@@ -2,23 +2,43 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../shared/models/user_preferences.dart';
 import 'app_colors.dart';
 import 'app_spacing.dart';
+import 'app_style_tokens.dart';
 import 'app_typography.dart';
 
-/// Builds ELARA's Organic Minimalist Material 3 Light and Dark themes.
-///
-/// Follows the "No-Line" rule: structure comes from tonal layering (`background`
-/// -> `surfaceLow` -> `surfaceMid` -> `card`) and generous whitespace rather
-/// than 1px structural borders.
+/// Builds ELARA's Organic Minimalist Material 3 Light and Dark themes,
+/// dynamically customized by palette, card style, corner geometry, typography,
+/// highlight style, and navigation bar presets.
 abstract final class AppTheme {
-  static final ThemeData light = _build(ElaraColors.light, Brightness.light);
+  static final ThemeData light = build(brightness: Brightness.light);
 
-  static final ThemeData dark = _build(ElaraColors.dark, Brightness.dark);
+  static final ThemeData dark = build(brightness: Brightness.dark);
 
-  static ThemeData _build(ElaraColors colors, Brightness brightness) {
+  static ThemeData build({
+    required Brightness brightness,
+    ColorPalettePreset colorPalette = ColorPalettePreset.slateEditorial,
+    CardStylePreset cardStyle = CardStylePreset.tonal,
+    CornerStylePreset cornerStyle = CornerStylePreset.balanced,
+    TypographyStylePreset typographyStyle =
+        TypographyStylePreset.editorialSerif,
+    HighlightStylePreset highlightStyle = HighlightStylePreset.underline,
+    NavBarStylePreset navBarStyle = NavBarStylePreset.frostedGlass,
+  }) {
     final isDark = brightness == Brightness.dark;
-    final textTheme = AppTypography.buildTextTheme(colors);
+    final colors = ElaraColors.forPalette(colorPalette, brightness);
+    final styles = ElaraStyleTokens.fromPreferences(
+      cardStyle: cardStyle,
+      cornerStyle: cornerStyle,
+      typographyStyle: typographyStyle,
+      highlightStyle: highlightStyle,
+      navBarStyle: navBarStyle,
+    );
+    final textTheme = AppTypography.buildTextTheme(
+      colors,
+      preset: typographyStyle,
+    );
     final onHighContrastAccent =
         isDark ? AppColors.darkBackground : Colors.white;
 
@@ -63,8 +83,8 @@ abstract final class AppTheme {
       colorScheme: colorScheme,
       scaffoldBackgroundColor: colors.background,
       textTheme: textTheme,
-      fontFamily: AppTypography.sansFamily,
-      extensions: [colors],
+      fontFamily: AppTypography.bodyFamilyFor(typographyStyle),
+      extensions: [colors, styles],
       splashFactory: InkSparkle.splashFactory,
       appBarTheme: AppBarTheme(
         backgroundColor: colors.background,
@@ -88,7 +108,7 @@ abstract final class AppTheme {
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+          borderRadius: BorderRadius.circular(styles.radiusLg),
         ),
       ),
       dividerTheme: DividerThemeData(
@@ -106,7 +126,7 @@ abstract final class AppTheme {
           ),
           padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+            borderRadius: BorderRadius.circular(styles.buttonRadius),
           ),
           textStyle: textTheme.labelLarge,
           elevation: 0,
@@ -121,9 +141,11 @@ abstract final class AppTheme {
             AppSpacing.minTouchTarget,
           ),
           padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
-          side: BorderSide.none,
+          side: cardStyle == CardStylePreset.outlined
+              ? BorderSide(color: colors.ghostBorder, width: 1.1)
+              : BorderSide.none,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+            borderRadius: BorderRadius.circular(styles.buttonRadius),
           ),
           textStyle: textTheme.labelLarge,
         ),
@@ -137,7 +159,7 @@ abstract final class AppTheme {
           ),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+            borderRadius: BorderRadius.circular(styles.buttonRadius),
           ),
           textStyle: textTheme.labelLarge,
         ),
@@ -160,17 +182,21 @@ abstract final class AppTheme {
           vertical: 16,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-          borderSide: BorderSide.none,
+          borderRadius: BorderRadius.circular(styles.radiusLg),
+          borderSide: cardStyle == CardStylePreset.outlined
+              ? BorderSide(color: colors.ghostBorder)
+              : BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-          borderSide: BorderSide.none,
+          borderRadius: BorderRadius.circular(styles.radiusLg),
+          borderSide: cardStyle == CardStylePreset.outlined
+              ? BorderSide(color: colors.ghostBorder)
+              : BorderSide.none,
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+          borderRadius: BorderRadius.circular(styles.radiusLg),
           borderSide: BorderSide(
-            color: colors.accent.withValues(alpha: 0.35),
+            color: colors.accent.withValues(alpha: 0.45),
             width: 1.5,
           ),
         ),
@@ -178,9 +204,11 @@ abstract final class AppTheme {
       chipTheme: ChipThemeData(
         backgroundColor: colors.card,
         selectedColor: colors.accentSoft,
-        side: BorderSide.none,
+        side: cardStyle == CardStylePreset.outlined
+            ? BorderSide(color: colors.ghostBorder)
+            : BorderSide.none,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+          borderRadius: BorderRadius.circular(styles.buttonRadius),
         ),
         labelStyle: textTheme.bodySmall?.copyWith(
           color: colors.textPrimary,
@@ -195,15 +223,15 @@ abstract final class AppTheme {
         ),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+          borderRadius: BorderRadius.circular(styles.radiusMd),
         ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: colors.card,
         surfaceTintColor: Colors.transparent,
-        shape: const RoundedRectangleBorder(
+        shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(
-            top: Radius.circular(AppSpacing.radiusXl),
+            top: Radius.circular(styles.radiusXl),
           ),
         ),
       ),

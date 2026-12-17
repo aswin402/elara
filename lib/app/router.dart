@@ -15,15 +15,14 @@ import '../features/onboarding/presentation/onboarding_screen.dart';
 import '../features/progress/presentation/profile_screen.dart';
 import '../features/quiz/domain/quiz_models.dart';
 import '../features/quiz/presentation/quiz_screen.dart';
-import '../features/revision/domain/revision_repository.dart';
-import '../features/revision/presentation/revision_hub_screen.dart';
-import '../features/revision/presentation/revision_session_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/vocabulary/presentation/word_detail_screen.dart';
+import '../shared/models/user_preferences.dart';
 import '../shared/providers/app_providers.dart';
 import 'constants/app_routes.dart';
 import 'theme/app_colors.dart';
 import 'theme/app_spacing.dart';
+import 'theme/app_style_tokens.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'elara_root');
@@ -101,14 +100,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: AppRoutes.revision,
-                builder: (context, state) => const RevisionHubScreen(),
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
                 path: AppRoutes.profile,
                 builder: (context, state) => const ProfileScreen(),
               ),
@@ -139,16 +130,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const BookmarkReviewScreen(),
       ),
       GoRoute(
-        path: AppRoutes.revisionSessionPattern,
-        parentNavigatorKey: rootNavigatorKey,
-        builder: (context, state) {
-          final bucket = RevisionBucket.fromString(
-            state.pathParameters['bucket'] ?? '',
-          );
-          return RevisionSessionScreen(bucket: bucket);
-        },
-      ),
-      GoRoute(
         path: AppRoutes.quizPattern,
         parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) {
@@ -174,8 +155,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
-/// Floating glassmorphic bottom navigation bar with pill-shaped book-highlighter
-/// active state and zero hard divider lines.
+/// Customizable 3-tab bottom navigation shell supporting Frosted Glass,
+/// Floating Pill, and Solid Bar styles.
 class _ElaraNavigationShell extends StatelessWidget {
   const _ElaraNavigationShell({required this.navigationShell});
 
@@ -184,70 +165,129 @@ class _ElaraNavigationShell extends StatelessWidget {
   static const _items = [
     (Icons.home_outlined, Icons.home_rounded, 'Home'),
     (Icons.search_outlined, Icons.search_rounded, 'Explore'),
-    (Icons.history_outlined, Icons.history_rounded, 'Revision'),
     (Icons.person_outline_rounded, Icons.person_rounded, 'Profile'),
   ];
 
   @override
   Widget build(BuildContext context) {
     final colors = context.elaraColors;
+    final styles = context.elaraStyles;
 
-    return Scaffold(
-      extendBody: true,
-      body: navigationShell,
-      bottomNavigationBar: ClipRRect(
-        borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(AppSpacing.radiusXl),
-        ),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: colors.card.withValues(alpha: 0.84),
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(AppSpacing.radiusXl),
-              ),
-              boxShadow: colors.dockShadow,
+    final navRow = Row(
+      children: [
+        for (var i = 0; i < _items.length; i++)
+          Expanded(
+            child: _NavDestinationItem(
+              icon: _items[i].$1,
+              selectedIcon: _items[i].$2,
+              label: _items[i].$3,
+              selected: navigationShell.currentIndex == i,
+              onTap: () {
+                HapticFeedback.selectionClick();
+                navigationShell.goBranch(
+                  i,
+                  initialLocation: i == navigationShell.currentIndex,
+                );
+              },
             ),
-            child: SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.sm,
-                  vertical: 10,
+          ),
+      ],
+    );
+
+    final bottomBar = switch (styles.navBarStyle) {
+      NavBarStylePreset.frostedGlass => ClipRRect(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(styles.radiusXl),
+          ),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: colors.card.withValues(alpha: 0.84),
+                borderRadius: BorderRadius.vertical(
+                  top: Radius.circular(styles.radiusXl),
                 ),
-                child: Row(
-                  children: [
-                    for (var i = 0; i < _items.length; i++)
-                      Expanded(
-                        child: _GlassNavItem(
-                          icon: _items[i].$1,
-                          selectedIcon: _items[i].$2,
-                          label: _items[i].$3,
-                          selected: navigationShell.currentIndex == i,
-                          onTap: () {
-                            HapticFeedback.selectionClick();
-                            navigationShell.goBranch(
-                              i,
-                              initialLocation:
-                                  i == navigationShell.currentIndex,
-                            );
-                          },
-                        ),
-                      ),
-                  ],
+                boxShadow: colors.dockShadow,
+              ),
+              child: SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: 10,
+                  ),
+                  child: navRow,
                 ),
               ),
             ),
           ),
         ),
-      ),
+      NavBarStylePreset.floatingCapsule => SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(
+                  styles.buttonRadius.clamp(14.0, 32.0),
+                ),
+                boxShadow: colors.elevatedShadow,
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(
+                  styles.buttonRadius.clamp(14.0, 32.0),
+                ),
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: colors.card.withValues(alpha: 0.90),
+                      borderRadius: BorderRadius.circular(
+                        styles.buttonRadius.clamp(14.0, 32.0),
+                      ),
+                      border: Border.all(color: colors.ghostBorder),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.sm,
+                        vertical: 8,
+                      ),
+                      child: navRow,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      NavBarStylePreset.solidMinimal => DecoratedBox(
+          decoration: BoxDecoration(
+            color: colors.card,
+            border: Border(top: BorderSide(color: colors.ghostBorder)),
+          ),
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: 9,
+              ),
+              child: navRow,
+            ),
+          ),
+        ),
+    };
+
+    return Scaffold(
+      extendBody: true,
+      body: navigationShell,
+      bottomNavigationBar: bottomBar,
     );
   }
 }
 
-class _GlassNavItem extends StatelessWidget {
-  const _GlassNavItem({
+class _NavDestinationItem extends StatelessWidget {
+  const _NavDestinationItem({
     required this.icon,
     required this.selectedIcon,
     required this.label,
@@ -264,6 +304,8 @@ class _GlassNavItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.elaraColors;
+    final styles = context.elaraStyles;
+    final pillRadius = BorderRadius.circular(styles.buttonRadius);
 
     return Semantics(
       selected: selected,
@@ -274,17 +316,17 @@ class _GlassNavItem extends StatelessWidget {
         type: MaterialType.transparency,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+          borderRadius: pillRadius,
           child: AnimatedContainer(
             duration: AppSpacing.motion(context, AppSpacing.motionFast),
             curve: Curves.easeOut,
             constraints: const BoxConstraints(
               minHeight: AppSpacing.minTouchTarget,
             ),
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 7),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
             decoration: BoxDecoration(
               color: selected ? colors.accentSoft : Colors.transparent,
-              borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+              borderRadius: pillRadius,
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,

@@ -1,18 +1,45 @@
 import 'package:flutter/material.dart';
 
+import '../../shared/models/user_preferences.dart';
 import 'app_colors.dart';
 
-/// Editorial voice pairing bold literary serif hero words with crisp,
-/// modern geometric sans-serif headings and high-legibility body copy.
+/// Editorial voice pairing customizable serif and sans-serif typography.
 abstract final class AppTypography {
   static const String serifFamily = 'NotoSerif';
   static const String sansFamily = 'Lato';
   static const String ipaFamily = 'NotoSansIPA';
 
-  static TextTheme buildTextTheme(ElaraColors colors) {
+  static String displayFamilyFor(TypographyStylePreset preset) =>
+      switch (preset) {
+        TypographyStylePreset.editorialSerif => serifFamily,
+        TypographyStylePreset.modernSans => sansFamily,
+        TypographyStylePreset.classicBook => serifFamily,
+      };
+
+  static String headingFamilyFor(TypographyStylePreset preset) =>
+      switch (preset) {
+        TypographyStylePreset.editorialSerif => sansFamily,
+        TypographyStylePreset.modernSans => sansFamily,
+        TypographyStylePreset.classicBook => serifFamily,
+      };
+
+  static String bodyFamilyFor(TypographyStylePreset preset) => switch (preset) {
+        TypographyStylePreset.editorialSerif => sansFamily,
+        TypographyStylePreset.modernSans => sansFamily,
+        TypographyStylePreset.classicBook => serifFamily,
+      };
+
+  static TextTheme buildTextTheme(
+    ElaraColors colors, {
+    TypographyStylePreset preset = TypographyStylePreset.editorialSerif,
+  }) {
+    final displayFam = displayFamilyFor(preset);
+    final headingFam = headingFamilyFor(preset);
+    final bodyFam = bodyFamilyFor(preset);
+
     return TextTheme(
       displayLarge: TextStyle(
-        fontFamily: serifFamily,
+        fontFamily: displayFam,
         fontSize: 48,
         fontWeight: FontWeight.w700,
         height: 1.08,
@@ -20,7 +47,7 @@ abstract final class AppTypography {
         color: colors.textPrimary,
       ),
       displayMedium: TextStyle(
-        fontFamily: serifFamily,
+        fontFamily: displayFam,
         fontSize: 34,
         fontWeight: FontWeight.w700,
         height: 1.16,
@@ -28,7 +55,7 @@ abstract final class AppTypography {
         color: colors.textPrimary,
       ),
       displaySmall: TextStyle(
-        fontFamily: sansFamily,
+        fontFamily: headingFam,
         fontSize: 26,
         fontWeight: FontWeight.w700,
         height: 1.22,
@@ -36,7 +63,7 @@ abstract final class AppTypography {
         color: colors.textPrimary,
       ),
       headlineLarge: TextStyle(
-        fontFamily: sansFamily,
+        fontFamily: headingFam,
         fontSize: 22,
         fontWeight: FontWeight.w700,
         height: 1.26,
@@ -44,7 +71,7 @@ abstract final class AppTypography {
         color: colors.textPrimary,
       ),
       headlineMedium: TextStyle(
-        fontFamily: sansFamily,
+        fontFamily: headingFam,
         fontSize: 19,
         fontWeight: FontWeight.w700,
         height: 1.3,
@@ -52,42 +79,42 @@ abstract final class AppTypography {
         color: colors.textPrimary,
       ),
       headlineSmall: TextStyle(
-        fontFamily: sansFamily,
+        fontFamily: headingFam,
         fontSize: 17,
         fontWeight: FontWeight.w700,
         height: 1.35,
         color: colors.textPrimary,
       ),
       titleLarge: TextStyle(
-        fontFamily: sansFamily,
+        fontFamily: headingFam,
         fontSize: 17,
         fontWeight: FontWeight.w600,
         height: 1.38,
         color: colors.textPrimary,
       ),
       titleMedium: TextStyle(
-        fontFamily: sansFamily,
+        fontFamily: headingFam,
         fontSize: 15.5,
         fontWeight: FontWeight.w600,
         height: 1.4,
         color: colors.textPrimary,
       ),
       titleSmall: TextStyle(
-        fontFamily: sansFamily,
+        fontFamily: headingFam,
         fontSize: 13.5,
         fontWeight: FontWeight.w600,
         height: 1.4,
         color: colors.textSecondary,
       ),
       bodyLarge: TextStyle(
-        fontFamily: sansFamily,
+        fontFamily: bodyFam,
         fontSize: 17,
         fontWeight: FontWeight.w400,
         height: 1.6,
         color: colors.textPrimary,
       ),
       bodyMedium: TextStyle(
-        fontFamily: sansFamily,
+        fontFamily: bodyFam,
         fontSize: 15,
         fontWeight: FontWeight.w400,
         height: 1.58,
@@ -127,10 +154,14 @@ abstract final class AppTypography {
     );
   }
 
-  /// Bold editorial serif hero word matching The Lexical Curator specimen.
-  static TextStyle featuredWord(ElaraColors colors, {double fontSize = 48}) =>
+  /// Bold editorial hero word respecting the active [TypographyStylePreset].
+  static TextStyle featuredWord(
+    ElaraColors colors, {
+    double fontSize = 48,
+    TypographyStylePreset preset = TypographyStylePreset.editorialSerif,
+  }) =>
       TextStyle(
-        fontFamily: serifFamily,
+        fontFamily: displayFamilyFor(preset),
         fontSize: fontSize,
         fontWeight: FontWeight.w700,
         height: 1.06,
@@ -150,9 +181,15 @@ abstract final class AppTypography {
         color: colors.accent,
       );
 
-  /// Literary italic serif quote for contextual usage examples.
-  static TextStyle exampleQuote(ElaraColors colors) => TextStyle(
-        fontFamily: serifFamily,
+  /// Literary italic quote for contextual usage examples.
+  static TextStyle exampleQuote(
+    ElaraColors colors, {
+    TypographyStylePreset preset = TypographyStylePreset.editorialSerif,
+  }) =>
+      TextStyle(
+        fontFamily: preset == TypographyStylePreset.modernSans
+            ? sansFamily
+            : serifFamily,
         fontSize: 16.5,
         fontStyle: FontStyle.italic,
         fontWeight: FontWeight.w400,
@@ -161,8 +198,12 @@ abstract final class AppTypography {
       );
 
   /// Clean, bold editorial header wordmark.
-  static TextStyle wordmark(ElaraColors colors) => TextStyle(
-        fontFamily: sansFamily,
+  static TextStyle wordmark(
+    ElaraColors colors, {
+    TypographyStylePreset preset = TypographyStylePreset.editorialSerif,
+  }) =>
+      TextStyle(
+        fontFamily: headingFamilyFor(preset),
         fontSize: 20,
         fontWeight: FontWeight.w700,
         letterSpacing: -0.4,

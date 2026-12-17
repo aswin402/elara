@@ -73,7 +73,7 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
         ..hideCurrentSnackBar()
         ..showSnackBar(
           const SnackBar(
-            content: Text('Marked as learned and scheduled for revision.'),
+            content: Text('Marked as learned.'),
             duration: Duration(seconds: 2),
           ),
         );

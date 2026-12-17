@@ -204,6 +204,10 @@ flutter build apk --release
   - [x] Paginated server-watermarked incremental sync, local timezone notifications + Android receivers, and chunked SQLite queries
   - [x] Unified morphological `WordTextMatcher` (zero regex hacks), leak-free quizzes, DST-safe start-of-day SRS & streak anchoring
   - [x] Lifecycle-safe screens, Drift table-scoped invalidation, theme-aware artwork tokens, and 44 automated tests
+- [x] **v0.0.3 — Customization Studio & Streamlined UI**
+  - [x] Dedicated Settings page (accessible from Home top bar) with live Theme/Palette, Card, Corner, Typography, Quote Highlight, Nav Bar, and 6 Home Visual Card artwork variants
+  - [x] Streamlined 3-tab navigation (Home, Explore, Profile), focused stats-only Profile, and Saved Bookmarks in Settings
+  - [x] Full-width responsive `AtmosphericMoodCard`, tightened bottom spacing, sleek floating Bookmark pill, and 46 passing tests
 - [ ] **v0.1.0 — Admin CMS & Expanded Vocabulary Packs**
   - [ ] Web-based editorial Admin CMS with CSV/JSON dry-run validation and approval workflow
   - [ ] Bundled studio pronunciation audio clips for core words
@@ -258,7 +262,7 @@ Project Link: [https://github.com/aswin402/elara](https://github.com/aswin402/el
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <!-- MARKDOWN LINKS & IMAGES -->
-[version-shield]: https://img.shields.io/badge/version-0.0.2-466370?style=for-the-badge
+[version-shield]: https://img.shields.io/badge/version-0.0.3-466370?style=for-the-badge
 [changelog-url]: https://github.com/aswin402/elara/blob/main/CHANGELOG.md
 [contributors-shield]: https://img.shields.io/github/contributors/aswin402/elara.svg?style=for-the-badge
 [contributors-url]: https://github.com/aswin402/elara/graphs/contributors

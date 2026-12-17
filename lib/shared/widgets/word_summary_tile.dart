@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_spacing.dart';
+import '../../app/theme/app_style_tokens.dart';
 import '../../app/theme/app_typography.dart';
 import '../../core/widgets/elara_widgets.dart';
 import '../models/vocabulary_models.dart';
@@ -23,6 +24,7 @@ class WordSummaryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.elaraColors;
+    final styles = context.elaraStyles;
 
     return ElaraCard(
       tier: ElaraSurfaceTier.elevated,
@@ -42,12 +44,15 @@ class WordSummaryTile extends StatelessWidget {
                     Flexible(
                       child: Text(
                         word.word,
-                        style: const TextStyle(
-                          fontFamily: AppTypography.serifFamily,
+                        style: TextStyle(
+                          fontFamily: AppTypography.displayFamilyFor(
+                            styles.typographyStyle,
+                          ),
                           fontSize: 21,
                           fontWeight: FontWeight.w700,
                           height: 1.2,
-                        ).copyWith(color: colors.textPrimary),
+                          color: colors.textPrimary,
+                        ),
                       ),
                     ),
                     if (word.status.isLearned) ...[

@@ -7,7 +7,6 @@ import '../shared/models/sync_models.dart';
 import '../shared/providers/app_providers.dart';
 import 'constants/app_constants.dart';
 import 'router.dart';
-import 'theme/app_theme.dart';
 
 /// Root ELARA application widget.
 class ElaraApp extends ConsumerStatefulWidget {
@@ -75,12 +74,14 @@ class _ElaraAppState extends ConsumerState<ElaraApp>
   Widget build(BuildContext context) {
     final router = ref.watch(appRouterProvider);
     final themeMode = ref.watch(themeModeProvider);
+    final lightTheme = ref.watch(lightThemeProvider);
+    final darkTheme = ref.watch(darkThemeProvider);
 
     return MaterialApp.router(
       title: AppConstants.appName,
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
+      theme: lightTheme,
+      darkTheme: darkTheme,
       themeMode: themeMode,
       routerConfig: router,
     );

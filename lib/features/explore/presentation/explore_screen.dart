@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/constants/app_routes.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_spacing.dart';
+import '../../../app/theme/app_style_tokens.dart';
 import '../../../core/widgets/elara_widgets.dart';
 import '../../../shared/models/vocabulary_models.dart';
 import '../../../shared/providers/app_providers.dart';
@@ -580,11 +581,11 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
               )
             else
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(
+                padding: EdgeInsets.fromLTRB(
                   AppSpacing.screenHorizontal,
                   AppSpacing.xs,
                   AppSpacing.screenHorizontal,
-                  AppSpacing.floatingNavBottomClearance,
+                  MediaQuery.paddingOf(context).bottom + AppSpacing.md,
                 ),
                 sliver: SliverList.separated(
                   itemCount: _words.length +
@@ -641,6 +642,7 @@ class _FilterPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.elaraColors;
+    final radius = BorderRadius.circular(context.elaraStyles.buttonRadius);
     return Semantics(
       selected: selected,
       button: true,
@@ -648,11 +650,11 @@ class _FilterPill extends StatelessWidget {
       excludeSemantics: true,
       child: Material(
         color: selected ? colors.accentSoft : colors.surfaceLow,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+        borderRadius: radius,
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+          borderRadius: radius,
           child: ConstrainedBox(
             constraints: const BoxConstraints(
               minHeight: AppSpacing.minTouchTarget,

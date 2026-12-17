@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_spacing.dart';
+import '../../app/theme/app_style_tokens.dart';
+import '../../shared/models/user_preferences.dart';
 import '../utils/word_text_matcher.dart';
 
 /// Shared grammatical pluralization helper to avoid ad-hoc ternaries and
@@ -52,7 +54,8 @@ class ElaraCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.elaraColors;
-    final radius = BorderRadius.circular(borderRadius);
+    final styles = context.elaraStyles;
+    final radius = BorderRadius.circular(styles.resolveCardRadius(borderRadius));
 
     final bg = backgroundColor ??
         switch (tier) {
@@ -61,16 +64,35 @@ class ElaraCard extends StatelessWidget {
           ElaraSurfaceTier.mid => colors.surfaceMid,
         };
 
-    final shouldShadow = showShadow ?? (tier == ElaraSurfaceTier.elevated);
-    final shadows = shouldShadow ? colors.ambientShadow : const <BoxShadow>[];
+    final effectiveBorder = switch (styles.cardStyle) {
+      CardStylePreset.outlined => Border.all(
+          color: borderColor ?? colors.ghostBorder,
+          width: borderColor != null ? 1.2 : 1.0,
+        ),
+      _ => borderColor != null
+          ? Border.all(color: borderColor!, width: 1.2)
+          : null,
+    };
+
+    final shadows = switch (styles.cardStyle) {
+      CardStylePreset.tonal =>
+        (showShadow ?? (tier == ElaraSurfaceTier.elevated))
+            ? colors.ambientShadow
+            : const <BoxShadow>[],
+      CardStylePreset.outlined => const <BoxShadow>[],
+      CardStylePreset.elevated => (showShadow ?? true)
+          ? (tier == ElaraSurfaceTier.elevated
+              ? colors.elevatedShadow
+              : colors.ambientShadow)
+          : const <BoxShadow>[],
+      CardStylePreset.flat => const <BoxShadow>[],
+    };
 
     final card = DecoratedBox(
       decoration: BoxDecoration(
         color: bg,
         borderRadius: radius,
-        border: borderColor != null
-            ? Border.all(color: borderColor!, width: 1.2)
-            : null,
+        border: effectiveBorder,
         boxShadow: shadows,
       ),
       child: Material(
@@ -112,9 +134,24 @@ class ElaraGlassBottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.elaraColors;
+    final styles = context.elaraStyles;
+
+    if (styles.navBarStyle == NavBarStylePreset.solidMinimal) {
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          color: colors.card,
+          border: Border(top: BorderSide(color: colors.ghostBorder)),
+        ),
+        child: SafeArea(
+          top: false,
+          child: Padding(padding: padding, child: child),
+        ),
+      );
+    }
+
     return ClipRRect(
-      borderRadius: const BorderRadius.vertical(
-        top: Radius.circular(AppSpacing.radiusXl),
+      borderRadius: BorderRadius.vertical(
+        top: Radius.circular(styles.radiusXl),
       ),
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
@@ -134,14 +171,16 @@ class ElaraGlassBottomBar extends StatelessWidget {
 }
 
 /// Renders text with soft book-highlighter accenting on target-word matches
-/// using [WordTextMatcher] and [Text.rich] (honoring OS Dynamic Type scaling).
+/// using [WordTextMatcher], active [HighlightStylePreset], and [Text.rich]
+/// (honoring OS Dynamic Type scaling).
 class ElaraHighlightedText extends StatelessWidget {
   const ElaraHighlightedText({
     super.key,
     required this.text,
     required this.targetWord,
     required this.baseStyle,
-    required this.highlightStyle,
+    this.highlightStyle,
+    this.highlightPreset,
     this.prefix = '',
     this.suffix = '',
   });
@@ -149,12 +188,37 @@ class ElaraHighlightedText extends StatelessWidget {
   final String text;
   final String targetWord;
   final TextStyle baseStyle;
-  final TextStyle highlightStyle;
+  final TextStyle? highlightStyle;
+  final HighlightStylePreset? highlightPreset;
   final String prefix;
   final String suffix;
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.elaraColors;
+    final effectivePreset =
+        highlightPreset ?? context.elaraStyles.highlightStyle;
+    final effectiveHighlight = highlightStyle ??
+        switch (effectivePreset) {
+          HighlightStylePreset.underline => baseStyle.copyWith(
+              color: colors.textPrimary,
+              fontWeight: FontWeight.w700,
+              decoration: TextDecoration.underline,
+              decorationColor: colors.accentSoft,
+              decorationThickness: 4.5,
+            ),
+          HighlightStylePreset.pillFill => baseStyle.copyWith(
+              color: colors.onAccentSoft,
+              fontWeight: FontWeight.w700,
+              backgroundColor: colors.accentSoft,
+            ),
+          HighlightStylePreset.boldAccent => baseStyle.copyWith(
+              color: colors.accent,
+              fontWeight: FontWeight.w700,
+              decoration: TextDecoration.none,
+            ),
+        };
+
     final matched = WordTextMatcher.matchSpans(
       text: text,
       targetWord: targetWord,
@@ -181,7 +245,7 @@ class ElaraHighlightedText extends StatelessWidget {
         children.add(
           TextSpan(
             text: display.substring(span.start, span.end),
-            style: highlightStyle,
+            style: effectiveHighlight,
           ),
         );
         cursor = span.end;
@@ -259,6 +323,8 @@ class ElaraPrimaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.elaraColors;
+    final styles = context.elaraStyles;
+    final btnRadius = BorderRadius.circular(styles.buttonRadius);
     final disabled = onPressed == null;
 
     return Semantics(
@@ -273,16 +339,16 @@ class ElaraPrimaryButton extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             gradient: colors.primaryGradient,
-            borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+            borderRadius: btnRadius,
             boxShadow: disabled ? const [] : colors.ambientShadow,
           ),
           child: Material(
             color: Colors.transparent,
-            borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+            borderRadius: btnRadius,
             clipBehavior: Clip.antiAlias,
             child: InkWell(
               onTap: onPressed,
-              borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+              borderRadius: btnRadius,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(
                   minWidth: AppSpacing.minTouchTarget,
@@ -372,12 +438,13 @@ class ElaraPillBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.elaraColors;
+    final styles = context.elaraStyles;
     final fg = foregroundColor ?? colors.textSecondary;
     return Container(
       padding: padding,
       decoration: BoxDecoration(
         color: backgroundColor ?? colors.surfaceMid,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+        borderRadius: BorderRadius.circular(styles.buttonRadius),
         border: borderColor != null
             ? Border.all(color: borderColor!, width: 1)
             : null,
