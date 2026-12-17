@@ -4,6 +4,24 @@ All notable changes to **ELARA** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.4] - 2026-12-17
+
+Offline luxury & minimal font suite (including OpenMono), customizable vector icon packs with micro-motion, and icon-only floating bookmark button.
+
+### Added
+- **Curated Offline Font Suite (8 SIL OFL Typeface Pairings)**: Bundled `Inter`, `Cormorant Garamond`, `Playfair Display`, `Newsreader`, `Plus Jakarta Sans`, `DM Sans`, and `OpenMono` (`anomalyco/openmono` v1.002) in `assets/fonts/` alongside `Noto Serif` and `Lato`, complete with live typographic specimen cards in Settings:
+  - `Editorial`, `Apple Minimal`, `Luxury Couture`, `Maison Serif`, `Classic Book`, `Modern Luxury`, `Minimal Swiss`, and `OpenMono`.
+- **Customizable Icon Packs & Micro-Motion (`ElaraIcon`)**: Integrated `hugeicons` (`HugeIconsStrokeRounded`) and `lucide_icons_flutter` (with compile-time tree-shaking) into a unified semantic icon system wired across navigation, Home, Explore, Daily Learning, Word Detail, Bookmarks, and Settings:
+  - **Icon packs**: `HugeIcons` (`1.7px` rounded strokes), `Lucide` (crisp geometric lines), `Fine Line` (`1.2px` luxury hairline), and `Classic` (Material rounded).
+  - **Icon animations**: `Morph` (spring state cross-morph & rotational toggles), `Lively` (elastic bounce, tilt impulse & hover lift), `Subtle` (gentle fade), and `Still` (zero motion; also honors OS Reduced Motion), plus an interactive **Preview motion** toggle in Settings.
+
+### Changed
+- **Icon-Only Home Bookmark Button**: Removed the text label from the Home floating bookmark button so it renders as a compact `50×50` frosted/accent icon-only action positioned cleanly above the bottom navigation bar.
+
+### Verified
+- `flutter analyze`: 0 issues.
+- `flutter test`: 46 automated unit, database, migration, sync, layout geometry, font/icon customization, and widget tests passing.
+
 ## [0.0.3] - 2026-12-17
 
 Dedicated Settings & visual customization studio, streamlined 3-tab navigation, responsive full-width Home visual plate with artwork variants, and cleaner Home/Profile ergonomics.
@@ -105,6 +123,7 @@ Initial offline-first release of **ELARA** (*"A little better every day."*).
 - `flutter build apk --release`: Verified Android release APK build.
 - Live responsive overflow audit across 5 viewport presets (`mobile-small`, `iphone`, `mobile`, `tablet`, `desktop`): 0 DOM and 0 RenderFlex overflows.
 
+[0.0.4]: https://github.com/aswin402/elara/compare/v0.0.3...v0.0.4
 [0.0.3]: https://github.com/aswin402/elara/compare/v0.0.2...v0.0.3
 [0.0.2]: https://github.com/aswin402/elara/compare/v0.0.1...v0.0.2
 [0.0.1]: https://github.com/aswin402/elara/releases/tag/v0.0.1

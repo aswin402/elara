@@ -88,30 +88,27 @@ void main() {
 
     // 2. Arrives on Home with 3-tab bottom bar (no Revision tab),
     // top navbar Settings button (no Profile button), no pronunciation audio row,
-    // and floating Bookmark pill positioned tightly above the bottom nav bar.
+    // and icon-only floating Bookmark button positioned tightly above the dock.
     expect(find.text('Meaning'), findsOneWidget);
     expect(find.text('Revision'), findsNothing);
     expect(find.byIcon(Icons.volume_up_rounded), findsNothing);
     expect(find.byTooltip('Profile and progress'), findsNothing);
     expect(find.byTooltip('Settings'), findsOneWidget);
-    expect(find.text('Bookmark'), findsOneWidget);
+    expect(find.text('Bookmark'), findsNothing);
+    expect(find.byTooltip('Bookmark word'), findsOneWidget);
 
-    // Verify floating Bookmark pill sits closely above the bottom navigation bar
+    // Verify floating Bookmark icon button sits closely above the bottom nav bar
     // (no excessive gap).
-    final bookmarkPillBottom = tester
-        .getRect(find.ancestor(
-          of: find.text('Bookmark'),
-          matching: find.byType(AnimatedContainer),
-        ).first)
-        .bottom;
+    final bookmarkBtnBottom =
+        tester.getRect(find.byTooltip('Bookmark word')).bottom;
     final navBarTop = tester.getRect(find.byType(BackdropFilter).last).top;
-    final gapToNavBar = navBarTop - bookmarkPillBottom;
+    final gapToNavBar = navBarTop - bookmarkBtnBottom;
     expect(gapToNavBar, inInclusiveRange(6.0, 20.0));
 
-    // Toggle bookmark directly from the Home floating bookmark pill.
-    await tester.tap(find.text('Bookmark'));
+    // Toggle bookmark directly from the Home icon-only floating bookmark button.
+    await tester.tap(find.byTooltip('Bookmark word'));
     await tester.pumpAndSettle();
-    expect(find.text('Bookmarked'), findsOneWidget);
+    expect(find.byTooltip('Remove bookmark'), findsOneWidget);
 
     // Scroll to the responsive AtmosphericMoodCard and verify full width.
     await tester.scrollUntilVisible(

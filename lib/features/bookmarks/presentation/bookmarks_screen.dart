@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/constants/app_routes.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_spacing.dart';
+import '../../../core/widgets/elara_icons.dart';
 import '../../../core/widgets/elara_widgets.dart';
 import '../../../shared/models/vocabulary_models.dart';
 import '../../../shared/providers/app_providers.dart';
@@ -104,7 +105,11 @@ class _BookmarksScreenState extends ConsumerState<BookmarksScreen> {
               padding: const EdgeInsets.only(right: 12),
               child: TextButton.icon(
                 onPressed: () => context.push(AppRoutes.bookmarksReview),
-                icon: const Icon(Icons.auto_stories_outlined, size: 18),
+                icon: ElaraIcon(
+                  ElaraIconId.book,
+                  size: 18,
+                  color: colors.accent,
+                ),
                 label: const Text('Review'),
               ),
             ),
@@ -125,13 +130,25 @@ class _BookmarksScreenState extends ConsumerState<BookmarksScreen> {
               decoration: InputDecoration(
                 hintText: 'Search saved words…',
                 prefixIcon: Padding(
-                  padding: const EdgeInsets.only(left: 8),
-                  child: Icon(Icons.search_rounded, color: colors.primary),
+                  padding: const EdgeInsets.only(left: 14, right: 8),
+                  child: ElaraIcon(
+                    ElaraIconId.search,
+                    size: 20,
+                    color: colors.primary,
+                  ),
+                ),
+                prefixIconConstraints: const BoxConstraints(
+                  minWidth: 40,
+                  minHeight: 40,
                 ),
                 suffixIcon: _searchController.text.isNotEmpty
                     ? IconButton(
                         onPressed: _clearSearch,
-                        icon: const Icon(Icons.close_rounded, size: 20),
+                        icon: ElaraIcon(
+                          ElaraIconId.close,
+                          size: 18,
+                          color: colors.textSecondary,
+                        ),
                         tooltip: 'Clear search',
                       )
                     : null,
@@ -151,7 +168,7 @@ class _BookmarksScreenState extends ConsumerState<BookmarksScreen> {
                 if (words.isEmpty) {
                   return _query.isEmpty
                       ? ElaraEmptyState(
-                          icon: Icons.bookmark_border_rounded,
+                          elaraIcon: ElaraIconId.bookmarks,
                           title: 'No bookmarked words yet',
                           subtitle:
                               'Tap the bookmark icon on any word you want to revisit later.',
@@ -159,7 +176,7 @@ class _BookmarksScreenState extends ConsumerState<BookmarksScreen> {
                           onAction: () => context.go(AppRoutes.explore),
                         )
                       : ElaraEmptyState(
-                          icon: Icons.search_off_rounded,
+                          elaraIcon: ElaraIconId.searchOff,
                           title: 'No matching bookmarks',
                           subtitle: 'Try searching with a different keyword.',
                           actionLabel: 'Clear search',

@@ -8,6 +8,7 @@ import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_spacing.dart';
 import '../../app/theme/app_style_tokens.dart';
 import '../../app/theme/app_typography.dart';
+import '../../core/widgets/elara_icons.dart';
 import '../../core/widgets/elara_widgets.dart';
 import '../models/vocabulary_models.dart';
 import '../providers/app_providers.dart';
@@ -205,8 +206,8 @@ class _ElaraWordExhibitContentState
                                     color: colors.onAccentSoft,
                                   ),
                                 )
-                              : Icon(
-                                  Icons.volume_up_rounded,
+                              : ElaraIcon(
+                                  ElaraIconId.audio,
                                   size: 20,
                                   color: colors.onAccentSoft,
                                 ),
@@ -229,7 +230,7 @@ class _ElaraWordExhibitContentState
                       label: 'Say: ${word.pronunciation}',
                       backgroundColor: colors.surfaceLow,
                       foregroundColor: colors.textSecondary,
-                      icon: Icons.hearing_outlined,
+                      elaraIcon: ElaraIconId.hearing,
                     ),
                   )
                 : const SizedBox.shrink(),

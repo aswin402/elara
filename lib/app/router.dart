@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../core/widgets/elara_icons.dart';
 import '../core/widgets/elara_widgets.dart';
 import '../features/bookmarks/presentation/bookmark_review_screen.dart';
 import '../features/bookmarks/presentation/bookmarks_screen.dart';
@@ -58,7 +59,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     errorBuilder: (context, state) => Scaffold(
       body: SafeArea(
         child: ElaraEmptyState(
-          icon: Icons.explore_off_outlined,
+          elaraIcon: ElaraIconId.compassOff,
           title: 'Page not found',
           subtitle: 'This reading path is unavailable.',
           actionLabel: 'Return home',
@@ -163,9 +164,9 @@ class _ElaraNavigationShell extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
 
   static const _items = [
-    (Icons.home_outlined, Icons.home_rounded, 'Home'),
-    (Icons.search_outlined, Icons.search_rounded, 'Explore'),
-    (Icons.person_outline_rounded, Icons.person_rounded, 'Profile'),
+    (ElaraIconId.home, 'Home'),
+    (ElaraIconId.explore, 'Explore'),
+    (ElaraIconId.profile, 'Profile'),
   ];
 
   @override
@@ -178,9 +179,8 @@ class _ElaraNavigationShell extends StatelessWidget {
         for (var i = 0; i < _items.length; i++)
           Expanded(
             child: _NavDestinationItem(
-              icon: _items[i].$1,
-              selectedIcon: _items[i].$2,
-              label: _items[i].$3,
+              iconId: _items[i].$1,
+              label: _items[i].$2,
               selected: navigationShell.currentIndex == i,
               onTap: () {
                 HapticFeedback.selectionClick();
@@ -288,15 +288,13 @@ class _ElaraNavigationShell extends StatelessWidget {
 
 class _NavDestinationItem extends StatelessWidget {
   const _NavDestinationItem({
-    required this.icon,
-    required this.selectedIcon,
+    required this.iconId,
     required this.label,
     required this.selected,
     required this.onTap,
   });
 
-  final IconData icon;
-  final IconData selectedIcon;
+  final ElaraIconId iconId;
   final String label;
   final bool selected;
   final VoidCallback onTap;
@@ -331,8 +329,9 @@ class _NavDestinationItem extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  selected ? selectedIcon : icon,
+                ElaraIcon(
+                  iconId,
+                  active: selected,
                   size: 22,
                   color: selected ? colors.onAccentSoft : colors.outline,
                 ),

@@ -152,15 +152,60 @@ enum CornerStylePreset {
 /// Font pairing voice applied across featured words, headings, and reading copy.
 enum TypographyStylePreset {
   @JsonValue('editorial_serif')
-  editorialSerif('Editorial'),
-  @JsonValue('modern_sans')
-  modernSans('Modern Sans'),
+  editorialSerif('Editorial', 'Noto Serif · Fine-paper gallery'),
+  @JsonValue('apple_minimal')
+  appleMinimal('Apple Minimal', 'Inter · Crisp Swiss clarity'),
+  @JsonValue('luxury_couture')
+  luxuryCouture('Luxury Couture', 'Cormorant · High-fashion serif'),
+  @JsonValue('maison_editorial')
+  maisonEditorial('Maison Serif', 'Playfair · Luxury magazine'),
   @JsonValue('classic_book')
-  classicBook('Classic Book');
+  classicBook('Classic Book', 'Newsreader · Literary reader'),
+  @JsonValue('modern_sans')
+  modernSans('Modern Luxury', 'Plus Jakarta · Refined sans'),
+  @JsonValue('minimal_swiss')
+  minimalSwiss('Minimal Swiss', 'DM Sans · Clean geometric'),
+  @JsonValue('open_mono')
+  openMono('OpenMono', 'OpenMono · Precision monospace');
 
-  const TypographyStylePreset(this.label);
+  const TypographyStylePreset(this.label, this.subtitle);
 
   final String label;
+  final String subtitle;
+}
+
+/// Curated vector icon family applied across navigation, actions, and screens.
+enum IconPackPreset {
+  @JsonValue('huge_rounded')
+  hugeRounded('HugeIcons', '1.7px rounded strokes'),
+  @JsonValue('lucide_minimal')
+  lucideMinimal('Lucide', 'Crisp geometric lines'),
+  @JsonValue('editorial_thin')
+  editorialThin('Fine Line', '1.2px luxury hairline'),
+  @JsonValue('classic_material')
+  classicMaterial('Classic', 'Material rounded');
+
+  const IconPackPreset(this.label, this.subtitle);
+
+  final String label;
+  final String subtitle;
+}
+
+/// Micro-animation style applied to interactive icons on state change & hover.
+enum IconMotionPreset {
+  @JsonValue('morph')
+  morph('Morph', 'Spring state morph'),
+  @JsonValue('lively')
+  lively('Lively', 'Bounce & hover tilt'),
+  @JsonValue('subtle')
+  subtle('Subtle', 'Gentle fade'),
+  @JsonValue('still')
+  still('Still', 'No motion');
+
+  const IconMotionPreset(this.label, this.subtitle);
+
+  final String label;
+  final String subtitle;
 }
 
 /// Visual emphasis applied to target words inside contextual usage examples.
@@ -225,6 +270,8 @@ abstract class UserPreferences with _$UserPreferences {
     @Default(CornerStylePreset.balanced) CornerStylePreset cornerStyle,
     @Default(TypographyStylePreset.editorialSerif)
     TypographyStylePreset typographyStyle,
+    @Default(IconPackPreset.hugeRounded) IconPackPreset iconPack,
+    @Default(IconMotionPreset.morph) IconMotionPreset iconMotion,
     @Default(HighlightStylePreset.underline)
     HighlightStylePreset highlightStyle,
     @Default(NavBarStylePreset.frostedGlass) NavBarStylePreset navBarStyle,

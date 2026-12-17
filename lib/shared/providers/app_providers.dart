@@ -263,6 +263,18 @@ class UserPreferencesNotifier extends StateNotifier<UserPreferences> {
     await _repo.savePreferences(updated);
   }
 
+  Future<void> updateIconPack(IconPackPreset iconPack) async {
+    final updated = state.copyWith(iconPack: iconPack);
+    state = updated;
+    await _repo.savePreferences(updated);
+  }
+
+  Future<void> updateIconMotion(IconMotionPreset iconMotion) async {
+    final updated = state.copyWith(iconMotion: iconMotion);
+    state = updated;
+    await _repo.savePreferences(updated);
+  }
+
   Future<void> updateHighlightStyle(HighlightStylePreset highlightStyle) async {
     final updated = state.copyWith(highlightStyle: highlightStyle);
     state = updated;
@@ -287,6 +299,8 @@ class UserPreferencesNotifier extends StateNotifier<UserPreferences> {
       cardStyle: CardStylePreset.tonal,
       cornerStyle: CornerStylePreset.balanced,
       typographyStyle: TypographyStylePreset.editorialSerif,
+      iconPack: IconPackPreset.hugeRounded,
+      iconMotion: IconMotionPreset.morph,
       highlightStyle: HighlightStylePreset.underline,
       navBarStyle: NavBarStylePreset.frostedGlass,
       visualPlateVariant: VisualPlateVariant.mistyValley,
@@ -362,6 +376,8 @@ final lightThemeProvider = Provider<ThemeData>((ref) {
         p.cardStyle,
         p.cornerStyle,
         p.typographyStyle,
+        p.iconPack,
+        p.iconMotion,
         p.highlightStyle,
         p.navBarStyle,
       ),
@@ -373,8 +389,10 @@ final lightThemeProvider = Provider<ThemeData>((ref) {
     cardStyle: style.$2,
     cornerStyle: style.$3,
     typographyStyle: style.$4,
-    highlightStyle: style.$5,
-    navBarStyle: style.$6,
+    iconPack: style.$5,
+    iconMotion: style.$6,
+    highlightStyle: style.$7,
+    navBarStyle: style.$8,
   );
 });
 
@@ -386,6 +404,8 @@ final darkThemeProvider = Provider<ThemeData>((ref) {
         p.cardStyle,
         p.cornerStyle,
         p.typographyStyle,
+        p.iconPack,
+        p.iconMotion,
         p.highlightStyle,
         p.navBarStyle,
       ),
@@ -397,8 +417,10 @@ final darkThemeProvider = Provider<ThemeData>((ref) {
     cardStyle: style.$2,
     cornerStyle: style.$3,
     typographyStyle: style.$4,
-    highlightStyle: style.$5,
-    navBarStyle: style.$6,
+    iconPack: style.$5,
+    iconMotion: style.$6,
+    highlightStyle: style.$7,
+    navBarStyle: style.$8,
   );
 });
 

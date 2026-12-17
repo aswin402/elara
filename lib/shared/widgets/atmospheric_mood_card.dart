@@ -6,6 +6,7 @@ import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_spacing.dart';
 import '../../app/theme/app_style_tokens.dart';
 import '../../app/theme/app_typography.dart';
+import '../../core/widgets/elara_icons.dart';
 import '../../core/widgets/elara_widgets.dart';
 import '../models/user_preferences.dart';
 
@@ -118,7 +119,7 @@ class AtmosphericMoodCard extends StatelessWidget {
                 const SizedBox(height: AppSpacing.md),
                 ElaraPrimaryButton(
                   label: actionLabel!,
-                  icon: Icons.arrow_forward_rounded,
+                  elaraIcon: ElaraIconId.arrowForward,
                   onPressed: onAction,
                 ),
               ],
@@ -255,8 +256,8 @@ class AtmosphericMoodCard extends StatelessWidget {
                                             ),
                                           ),
                                           const SizedBox(width: 6),
-                                          Icon(
-                                            Icons.arrow_forward_rounded,
+                                          ElaraIcon(
+                                            ElaraIconId.arrowForward,
                                             size: 16,
                                             color: mood.foreground,
                                           ),

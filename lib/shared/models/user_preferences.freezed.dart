@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$UserPreferences {
 
- bool get onboardingCompleted; DifficultyLevel get englishLevel; int get dailyWordGoal; LearningGoal get primaryGoal; List<String> get interestCategoryIds; ThemePreference get themePreference; ColorPalettePreset get colorPalette; CardStylePreset get cardStyle; CornerStylePreset get cornerStyle; TypographyStylePreset get typographyStyle; HighlightStylePreset get highlightStyle; NavBarStylePreset get navBarStyle; VisualPlateVariant get visualPlateVariant; bool get notificationsEnabled; int get reminderHour; int get reminderMinute;
+ bool get onboardingCompleted; DifficultyLevel get englishLevel; int get dailyWordGoal; LearningGoal get primaryGoal; List<String> get interestCategoryIds; ThemePreference get themePreference; ColorPalettePreset get colorPalette; CardStylePreset get cardStyle; CornerStylePreset get cornerStyle; TypographyStylePreset get typographyStyle; IconPackPreset get iconPack; IconMotionPreset get iconMotion; HighlightStylePreset get highlightStyle; NavBarStylePreset get navBarStyle; VisualPlateVariant get visualPlateVariant; bool get notificationsEnabled; int get reminderHour; int get reminderMinute;
 /// Create a copy of UserPreferences
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +28,16 @@ $UserPreferencesCopyWith<UserPreferences> get copyWith => _$UserPreferencesCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is UserPreferences&&(identical(other.onboardingCompleted, onboardingCompleted) || other.onboardingCompleted == onboardingCompleted)&&(identical(other.englishLevel, englishLevel) || other.englishLevel == englishLevel)&&(identical(other.dailyWordGoal, dailyWordGoal) || other.dailyWordGoal == dailyWordGoal)&&(identical(other.primaryGoal, primaryGoal) || other.primaryGoal == primaryGoal)&&const DeepCollectionEquality().equals(other.interestCategoryIds, interestCategoryIds)&&(identical(other.themePreference, themePreference) || other.themePreference == themePreference)&&(identical(other.colorPalette, colorPalette) || other.colorPalette == colorPalette)&&(identical(other.cardStyle, cardStyle) || other.cardStyle == cardStyle)&&(identical(other.cornerStyle, cornerStyle) || other.cornerStyle == cornerStyle)&&(identical(other.typographyStyle, typographyStyle) || other.typographyStyle == typographyStyle)&&(identical(other.highlightStyle, highlightStyle) || other.highlightStyle == highlightStyle)&&(identical(other.navBarStyle, navBarStyle) || other.navBarStyle == navBarStyle)&&(identical(other.visualPlateVariant, visualPlateVariant) || other.visualPlateVariant == visualPlateVariant)&&(identical(other.notificationsEnabled, notificationsEnabled) || other.notificationsEnabled == notificationsEnabled)&&(identical(other.reminderHour, reminderHour) || other.reminderHour == reminderHour)&&(identical(other.reminderMinute, reminderMinute) || other.reminderMinute == reminderMinute));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UserPreferences&&(identical(other.onboardingCompleted, onboardingCompleted) || other.onboardingCompleted == onboardingCompleted)&&(identical(other.englishLevel, englishLevel) || other.englishLevel == englishLevel)&&(identical(other.dailyWordGoal, dailyWordGoal) || other.dailyWordGoal == dailyWordGoal)&&(identical(other.primaryGoal, primaryGoal) || other.primaryGoal == primaryGoal)&&const DeepCollectionEquality().equals(other.interestCategoryIds, interestCategoryIds)&&(identical(other.themePreference, themePreference) || other.themePreference == themePreference)&&(identical(other.colorPalette, colorPalette) || other.colorPalette == colorPalette)&&(identical(other.cardStyle, cardStyle) || other.cardStyle == cardStyle)&&(identical(other.cornerStyle, cornerStyle) || other.cornerStyle == cornerStyle)&&(identical(other.typographyStyle, typographyStyle) || other.typographyStyle == typographyStyle)&&(identical(other.iconPack, iconPack) || other.iconPack == iconPack)&&(identical(other.iconMotion, iconMotion) || other.iconMotion == iconMotion)&&(identical(other.highlightStyle, highlightStyle) || other.highlightStyle == highlightStyle)&&(identical(other.navBarStyle, navBarStyle) || other.navBarStyle == navBarStyle)&&(identical(other.visualPlateVariant, visualPlateVariant) || other.visualPlateVariant == visualPlateVariant)&&(identical(other.notificationsEnabled, notificationsEnabled) || other.notificationsEnabled == notificationsEnabled)&&(identical(other.reminderHour, reminderHour) || other.reminderHour == reminderHour)&&(identical(other.reminderMinute, reminderMinute) || other.reminderMinute == reminderMinute));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,onboardingCompleted,englishLevel,dailyWordGoal,primaryGoal,const DeepCollectionEquality().hash(interestCategoryIds),themePreference,colorPalette,cardStyle,cornerStyle,typographyStyle,highlightStyle,navBarStyle,visualPlateVariant,notificationsEnabled,reminderHour,reminderMinute);
+int get hashCode => Object.hash(runtimeType,onboardingCompleted,englishLevel,dailyWordGoal,primaryGoal,const DeepCollectionEquality().hash(interestCategoryIds),themePreference,colorPalette,cardStyle,cornerStyle,typographyStyle,iconPack,iconMotion,highlightStyle,navBarStyle,visualPlateVariant,notificationsEnabled,reminderHour,reminderMinute);
 
 @override
 String toString() {
-  return 'UserPreferences(onboardingCompleted: $onboardingCompleted, englishLevel: $englishLevel, dailyWordGoal: $dailyWordGoal, primaryGoal: $primaryGoal, interestCategoryIds: $interestCategoryIds, themePreference: $themePreference, colorPalette: $colorPalette, cardStyle: $cardStyle, cornerStyle: $cornerStyle, typographyStyle: $typographyStyle, highlightStyle: $highlightStyle, navBarStyle: $navBarStyle, visualPlateVariant: $visualPlateVariant, notificationsEnabled: $notificationsEnabled, reminderHour: $reminderHour, reminderMinute: $reminderMinute)';
+  return 'UserPreferences(onboardingCompleted: $onboardingCompleted, englishLevel: $englishLevel, dailyWordGoal: $dailyWordGoal, primaryGoal: $primaryGoal, interestCategoryIds: $interestCategoryIds, themePreference: $themePreference, colorPalette: $colorPalette, cardStyle: $cardStyle, cornerStyle: $cornerStyle, typographyStyle: $typographyStyle, iconPack: $iconPack, iconMotion: $iconMotion, highlightStyle: $highlightStyle, navBarStyle: $navBarStyle, visualPlateVariant: $visualPlateVariant, notificationsEnabled: $notificationsEnabled, reminderHour: $reminderHour, reminderMinute: $reminderMinute)';
 }
 
 
@@ -48,7 +48,7 @@ abstract mixin class $UserPreferencesCopyWith<$Res>  {
   factory $UserPreferencesCopyWith(UserPreferences value, $Res Function(UserPreferences) _then) = _$UserPreferencesCopyWithImpl;
 @useResult
 $Res call({
- bool onboardingCompleted, DifficultyLevel englishLevel, int dailyWordGoal, LearningGoal primaryGoal, List<String> interestCategoryIds, ThemePreference themePreference, ColorPalettePreset colorPalette, CardStylePreset cardStyle, CornerStylePreset cornerStyle, TypographyStylePreset typographyStyle, HighlightStylePreset highlightStyle, NavBarStylePreset navBarStyle, VisualPlateVariant visualPlateVariant, bool notificationsEnabled, int reminderHour, int reminderMinute
+ bool onboardingCompleted, DifficultyLevel englishLevel, int dailyWordGoal, LearningGoal primaryGoal, List<String> interestCategoryIds, ThemePreference themePreference, ColorPalettePreset colorPalette, CardStylePreset cardStyle, CornerStylePreset cornerStyle, TypographyStylePreset typographyStyle, IconPackPreset iconPack, IconMotionPreset iconMotion, HighlightStylePreset highlightStyle, NavBarStylePreset navBarStyle, VisualPlateVariant visualPlateVariant, bool notificationsEnabled, int reminderHour, int reminderMinute
 });
 
 
@@ -65,7 +65,7 @@ class _$UserPreferencesCopyWithImpl<$Res>
 
 /// Create a copy of UserPreferences
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? onboardingCompleted = null,Object? englishLevel = null,Object? dailyWordGoal = null,Object? primaryGoal = null,Object? interestCategoryIds = null,Object? themePreference = null,Object? colorPalette = null,Object? cardStyle = null,Object? cornerStyle = null,Object? typographyStyle = null,Object? highlightStyle = null,Object? navBarStyle = null,Object? visualPlateVariant = null,Object? notificationsEnabled = null,Object? reminderHour = null,Object? reminderMinute = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? onboardingCompleted = null,Object? englishLevel = null,Object? dailyWordGoal = null,Object? primaryGoal = null,Object? interestCategoryIds = null,Object? themePreference = null,Object? colorPalette = null,Object? cardStyle = null,Object? cornerStyle = null,Object? typographyStyle = null,Object? iconPack = null,Object? iconMotion = null,Object? highlightStyle = null,Object? navBarStyle = null,Object? visualPlateVariant = null,Object? notificationsEnabled = null,Object? reminderHour = null,Object? reminderMinute = null,}) {
   return _then(_self.copyWith(
 onboardingCompleted: null == onboardingCompleted ? _self.onboardingCompleted : onboardingCompleted // ignore: cast_nullable_to_non_nullable
 as bool,englishLevel: null == englishLevel ? _self.englishLevel : englishLevel // ignore: cast_nullable_to_non_nullable
@@ -77,7 +77,9 @@ as ThemePreference,colorPalette: null == colorPalette ? _self.colorPalette : col
 as ColorPalettePreset,cardStyle: null == cardStyle ? _self.cardStyle : cardStyle // ignore: cast_nullable_to_non_nullable
 as CardStylePreset,cornerStyle: null == cornerStyle ? _self.cornerStyle : cornerStyle // ignore: cast_nullable_to_non_nullable
 as CornerStylePreset,typographyStyle: null == typographyStyle ? _self.typographyStyle : typographyStyle // ignore: cast_nullable_to_non_nullable
-as TypographyStylePreset,highlightStyle: null == highlightStyle ? _self.highlightStyle : highlightStyle // ignore: cast_nullable_to_non_nullable
+as TypographyStylePreset,iconPack: null == iconPack ? _self.iconPack : iconPack // ignore: cast_nullable_to_non_nullable
+as IconPackPreset,iconMotion: null == iconMotion ? _self.iconMotion : iconMotion // ignore: cast_nullable_to_non_nullable
+as IconMotionPreset,highlightStyle: null == highlightStyle ? _self.highlightStyle : highlightStyle // ignore: cast_nullable_to_non_nullable
 as HighlightStylePreset,navBarStyle: null == navBarStyle ? _self.navBarStyle : navBarStyle // ignore: cast_nullable_to_non_nullable
 as NavBarStylePreset,visualPlateVariant: null == visualPlateVariant ? _self.visualPlateVariant : visualPlateVariant // ignore: cast_nullable_to_non_nullable
 as VisualPlateVariant,notificationsEnabled: null == notificationsEnabled ? _self.notificationsEnabled : notificationsEnabled // ignore: cast_nullable_to_non_nullable
@@ -168,10 +170,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool onboardingCompleted,  DifficultyLevel englishLevel,  int dailyWordGoal,  LearningGoal primaryGoal,  List<String> interestCategoryIds,  ThemePreference themePreference,  ColorPalettePreset colorPalette,  CardStylePreset cardStyle,  CornerStylePreset cornerStyle,  TypographyStylePreset typographyStyle,  HighlightStylePreset highlightStyle,  NavBarStylePreset navBarStyle,  VisualPlateVariant visualPlateVariant,  bool notificationsEnabled,  int reminderHour,  int reminderMinute)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool onboardingCompleted,  DifficultyLevel englishLevel,  int dailyWordGoal,  LearningGoal primaryGoal,  List<String> interestCategoryIds,  ThemePreference themePreference,  ColorPalettePreset colorPalette,  CardStylePreset cardStyle,  CornerStylePreset cornerStyle,  TypographyStylePreset typographyStyle,  IconPackPreset iconPack,  IconMotionPreset iconMotion,  HighlightStylePreset highlightStyle,  NavBarStylePreset navBarStyle,  VisualPlateVariant visualPlateVariant,  bool notificationsEnabled,  int reminderHour,  int reminderMinute)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _UserPreferences() when $default != null:
-return $default(_that.onboardingCompleted,_that.englishLevel,_that.dailyWordGoal,_that.primaryGoal,_that.interestCategoryIds,_that.themePreference,_that.colorPalette,_that.cardStyle,_that.cornerStyle,_that.typographyStyle,_that.highlightStyle,_that.navBarStyle,_that.visualPlateVariant,_that.notificationsEnabled,_that.reminderHour,_that.reminderMinute);case _:
+return $default(_that.onboardingCompleted,_that.englishLevel,_that.dailyWordGoal,_that.primaryGoal,_that.interestCategoryIds,_that.themePreference,_that.colorPalette,_that.cardStyle,_that.cornerStyle,_that.typographyStyle,_that.iconPack,_that.iconMotion,_that.highlightStyle,_that.navBarStyle,_that.visualPlateVariant,_that.notificationsEnabled,_that.reminderHour,_that.reminderMinute);case _:
   return orElse();
 
 }
@@ -189,10 +191,10 @@ return $default(_that.onboardingCompleted,_that.englishLevel,_that.dailyWordGoal
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool onboardingCompleted,  DifficultyLevel englishLevel,  int dailyWordGoal,  LearningGoal primaryGoal,  List<String> interestCategoryIds,  ThemePreference themePreference,  ColorPalettePreset colorPalette,  CardStylePreset cardStyle,  CornerStylePreset cornerStyle,  TypographyStylePreset typographyStyle,  HighlightStylePreset highlightStyle,  NavBarStylePreset navBarStyle,  VisualPlateVariant visualPlateVariant,  bool notificationsEnabled,  int reminderHour,  int reminderMinute)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool onboardingCompleted,  DifficultyLevel englishLevel,  int dailyWordGoal,  LearningGoal primaryGoal,  List<String> interestCategoryIds,  ThemePreference themePreference,  ColorPalettePreset colorPalette,  CardStylePreset cardStyle,  CornerStylePreset cornerStyle,  TypographyStylePreset typographyStyle,  IconPackPreset iconPack,  IconMotionPreset iconMotion,  HighlightStylePreset highlightStyle,  NavBarStylePreset navBarStyle,  VisualPlateVariant visualPlateVariant,  bool notificationsEnabled,  int reminderHour,  int reminderMinute)  $default,) {final _that = this;
 switch (_that) {
 case _UserPreferences():
-return $default(_that.onboardingCompleted,_that.englishLevel,_that.dailyWordGoal,_that.primaryGoal,_that.interestCategoryIds,_that.themePreference,_that.colorPalette,_that.cardStyle,_that.cornerStyle,_that.typographyStyle,_that.highlightStyle,_that.navBarStyle,_that.visualPlateVariant,_that.notificationsEnabled,_that.reminderHour,_that.reminderMinute);case _:
+return $default(_that.onboardingCompleted,_that.englishLevel,_that.dailyWordGoal,_that.primaryGoal,_that.interestCategoryIds,_that.themePreference,_that.colorPalette,_that.cardStyle,_that.cornerStyle,_that.typographyStyle,_that.iconPack,_that.iconMotion,_that.highlightStyle,_that.navBarStyle,_that.visualPlateVariant,_that.notificationsEnabled,_that.reminderHour,_that.reminderMinute);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -209,10 +211,10 @@ return $default(_that.onboardingCompleted,_that.englishLevel,_that.dailyWordGoal
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool onboardingCompleted,  DifficultyLevel englishLevel,  int dailyWordGoal,  LearningGoal primaryGoal,  List<String> interestCategoryIds,  ThemePreference themePreference,  ColorPalettePreset colorPalette,  CardStylePreset cardStyle,  CornerStylePreset cornerStyle,  TypographyStylePreset typographyStyle,  HighlightStylePreset highlightStyle,  NavBarStylePreset navBarStyle,  VisualPlateVariant visualPlateVariant,  bool notificationsEnabled,  int reminderHour,  int reminderMinute)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool onboardingCompleted,  DifficultyLevel englishLevel,  int dailyWordGoal,  LearningGoal primaryGoal,  List<String> interestCategoryIds,  ThemePreference themePreference,  ColorPalettePreset colorPalette,  CardStylePreset cardStyle,  CornerStylePreset cornerStyle,  TypographyStylePreset typographyStyle,  IconPackPreset iconPack,  IconMotionPreset iconMotion,  HighlightStylePreset highlightStyle,  NavBarStylePreset navBarStyle,  VisualPlateVariant visualPlateVariant,  bool notificationsEnabled,  int reminderHour,  int reminderMinute)?  $default,) {final _that = this;
 switch (_that) {
 case _UserPreferences() when $default != null:
-return $default(_that.onboardingCompleted,_that.englishLevel,_that.dailyWordGoal,_that.primaryGoal,_that.interestCategoryIds,_that.themePreference,_that.colorPalette,_that.cardStyle,_that.cornerStyle,_that.typographyStyle,_that.highlightStyle,_that.navBarStyle,_that.visualPlateVariant,_that.notificationsEnabled,_that.reminderHour,_that.reminderMinute);case _:
+return $default(_that.onboardingCompleted,_that.englishLevel,_that.dailyWordGoal,_that.primaryGoal,_that.interestCategoryIds,_that.themePreference,_that.colorPalette,_that.cardStyle,_that.cornerStyle,_that.typographyStyle,_that.iconPack,_that.iconMotion,_that.highlightStyle,_that.navBarStyle,_that.visualPlateVariant,_that.notificationsEnabled,_that.reminderHour,_that.reminderMinute);case _:
   return null;
 
 }
@@ -224,7 +226,7 @@ return $default(_that.onboardingCompleted,_that.englishLevel,_that.dailyWordGoal
 @JsonSerializable()
 
 class _UserPreferences implements UserPreferences {
-  const _UserPreferences({this.onboardingCompleted = false, this.englishLevel = DifficultyLevel.intermediate, this.dailyWordGoal = 5, this.primaryGoal = LearningGoal.everydayCommunication, final  List<String> interestCategoryIds = const [], this.themePreference = ThemePreference.system, this.colorPalette = ColorPalettePreset.slateEditorial, this.cardStyle = CardStylePreset.tonal, this.cornerStyle = CornerStylePreset.balanced, this.typographyStyle = TypographyStylePreset.editorialSerif, this.highlightStyle = HighlightStylePreset.underline, this.navBarStyle = NavBarStylePreset.frostedGlass, this.visualPlateVariant = VisualPlateVariant.mistyValley, this.notificationsEnabled = false, this.reminderHour = 9, this.reminderMinute = 0}): _interestCategoryIds = interestCategoryIds;
+  const _UserPreferences({this.onboardingCompleted = false, this.englishLevel = DifficultyLevel.intermediate, this.dailyWordGoal = 5, this.primaryGoal = LearningGoal.everydayCommunication, final  List<String> interestCategoryIds = const [], this.themePreference = ThemePreference.system, this.colorPalette = ColorPalettePreset.slateEditorial, this.cardStyle = CardStylePreset.tonal, this.cornerStyle = CornerStylePreset.balanced, this.typographyStyle = TypographyStylePreset.editorialSerif, this.iconPack = IconPackPreset.hugeRounded, this.iconMotion = IconMotionPreset.morph, this.highlightStyle = HighlightStylePreset.underline, this.navBarStyle = NavBarStylePreset.frostedGlass, this.visualPlateVariant = VisualPlateVariant.mistyValley, this.notificationsEnabled = false, this.reminderHour = 9, this.reminderMinute = 0}): _interestCategoryIds = interestCategoryIds;
   factory _UserPreferences.fromJson(Map<String, dynamic> json) => _$UserPreferencesFromJson(json);
 
 @override@JsonKey() final  bool onboardingCompleted;
@@ -243,6 +245,8 @@ class _UserPreferences implements UserPreferences {
 @override@JsonKey() final  CardStylePreset cardStyle;
 @override@JsonKey() final  CornerStylePreset cornerStyle;
 @override@JsonKey() final  TypographyStylePreset typographyStyle;
+@override@JsonKey() final  IconPackPreset iconPack;
+@override@JsonKey() final  IconMotionPreset iconMotion;
 @override@JsonKey() final  HighlightStylePreset highlightStyle;
 @override@JsonKey() final  NavBarStylePreset navBarStyle;
 @override@JsonKey() final  VisualPlateVariant visualPlateVariant;
@@ -263,16 +267,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _UserPreferences&&(identical(other.onboardingCompleted, onboardingCompleted) || other.onboardingCompleted == onboardingCompleted)&&(identical(other.englishLevel, englishLevel) || other.englishLevel == englishLevel)&&(identical(other.dailyWordGoal, dailyWordGoal) || other.dailyWordGoal == dailyWordGoal)&&(identical(other.primaryGoal, primaryGoal) || other.primaryGoal == primaryGoal)&&const DeepCollectionEquality().equals(other._interestCategoryIds, _interestCategoryIds)&&(identical(other.themePreference, themePreference) || other.themePreference == themePreference)&&(identical(other.colorPalette, colorPalette) || other.colorPalette == colorPalette)&&(identical(other.cardStyle, cardStyle) || other.cardStyle == cardStyle)&&(identical(other.cornerStyle, cornerStyle) || other.cornerStyle == cornerStyle)&&(identical(other.typographyStyle, typographyStyle) || other.typographyStyle == typographyStyle)&&(identical(other.highlightStyle, highlightStyle) || other.highlightStyle == highlightStyle)&&(identical(other.navBarStyle, navBarStyle) || other.navBarStyle == navBarStyle)&&(identical(other.visualPlateVariant, visualPlateVariant) || other.visualPlateVariant == visualPlateVariant)&&(identical(other.notificationsEnabled, notificationsEnabled) || other.notificationsEnabled == notificationsEnabled)&&(identical(other.reminderHour, reminderHour) || other.reminderHour == reminderHour)&&(identical(other.reminderMinute, reminderMinute) || other.reminderMinute == reminderMinute));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _UserPreferences&&(identical(other.onboardingCompleted, onboardingCompleted) || other.onboardingCompleted == onboardingCompleted)&&(identical(other.englishLevel, englishLevel) || other.englishLevel == englishLevel)&&(identical(other.dailyWordGoal, dailyWordGoal) || other.dailyWordGoal == dailyWordGoal)&&(identical(other.primaryGoal, primaryGoal) || other.primaryGoal == primaryGoal)&&const DeepCollectionEquality().equals(other._interestCategoryIds, _interestCategoryIds)&&(identical(other.themePreference, themePreference) || other.themePreference == themePreference)&&(identical(other.colorPalette, colorPalette) || other.colorPalette == colorPalette)&&(identical(other.cardStyle, cardStyle) || other.cardStyle == cardStyle)&&(identical(other.cornerStyle, cornerStyle) || other.cornerStyle == cornerStyle)&&(identical(other.typographyStyle, typographyStyle) || other.typographyStyle == typographyStyle)&&(identical(other.iconPack, iconPack) || other.iconPack == iconPack)&&(identical(other.iconMotion, iconMotion) || other.iconMotion == iconMotion)&&(identical(other.highlightStyle, highlightStyle) || other.highlightStyle == highlightStyle)&&(identical(other.navBarStyle, navBarStyle) || other.navBarStyle == navBarStyle)&&(identical(other.visualPlateVariant, visualPlateVariant) || other.visualPlateVariant == visualPlateVariant)&&(identical(other.notificationsEnabled, notificationsEnabled) || other.notificationsEnabled == notificationsEnabled)&&(identical(other.reminderHour, reminderHour) || other.reminderHour == reminderHour)&&(identical(other.reminderMinute, reminderMinute) || other.reminderMinute == reminderMinute));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,onboardingCompleted,englishLevel,dailyWordGoal,primaryGoal,const DeepCollectionEquality().hash(_interestCategoryIds),themePreference,colorPalette,cardStyle,cornerStyle,typographyStyle,highlightStyle,navBarStyle,visualPlateVariant,notificationsEnabled,reminderHour,reminderMinute);
+int get hashCode => Object.hash(runtimeType,onboardingCompleted,englishLevel,dailyWordGoal,primaryGoal,const DeepCollectionEquality().hash(_interestCategoryIds),themePreference,colorPalette,cardStyle,cornerStyle,typographyStyle,iconPack,iconMotion,highlightStyle,navBarStyle,visualPlateVariant,notificationsEnabled,reminderHour,reminderMinute);
 
 @override
 String toString() {
-  return 'UserPreferences(onboardingCompleted: $onboardingCompleted, englishLevel: $englishLevel, dailyWordGoal: $dailyWordGoal, primaryGoal: $primaryGoal, interestCategoryIds: $interestCategoryIds, themePreference: $themePreference, colorPalette: $colorPalette, cardStyle: $cardStyle, cornerStyle: $cornerStyle, typographyStyle: $typographyStyle, highlightStyle: $highlightStyle, navBarStyle: $navBarStyle, visualPlateVariant: $visualPlateVariant, notificationsEnabled: $notificationsEnabled, reminderHour: $reminderHour, reminderMinute: $reminderMinute)';
+  return 'UserPreferences(onboardingCompleted: $onboardingCompleted, englishLevel: $englishLevel, dailyWordGoal: $dailyWordGoal, primaryGoal: $primaryGoal, interestCategoryIds: $interestCategoryIds, themePreference: $themePreference, colorPalette: $colorPalette, cardStyle: $cardStyle, cornerStyle: $cornerStyle, typographyStyle: $typographyStyle, iconPack: $iconPack, iconMotion: $iconMotion, highlightStyle: $highlightStyle, navBarStyle: $navBarStyle, visualPlateVariant: $visualPlateVariant, notificationsEnabled: $notificationsEnabled, reminderHour: $reminderHour, reminderMinute: $reminderMinute)';
 }
 
 
@@ -283,7 +287,7 @@ abstract mixin class _$UserPreferencesCopyWith<$Res> implements $UserPreferences
   factory _$UserPreferencesCopyWith(_UserPreferences value, $Res Function(_UserPreferences) _then) = __$UserPreferencesCopyWithImpl;
 @override @useResult
 $Res call({
- bool onboardingCompleted, DifficultyLevel englishLevel, int dailyWordGoal, LearningGoal primaryGoal, List<String> interestCategoryIds, ThemePreference themePreference, ColorPalettePreset colorPalette, CardStylePreset cardStyle, CornerStylePreset cornerStyle, TypographyStylePreset typographyStyle, HighlightStylePreset highlightStyle, NavBarStylePreset navBarStyle, VisualPlateVariant visualPlateVariant, bool notificationsEnabled, int reminderHour, int reminderMinute
+ bool onboardingCompleted, DifficultyLevel englishLevel, int dailyWordGoal, LearningGoal primaryGoal, List<String> interestCategoryIds, ThemePreference themePreference, ColorPalettePreset colorPalette, CardStylePreset cardStyle, CornerStylePreset cornerStyle, TypographyStylePreset typographyStyle, IconPackPreset iconPack, IconMotionPreset iconMotion, HighlightStylePreset highlightStyle, NavBarStylePreset navBarStyle, VisualPlateVariant visualPlateVariant, bool notificationsEnabled, int reminderHour, int reminderMinute
 });
 
 
@@ -300,7 +304,7 @@ class __$UserPreferencesCopyWithImpl<$Res>
 
 /// Create a copy of UserPreferences
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? onboardingCompleted = null,Object? englishLevel = null,Object? dailyWordGoal = null,Object? primaryGoal = null,Object? interestCategoryIds = null,Object? themePreference = null,Object? colorPalette = null,Object? cardStyle = null,Object? cornerStyle = null,Object? typographyStyle = null,Object? highlightStyle = null,Object? navBarStyle = null,Object? visualPlateVariant = null,Object? notificationsEnabled = null,Object? reminderHour = null,Object? reminderMinute = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? onboardingCompleted = null,Object? englishLevel = null,Object? dailyWordGoal = null,Object? primaryGoal = null,Object? interestCategoryIds = null,Object? themePreference = null,Object? colorPalette = null,Object? cardStyle = null,Object? cornerStyle = null,Object? typographyStyle = null,Object? iconPack = null,Object? iconMotion = null,Object? highlightStyle = null,Object? navBarStyle = null,Object? visualPlateVariant = null,Object? notificationsEnabled = null,Object? reminderHour = null,Object? reminderMinute = null,}) {
   return _then(_UserPreferences(
 onboardingCompleted: null == onboardingCompleted ? _self.onboardingCompleted : onboardingCompleted // ignore: cast_nullable_to_non_nullable
 as bool,englishLevel: null == englishLevel ? _self.englishLevel : englishLevel // ignore: cast_nullable_to_non_nullable
@@ -312,7 +316,9 @@ as ThemePreference,colorPalette: null == colorPalette ? _self.colorPalette : col
 as ColorPalettePreset,cardStyle: null == cardStyle ? _self.cardStyle : cardStyle // ignore: cast_nullable_to_non_nullable
 as CardStylePreset,cornerStyle: null == cornerStyle ? _self.cornerStyle : cornerStyle // ignore: cast_nullable_to_non_nullable
 as CornerStylePreset,typographyStyle: null == typographyStyle ? _self.typographyStyle : typographyStyle // ignore: cast_nullable_to_non_nullable
-as TypographyStylePreset,highlightStyle: null == highlightStyle ? _self.highlightStyle : highlightStyle // ignore: cast_nullable_to_non_nullable
+as TypographyStylePreset,iconPack: null == iconPack ? _self.iconPack : iconPack // ignore: cast_nullable_to_non_nullable
+as IconPackPreset,iconMotion: null == iconMotion ? _self.iconMotion : iconMotion // ignore: cast_nullable_to_non_nullable
+as IconMotionPreset,highlightStyle: null == highlightStyle ? _self.highlightStyle : highlightStyle // ignore: cast_nullable_to_non_nullable
 as HighlightStylePreset,navBarStyle: null == navBarStyle ? _self.navBarStyle : navBarStyle // ignore: cast_nullable_to_non_nullable
 as NavBarStylePreset,visualPlateVariant: null == visualPlateVariant ? _self.visualPlateVariant : visualPlateVariant // ignore: cast_nullable_to_non_nullable
 as VisualPlateVariant,notificationsEnabled: null == notificationsEnabled ? _self.notificationsEnabled : notificationsEnabled // ignore: cast_nullable_to_non_nullable

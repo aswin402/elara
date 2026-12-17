@@ -7,6 +7,7 @@ import '../../app/theme/app_spacing.dart';
 import '../../app/theme/app_style_tokens.dart';
 import '../../shared/models/user_preferences.dart';
 import '../utils/word_text_matcher.dart';
+import 'elara_icons.dart';
 
 /// Shared grammatical pluralization helper to avoid ad-hoc ternaries and
 /// `"1 words"` bugs across screens.
@@ -314,11 +315,13 @@ class ElaraPrimaryButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.icon,
+    this.elaraIcon,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final IconData? icon;
+  final ElaraIconId? elaraIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -363,7 +366,10 @@ class ElaraPrimaryButton extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      if (icon != null) ...[
+                      if (elaraIcon != null) ...[
+                        ElaraIcon(elaraIcon!, size: 19, color: colors.onPrimary),
+                        const SizedBox(width: 8),
+                      ] else if (icon != null) ...[
                         Icon(icon, size: 19, color: colors.onPrimary),
                         const SizedBox(width: 8),
                       ],
@@ -425,6 +431,7 @@ class ElaraPillBadge extends StatelessWidget {
     this.foregroundColor,
     this.borderColor,
     this.icon,
+    this.elaraIcon,
     this.padding = const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
   });
 
@@ -433,6 +440,7 @@ class ElaraPillBadge extends StatelessWidget {
   final Color? foregroundColor;
   final Color? borderColor;
   final IconData? icon;
+  final ElaraIconId? elaraIcon;
   final EdgeInsetsGeometry padding;
 
   @override
@@ -452,7 +460,10 @@ class ElaraPillBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (icon != null) ...[
+          if (elaraIcon != null) ...[
+            ElaraIcon(elaraIcon!, size: 14, color: fg),
+            const SizedBox(width: 6),
+          ] else if (icon != null) ...[
             Icon(icon, size: 14, color: fg),
             const SizedBox(width: 6),
           ],
@@ -516,14 +527,16 @@ class ElaraLoadingState extends StatelessWidget {
 class ElaraEmptyState extends StatelessWidget {
   const ElaraEmptyState({
     super.key,
-    required this.icon,
+    this.icon,
+    this.elaraIcon,
     required this.title,
     required this.subtitle,
     this.actionLabel,
     this.onAction,
-  });
+  }) : assert(icon != null || elaraIcon != null);
 
-  final IconData icon;
+  final IconData? icon;
+  final ElaraIconId? elaraIcon;
   final String title;
   final String subtitle;
   final String? actionLabel;
@@ -547,7 +560,15 @@ class ElaraEmptyState extends StatelessWidget {
                   color: colors.surfaceMid,
                   shape: BoxShape.circle,
                 ),
-                child: Icon(icon, size: 26, color: colors.textSecondary),
+                child: Center(
+                  child: elaraIcon != null
+                      ? ElaraIcon(
+                          elaraIcon!,
+                          size: 26,
+                          color: colors.textSecondary,
+                        )
+                      : Icon(icon, size: 26, color: colors.textSecondary),
+                ),
               ),
               const SizedBox(height: AppSpacing.lg),
               Text(
@@ -597,7 +618,7 @@ class ElaraErrorState extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.error_outline_rounded, size: 32, color: colors.error),
+              ElaraIcon(ElaraIconId.error, size: 32, color: colors.error),
               const SizedBox(height: AppSpacing.sm),
               Text(
                 'Something went awry',

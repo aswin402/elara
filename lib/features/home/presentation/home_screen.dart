@@ -13,6 +13,7 @@ import '../../../app/theme/app_spacing.dart';
 import '../../../app/theme/app_style_tokens.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../core/utils/word_text_matcher.dart';
+import '../../../core/widgets/elara_icons.dart';
 import '../../../core/widgets/elara_widgets.dart';
 import '../../../shared/models/user_preferences.dart';
 import '../../../shared/models/vocabulary_models.dart';
@@ -23,7 +24,7 @@ import '../../../shared/widgets/word_reading_view.dart';
 /// Home gallery modeled on "The Lexical Curator" editorial exhibit:
 /// opens straight onto today's featured word using [ElaraWordExhibitContent]
 /// with Meaning, Usage, responsive Atmospheric Visual Context, Synonyms &
-/// Antonyms, Curator Note, and a sleek floating bookmark pill above the dock.
+/// Antonyms, Curator Note, and a sleek icon-only floating bookmark button.
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
@@ -170,7 +171,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       const SizedBox(height: AppSpacing.lg),
                       if (featuredItem == null)
                         const ElaraEmptyState(
-                          icon: Icons.menu_book_outlined,
+                          elaraIcon: ElaraIconId.book,
                           title: 'No words available',
                           subtitle: 'Your offline catalog appears empty.',
                         )
@@ -215,7 +216,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             Positioned(
               right: AppSpacing.screenHorizontal,
               bottom: bottomInset + 10,
-              child: _FloatingBookmarkPill(
+              child: _FloatingBookmarkButton(
                 isBookmarked: activeWord.isBookmarked,
                 wordLabel: activeWord.word,
                 onTap: () => _toggleBookmark(activeWord),
@@ -256,20 +257,30 @@ class _EditorialTopBar extends StatelessWidget {
         const Spacer(),
         IconButton(
           onPressed: onSearch,
-          icon: const Icon(Icons.search_rounded, size: 22),
+          icon: ElaraIcon(
+            ElaraIconId.search,
+            size: 21,
+            color: colors.textSecondary,
+          ),
           tooltip: 'Search vocabulary',
         ),
         IconButton(
           onPressed: onToggleTheme,
-          icon: Icon(
-            isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+          icon: ElaraIcon(
+            ElaraIconId.themeToggle,
+            active: isDark,
             size: 21,
+            color: colors.textSecondary,
           ),
           tooltip: isDark ? 'Switch to light theme' : 'Switch to dark theme',
         ),
         IconButton(
           onPressed: onSettings,
-          icon: const Icon(Icons.tune_rounded, size: 21),
+          icon: ElaraIcon(
+            ElaraIconId.settings,
+            size: 21,
+            color: colors.textSecondary,
+          ),
           tooltip: 'Settings',
         ),
       ],
@@ -277,10 +288,10 @@ class _EditorialTopBar extends StatelessWidget {
   }
 }
 
-/// Compact frosted/dark floating bookmark pill positioned directly above the
-/// bottom navigation bar for effortless one-thumb bookmarking.
-class _FloatingBookmarkPill extends StatelessWidget {
-  const _FloatingBookmarkPill({
+/// Sleek icon-only frosted floating bookmark button positioned tightly above
+/// the bottom navigation bar with morphing micro-animation on toggle.
+class _FloatingBookmarkButton extends StatelessWidget {
+  const _FloatingBookmarkButton({
     required this.isBookmarked,
     required this.wordLabel,
     required this.onTap,
@@ -301,12 +312,12 @@ class _FloatingBookmarkPill extends StatelessWidget {
         ? colors.accentSoft.withValues(alpha: 0.96)
         : (isDark
             ? colors.card.withValues(alpha: 0.90)
-            : colors.textPrimary.withValues(alpha: 0.90));
+            : colors.textPrimary.withValues(alpha: 0.92));
     final fgColor = isBookmarked
         ? colors.onAccentSoft
         : (isDark ? colors.textPrimary : colors.background);
     final borderColor = isBookmarked
-        ? colors.accent.withValues(alpha: 0.34)
+        ? colors.accent.withValues(alpha: 0.36)
         : (isDark
             ? colors.ghostBorder
             : colors.background.withValues(alpha: 0.14));
@@ -333,6 +344,8 @@ class _FloatingBookmarkPill extends StatelessWidget {
               child: AnimatedContainer(
                 duration: AppSpacing.motion(context, AppSpacing.motionFast),
                 curve: Curves.easeOut,
+                width: 50,
+                height: 50,
                 decoration: BoxDecoration(
                   color: bgColor,
                   borderRadius: radius,
@@ -343,43 +356,12 @@ class _FloatingBookmarkPill extends StatelessWidget {
                   child: InkWell(
                     onTap: onTap,
                     borderRadius: radius,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        minHeight: AppSpacing.minTouchTarget,
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 18,
-                          vertical: 11,
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            AnimatedSwitcher(
-                              duration: AppSpacing.motion(
-                                context,
-                                AppSpacing.motionFast,
-                              ),
-                              child: Icon(
-                                isBookmarked
-                                    ? Icons.bookmark_rounded
-                                    : Icons.bookmark_add_outlined,
-                                key: ValueKey(isBookmarked),
-                                size: 19,
-                                color: fgColor,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              isBookmarked ? 'Bookmarked' : 'Bookmark',
-                              style: context.textTheme.labelLarge?.copyWith(
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.w600,
-                                color: fgColor,
-                              ),
-                            ),
-                          ],
-                        ),
+                    child: Center(
+                      child: ElaraIcon(
+                        ElaraIconId.bookmark,
+                        active: isBookmarked,
+                        size: 22,
+                        color: fgColor,
                       ),
                     ),
                   ),

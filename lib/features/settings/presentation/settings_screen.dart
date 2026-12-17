@@ -11,6 +11,7 @@ import '../../../app/theme/app_spacing.dart';
 import '../../../app/theme/app_style_tokens.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../core/notifications/notification_service.dart';
+import '../../../core/widgets/elara_icons.dart';
 import '../../../core/widgets/elara_widgets.dart';
 import '../../../shared/models/sync_models.dart';
 import '../../../shared/models/user_preferences.dart';
@@ -19,8 +20,9 @@ import '../../../shared/providers/app_providers.dart';
 import '../../../shared/widgets/atmospheric_mood_card.dart';
 
 /// Dedicated Settings & Customization studio covering Library (Bookmarks),
-/// Theme & Color Palettes, Home Visual Card variants, Component Styles,
-/// Learning Preferences, Notifications, Sync, and About.
+/// Theme & Color Palettes, Curated Fonts (Apple/Luxury/OpenMono), Icon Packs &
+/// Motion, Home Visual Card variants, Component Styles, Learning Preferences,
+/// Notifications, Sync, and About.
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
 
@@ -30,12 +32,15 @@ class SettingsScreen extends ConsumerStatefulWidget {
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   bool _syncing = false;
+  bool _iconPreviewActive = false;
 
   bool _hasCustomVisuals(UserPreferences prefs) {
     return prefs.colorPalette != ColorPalettePreset.slateEditorial ||
         prefs.cardStyle != CardStylePreset.tonal ||
         prefs.cornerStyle != CornerStylePreset.balanced ||
         prefs.typographyStyle != TypographyStylePreset.editorialSerif ||
+        prefs.iconPack != IconPackPreset.hugeRounded ||
+        prefs.iconMotion != IconMotionPreset.morph ||
         prefs.highlightStyle != HighlightStylePreset.underline ||
         prefs.navBarStyle != NavBarStylePreset.frostedGlass ||
         prefs.visualPlateVariant != VisualPlateVariant.mistyValley;
@@ -271,9 +276,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
             child: Row(
               children: [
-                Icon(
-                  Icons.bookmarks_outlined,
-                  size: 20,
+                ElaraIcon(
+                  ElaraIconId.bookmarks,
+                  size: 21,
                   color: colors.accent,
                 ),
                 const SizedBox(width: AppSpacing.sm),
@@ -305,9 +310,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                   const SizedBox(width: 6),
                 ],
-                Icon(
-                  Icons.chevron_right_rounded,
-                  size: 20,
+                ElaraIcon(
+                  ElaraIconId.chevronRight,
+                  size: 18,
                   color: colors.outline,
                 ),
               ],
@@ -379,7 +384,93 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
           ),
 
-          // 3. Home Visual Card Artwork Variants
+          // 3. Fonts & Typography (Apple, Luxury Editorial, Minimal & OpenMono)
+          const SizedBox(height: AppSpacing.xl),
+          const ElaraSectionLabel('Fonts & Typography'),
+          const SizedBox(height: AppSpacing.sm),
+          const _LiveStylePreviewCard(),
+          const SizedBox(height: AppSpacing.md),
+          SizedBox(
+            height: 112,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: TypographyStylePreset.values.length,
+              separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.xs),
+              itemBuilder: (context, index) {
+                final preset = TypographyStylePreset.values[index];
+                return _FontSpecimenCard(
+                  preset: preset,
+                  selected: prefs.typographyStyle == preset,
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    notifier.updateTypographyStyle(preset);
+                  },
+                );
+              },
+            ),
+          ),
+
+          // 4. Icons & Micro-Motion (HugeIcons, Lucide, Fine Line, Morph & Lively)
+          const SizedBox(height: AppSpacing.xl),
+          ElaraSectionLabel(
+            'Icons & Motion',
+            trailing: TextButton(
+              onPressed: () {
+                HapticFeedback.selectionClick();
+                setState(() => _iconPreviewActive = !_iconPreviewActive);
+              },
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                minimumSize: const Size(0, 32),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              child: const Text('Preview motion'),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          SizedBox(
+            height: 108,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: IconPackPreset.values.length,
+              separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.xs),
+              itemBuilder: (context, index) {
+                final pack = IconPackPreset.values[index];
+                return _IconPackCard(
+                  pack: pack,
+                  selected: prefs.iconPack == pack,
+                  previewActive: _iconPreviewActive,
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    notifier.updateIconPack(pack);
+                    setState(() => _iconPreviewActive = !_iconPreviewActive);
+                  },
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          _StyleGroupCard(
+            title: 'Icon animation',
+            subtitle: 'State morphs, hover lift, and tap micro-motion',
+            child: Row(
+              children: IconMotionPreset.values.map((motion) {
+                return Expanded(
+                  child: _SegmentedPill(
+                    label: motion.label,
+                    selected: prefs.iconMotion == motion,
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      notifier.updateIconMotion(motion);
+                      setState(() => _iconPreviewActive = !_iconPreviewActive);
+                    },
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
+
+          // 5. Home Visual Card Artwork Variants
           const SizedBox(height: AppSpacing.xl),
           const ElaraSectionLabel('Home visual card'),
           const SizedBox(height: AppSpacing.sm),
@@ -403,12 +494,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
           ),
 
-          // 4. Component Styles + Live Style Preview
+          // 6. Component Styles
           const SizedBox(height: AppSpacing.xl),
           const ElaraSectionLabel('Component styles'),
           const SizedBox(height: AppSpacing.sm),
-          const _LiveStylePreviewCard(),
-          const SizedBox(height: AppSpacing.md),
 
           _StyleGroupCard(
             title: 'Card surface',
@@ -442,26 +531,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     onTap: () {
                       HapticFeedback.selectionClick();
                       notifier.updateCornerStyle(corner);
-                    },
-                  ),
-                );
-              }).toList(),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-
-          _StyleGroupCard(
-            title: 'Typography',
-            subtitle: 'Display word headings and reading copy pairing',
-            child: Row(
-              children: TypographyStylePreset.values.map((typo) {
-                return Expanded(
-                  child: _SegmentedPill(
-                    label: typo.label,
-                    selected: prefs.typographyStyle == typo,
-                    onTap: () {
-                      HapticFeedback.selectionClick();
-                      notifier.updateTypographyStyle(typo);
                     },
                   ),
                 );
@@ -509,7 +578,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
           ),
 
-          // 5. Learning Preferences
+          // 7. Learning Preferences
           const SizedBox(height: AppSpacing.xl),
           const ElaraSectionLabel('Daily word goal'),
           const SizedBox(height: AppSpacing.sm),
@@ -625,7 +694,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             error: (_, __) => const SizedBox.shrink(),
           ),
 
-          // 6. Notifications
+          // 8. Notifications
           const SizedBox(height: AppSpacing.xl),
           const ElaraSectionLabel('Notifications'),
           const SizedBox(height: AppSpacing.sm),
@@ -670,7 +739,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
           ),
 
-          // 7. Data synchronization
+          // 9. Data synchronization
           const SizedBox(height: AppSpacing.xl),
           const ElaraSectionLabel('Data synchronization'),
           const SizedBox(height: AppSpacing.sm),
@@ -717,16 +786,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   width: double.infinity,
                   child: OutlinedButton.icon(
                     onPressed: _syncing ? null : _syncNow,
-                    icon: _syncing
-                        ? SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: colors.accent,
-                            ),
-                          )
-                        : const Icon(Icons.sync_rounded, size: 19),
+                    icon: ElaraIcon(
+                      ElaraIconId.sync,
+                      spinning: _syncing,
+                      size: 18,
+                      color: _syncing ? colors.accent : colors.textPrimary,
+                    ),
                     label: Text(
                       _syncing ? 'Checking for updates…' : 'Sync vocabulary now',
                     ),
@@ -736,7 +801,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
           ),
 
-          // 8. About
+          // 10. About
           const SizedBox(height: AppSpacing.xl),
           const ElaraSectionLabel('About'),
           const SizedBox(height: AppSpacing.sm),
@@ -750,8 +815,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     'About ELARA',
                     style: context.textTheme.titleMedium,
                   ),
-                  trailing: Icon(
-                    Icons.chevron_right_rounded,
+                  trailing: ElaraIcon(
+                    ElaraIconId.chevronRight,
+                    size: 18,
                     color: colors.outline,
                   ),
                   onTap: _showAboutSheet,
@@ -765,8 +831,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     'Privacy Policy',
                     style: context.textTheme.titleMedium,
                   ),
-                  trailing: Icon(
-                    Icons.chevron_right_rounded,
+                  trailing: ElaraIcon(
+                    ElaraIconId.chevronRight,
+                    size: 18,
                     color: colors.outline,
                   ),
                   onTap: _showPrivacySheet,
@@ -794,8 +861,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 }
 
-/// Live preview card illustrating the active card style, corners, palette,
-/// typography pairing, and quote highlight in real time.
+/// Live preview card illustrating the active font, card style, corners,
+/// palette, and quote highlight in real time.
 class _LiveStylePreviewCard extends StatelessWidget {
   const _LiveStylePreviewCard();
 
@@ -827,7 +894,7 @@ class _LiveStylePreviewCard extends StatelessWidget {
                 ),
               ),
               ElaraPillBadge(
-                label: 'Adjective',
+                label: styles.typographyStyle.label,
                 backgroundColor: colors.accentSoft,
                 foregroundColor: colors.onAccentSoft,
                 padding: const EdgeInsets.symmetric(
@@ -846,6 +913,235 @@ class _LiveStylePreviewCard extends StatelessWidget {
             baseStyle: quoteBase,
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Interactive typographic specimen card rendered in its own actual bundled font.
+class _FontSpecimenCard extends StatelessWidget {
+  const _FontSpecimenCard({
+    required this.preset,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final TypographyStylePreset preset;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.elaraColors;
+    final styles = context.elaraStyles;
+    final radius = BorderRadius.circular(styles.radiusMd);
+    final displayFam = AppTypography.displayFamilyFor(preset);
+
+    return Semantics(
+      selected: selected,
+      button: true,
+      label: '${preset.label} font',
+      excludeSemantics: true,
+      child: Material(
+        color: selected ? colors.accentSoft : colors.surfaceLow,
+        borderRadius: radius,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: radius,
+          child: AnimatedContainer(
+            duration: AppSpacing.motion(context, AppSpacing.motionFast),
+            width: 148,
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+            decoration: BoxDecoration(
+              borderRadius: radius,
+              border: Border.all(
+                color: selected ? colors.accent : colors.ghostBorder,
+                width: selected ? 1.6 : 1.0,
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Aa',
+                      style: TextStyle(
+                        fontFamily: displayFam,
+                        fontSize: 28 * AppTypography.displayScaleFor(preset),
+                        fontWeight: FontWeight.w700,
+                        height: 1.05,
+                        color: selected
+                            ? colors.onAccentSoft
+                            : colors.textPrimary,
+                      ),
+                    ),
+                    const Spacer(),
+                    if (selected)
+                      ElaraIcon(
+                        ElaraIconId.checkCircle,
+                        size: 16,
+                        color: colors.accent,
+                      ),
+                  ],
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      preset.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontFamily: displayFam,
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                        color: selected
+                            ? colors.onAccentSoft
+                            : colors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      preset.subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.textTheme.bodySmall?.copyWith(
+                        fontSize: 10.5,
+                        color: selected
+                            ? colors.onAccentSoft.withValues(alpha: 0.80)
+                            : colors.outline,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Interactive icon pack preview card rendering live glyphs in that exact pack.
+class _IconPackCard extends StatelessWidget {
+  const _IconPackCard({
+    required this.pack,
+    required this.selected,
+    required this.previewActive,
+    required this.onTap,
+  });
+
+  final IconPackPreset pack;
+  final bool selected;
+  final bool previewActive;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.elaraColors;
+    final styles = context.elaraStyles;
+    final radius = BorderRadius.circular(styles.radiusMd);
+    final iconColor = selected ? colors.onAccentSoft : colors.textPrimary;
+
+    return Semantics(
+      selected: selected,
+      button: true,
+      label: '${pack.label} icon pack',
+      excludeSemantics: true,
+      child: Material(
+        color: selected ? colors.accentSoft : colors.surfaceLow,
+        borderRadius: radius,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: radius,
+          child: AnimatedContainer(
+            duration: AppSpacing.motion(context, AppSpacing.motionFast),
+            width: 152,
+            padding: const EdgeInsets.fromLTRB(14, 13, 14, 12),
+            decoration: BoxDecoration(
+              borderRadius: radius,
+              border: Border.all(
+                color: selected ? colors.accent : colors.ghostBorder,
+                width: selected ? 1.6 : 1.0,
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    ElaraIcon(
+                      ElaraIconId.home,
+                      active: previewActive,
+                      size: 19,
+                      color: iconColor,
+                      packOverride: pack,
+                    ),
+                    ElaraIcon(
+                      ElaraIconId.bookmark,
+                      active: previewActive,
+                      size: 19,
+                      color: iconColor,
+                      packOverride: pack,
+                    ),
+                    ElaraIcon(
+                      ElaraIconId.themeToggle,
+                      active: previewActive,
+                      size: 19,
+                      color: iconColor,
+                      packOverride: pack,
+                    ),
+                    ElaraIcon(
+                      ElaraIconId.sparkles,
+                      active: previewActive,
+                      size: 19,
+                      color: iconColor,
+                      packOverride: pack,
+                    ),
+                  ],
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      pack.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.textTheme.titleSmall?.copyWith(
+                        fontSize: 13,
+                        fontWeight:
+                            selected ? FontWeight.w700 : FontWeight.w600,
+                        color: selected
+                            ? colors.onAccentSoft
+                            : colors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      pack.subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.textTheme.bodySmall?.copyWith(
+                        fontSize: 10.5,
+                        color: selected
+                            ? colors.onAccentSoft.withValues(alpha: 0.80)
+                            : colors.outline,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -1028,10 +1324,13 @@ class _VisualVariantTile extends StatelessWidget {
                               color: colors.accent,
                               shape: BoxShape.circle,
                             ),
-                            child: Icon(
-                              Icons.check_rounded,
-                              size: 13,
-                              color: Theme.of(context).colorScheme.onSecondary,
+                            child: Center(
+                              child: ElaraIcon(
+                                ElaraIconId.check,
+                                size: 12,
+                                color:
+                                    Theme.of(context).colorScheme.onSecondary,
+                              ),
                             ),
                           ),
                         ),

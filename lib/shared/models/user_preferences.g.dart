@@ -40,6 +40,12 @@ _UserPreferences _$UserPreferencesFromJson(
         json['typographyStyle'],
       ) ??
       TypographyStylePreset.editorialSerif,
+  iconPack:
+      $enumDecodeNullable(_$IconPackPresetEnumMap, json['iconPack']) ??
+      IconPackPreset.hugeRounded,
+  iconMotion:
+      $enumDecodeNullable(_$IconMotionPresetEnumMap, json['iconMotion']) ??
+      IconMotionPreset.morph,
   highlightStyle:
       $enumDecodeNullable(
         _$HighlightStylePresetEnumMap,
@@ -73,6 +79,8 @@ Map<String, dynamic> _$UserPreferencesToJson(
   'cardStyle': _$CardStylePresetEnumMap[instance.cardStyle]!,
   'cornerStyle': _$CornerStylePresetEnumMap[instance.cornerStyle]!,
   'typographyStyle': _$TypographyStylePresetEnumMap[instance.typographyStyle]!,
+  'iconPack': _$IconPackPresetEnumMap[instance.iconPack]!,
+  'iconMotion': _$IconMotionPresetEnumMap[instance.iconMotion]!,
   'highlightStyle': _$HighlightStylePresetEnumMap[instance.highlightStyle]!,
   'navBarStyle': _$NavBarStylePresetEnumMap[instance.navBarStyle]!,
   'visualPlateVariant':
@@ -125,8 +133,27 @@ const _$CornerStylePresetEnumMap = {
 
 const _$TypographyStylePresetEnumMap = {
   TypographyStylePreset.editorialSerif: 'editorial_serif',
-  TypographyStylePreset.modernSans: 'modern_sans',
+  TypographyStylePreset.appleMinimal: 'apple_minimal',
+  TypographyStylePreset.luxuryCouture: 'luxury_couture',
+  TypographyStylePreset.maisonEditorial: 'maison_editorial',
   TypographyStylePreset.classicBook: 'classic_book',
+  TypographyStylePreset.modernSans: 'modern_sans',
+  TypographyStylePreset.minimalSwiss: 'minimal_swiss',
+  TypographyStylePreset.openMono: 'open_mono',
+};
+
+const _$IconPackPresetEnumMap = {
+  IconPackPreset.hugeRounded: 'huge_rounded',
+  IconPackPreset.lucideMinimal: 'lucide_minimal',
+  IconPackPreset.editorialThin: 'editorial_thin',
+  IconPackPreset.classicMaterial: 'classic_material',
+};
+
+const _$IconMotionPresetEnumMap = {
+  IconMotionPreset.morph: 'morph',
+  IconMotionPreset.lively: 'lively',
+  IconMotionPreset.subtle: 'subtle',
+  IconMotionPreset.still: 'still',
 };
 
 const _$HighlightStylePresetEnumMap = {

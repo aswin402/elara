@@ -7,6 +7,7 @@ import '../../../app/constants/app_constants.dart';
 import '../../../app/constants/app_routes.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_spacing.dart';
+import '../../../core/widgets/elara_icons.dart';
 import '../../../core/widgets/elara_widgets.dart';
 import '../../../shared/providers/app_providers.dart';
 import '../../../shared/widgets/word_reading_view.dart';
@@ -219,7 +220,11 @@ class _DailyLearningScreenState extends ConsumerState<DailyLearningScreen> {
                     children: [
                       IconButton(
                         onPressed: () => context.pop(),
-                        icon: const Icon(Icons.close_rounded),
+                        icon: ElaraIcon(
+                          ElaraIconId.close,
+                          size: 22,
+                          color: colors.textSecondary,
+                        ),
                         tooltip: 'Close session',
                       ),
                       Expanded(
@@ -252,10 +257,10 @@ class _DailyLearningScreenState extends ConsumerState<DailyLearningScreen> {
                       ),
                       IconButton(
                         onPressed: () => _toggleBookmark(activeItem.word.id),
-                        icon: Icon(
-                          activeItem.word.isBookmarked
-                              ? Icons.bookmark_rounded
-                              : Icons.bookmark_outline_rounded,
+                        icon: ElaraIcon(
+                          ElaraIconId.bookmark,
+                          active: activeItem.word.isBookmarked,
+                          size: 22,
                           color: activeItem.word.isBookmarked
                               ? colors.accent
                               : colors.textSecondary,
@@ -302,9 +307,7 @@ class _DailyLearningScreenState extends ConsumerState<DailyLearningScreen> {
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: ElaraPrimaryButton(
-                    icon: activeItem.completed
-                        ? Icons.check_rounded
-                        : Icons.done_rounded,
+                    elaraIcon: ElaraIconId.check,
                     label: primaryLabel,
                     onPressed: _marking
                         ? null

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme/app_colors.dart';
+import '../../../core/widgets/elara_icons.dart';
 import '../../../core/widgets/elara_widgets.dart';
 import '../../../shared/models/vocabulary_models.dart';
 import '../../../shared/providers/app_providers.dart';
@@ -131,10 +132,10 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
             actions: [
               IconButton(
                 onPressed: _toggleBookmark,
-                icon: Icon(
-                  word.isBookmarked
-                      ? Icons.bookmark_rounded
-                      : Icons.bookmark_outline_rounded,
+                icon: ElaraIcon(
+                  ElaraIconId.bookmark,
+                  active: word.isBookmarked,
+                  size: 22,
                   color:
                       word.isBookmarked ? colors.accent : colors.textSecondary,
                 ),
@@ -156,8 +157,9 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
               child: isLearned
                   ? OutlinedButton.icon(
                       onPressed: null,
-                      icon: Icon(
-                        Icons.check_circle_outline_rounded,
+                      icon: ElaraIcon(
+                        ElaraIconId.checkCircle,
+                        size: 18,
                         color: colors.success.withValues(alpha: 0.75),
                       ),
                       label: Text(
@@ -168,7 +170,7 @@ class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
                       ),
                     )
                   : ElaraPrimaryButton(
-                      icon: Icons.done_rounded,
+                      elaraIcon: ElaraIconId.check,
                       label: 'Mark as learned',
                       onPressed: _busy ? null : _markLearned,
                     ),

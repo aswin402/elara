@@ -4,6 +4,7 @@ import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_spacing.dart';
 import '../../app/theme/app_style_tokens.dart';
 import '../../app/theme/app_typography.dart';
+import '../../core/widgets/elara_icons.dart';
 import '../../core/widgets/elara_widgets.dart';
 import '../models/vocabulary_models.dart';
 
@@ -57,8 +58,8 @@ class WordSummaryTile extends StatelessWidget {
                     ),
                     if (word.status.isLearned) ...[
                       const SizedBox(width: AppSpacing.xs),
-                      Icon(
-                        Icons.check_circle_rounded,
+                      ElaraIcon(
+                        ElaraIconId.checkCircle,
                         size: 16,
                         color: colors.success,
                         semanticLabel: word.status.label,
@@ -88,10 +89,10 @@ class WordSummaryTile extends StatelessWidget {
           IconButton(
             onPressed: onBookmarkTap,
             tooltip: word.isBookmarked ? 'Remove bookmark' : 'Bookmark word',
-            icon: Icon(
-              word.isBookmarked
-                  ? Icons.bookmark_rounded
-                  : Icons.bookmark_outline_rounded,
+            icon: ElaraIcon(
+              ElaraIconId.bookmark,
+              active: word.isBookmarked,
+              size: 21,
               color: word.isBookmarked ? colors.accent : colors.outline,
             ),
           ),

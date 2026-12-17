@@ -23,6 +23,8 @@ abstract final class AppTheme {
     CornerStylePreset cornerStyle = CornerStylePreset.balanced,
     TypographyStylePreset typographyStyle =
         TypographyStylePreset.editorialSerif,
+    IconPackPreset iconPack = IconPackPreset.hugeRounded,
+    IconMotionPreset iconMotion = IconMotionPreset.morph,
     HighlightStylePreset highlightStyle = HighlightStylePreset.underline,
     NavBarStylePreset navBarStyle = NavBarStylePreset.frostedGlass,
   }) {
@@ -32,6 +34,8 @@ abstract final class AppTheme {
       cardStyle: cardStyle,
       cornerStyle: cornerStyle,
       typographyStyle: typographyStyle,
+      iconPack: iconPack,
+      iconMotion: iconMotion,
       highlightStyle: highlightStyle,
       navBarStyle: navBarStyle,
     );

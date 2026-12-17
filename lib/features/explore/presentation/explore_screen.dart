@@ -9,6 +9,7 @@ import '../../../app/constants/app_routes.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_spacing.dart';
 import '../../../app/theme/app_style_tokens.dart';
+import '../../../core/widgets/elara_icons.dart';
 import '../../../core/widgets/elara_widgets.dart';
 import '../../../shared/models/vocabulary_models.dart';
 import '../../../shared/providers/app_providers.dart';
@@ -292,16 +293,25 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                   decoration: InputDecoration(
                     hintText: 'Search words or meanings…',
                     prefixIcon: Padding(
-                      padding: const EdgeInsets.only(left: 8),
-                      child: Icon(
-                        Icons.search_rounded,
+                      padding: const EdgeInsets.only(left: 14, right: 8),
+                      child: ElaraIcon(
+                        ElaraIconId.search,
+                        size: 20,
                         color: colors.primary,
                       ),
+                    ),
+                    prefixIconConstraints: const BoxConstraints(
+                      minWidth: 40,
+                      minHeight: 40,
                     ),
                     suffixIcon: _searchController.text.isNotEmpty
                         ? IconButton(
                             onPressed: _clearSearchText,
-                            icon: const Icon(Icons.close_rounded, size: 20),
+                            icon: ElaraIcon(
+                              ElaraIconId.close,
+                              size: 18,
+                              color: colors.textSecondary,
+                            ),
                             tooltip: 'Clear search',
                           )
                         : null,
@@ -571,7 +581,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
               SliverFillRemaining(
                 hasScrollBody: false,
                 child: ElaraEmptyState(
-                  icon: Icons.search_off_rounded,
+                  elaraIcon: ElaraIconId.searchOff,
                   title: 'No matching words',
                   subtitle:
                       'Try another keyword or clear your active filters.',

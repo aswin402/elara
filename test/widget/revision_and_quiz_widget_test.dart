@@ -71,17 +71,12 @@ void main() {
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
 
-    // Select Sage palette and Coastal Mist visual card variant.
-    await tester.tap(find.text('Sage'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Coastal Mist'));
-    await tester.pumpAndSettle();
-
-    // Scroll to Component Styles and customize Card, Corners, Typography, Highlight, NavBar.
-    final settingsScroll = find.descendant(
-      of: find.byType(Scaffold).last,
-      matching: find.byType(Scrollable),
-    ).first;
+    final settingsScroll = find
+        .descendant(
+          of: find.byType(Scaffold).last,
+          matching: find.byType(Scrollable),
+        )
+        .first;
 
     Future<void> scrollAndTap(String label) async {
       final finder = find.text(label);
@@ -96,9 +91,15 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    // Customize palette, font family (Luxury Couture), icon pack (Lucide),
+    // icon motion (Lively), home visual card, and component styles.
+    await scrollAndTap('Sage');
+    await scrollAndTap('Luxury Couture');
+    await scrollAndTap('Lucide');
+    await scrollAndTap('Lively');
+    await scrollAndTap('Coastal Mist');
     await scrollAndTap('Outlined');
     await scrollAndTap('Sharp');
-    await scrollAndTap('Modern Sans');
     await scrollAndTap('Soft Fill');
     await scrollAndTap('Floating Pill');
 
@@ -107,7 +108,9 @@ void main() {
     final styles = ctx.elaraStyles;
     expect(styles.cardStyle, CardStylePreset.outlined);
     expect(styles.cornerStyle, CornerStylePreset.sharp);
-    expect(styles.typographyStyle, TypographyStylePreset.modernSans);
+    expect(styles.typographyStyle, TypographyStylePreset.luxuryCouture);
+    expect(styles.iconPack, IconPackPreset.lucideMinimal);
+    expect(styles.iconMotion, IconMotionPreset.lively);
     expect(styles.highlightStyle, HighlightStylePreset.pillFill);
     expect(styles.navBarStyle, NavBarStylePreset.floatingCapsule);
 
