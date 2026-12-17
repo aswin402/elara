@@ -6,7 +6,7 @@
 abstract final class AppConstants {
   static const String appName = 'ELARA';
   static const String tagline = 'A little better every day.';
-  static const String appVersion = '0.0.4';
+  static const String appVersion = '0.0.5';
   static const int bundledContentVersion = 1;
   static const int databaseSchemaVersion = 2;
 

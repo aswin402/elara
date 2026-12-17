@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="botanicalBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#B5BCBA"/>
+      <stop offset="35%" stop-color="#8B9492"/>
+      <stop offset="72%" stop-color="#343A38"/>
+      <stop offset="100%" stop-color="#141817"/>
+    </linearGradient>
+    <radialGradient id="morningBeam" cx="22%" cy="22%" r="76%">
+      <stop offset="0%" stop-color="#C9E7F7" stop-opacity="0.58"/>
+      <stop offset="50%" stop-color="#E7ECEA" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#B7C0BD" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bottomMist" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1A1E1D" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#1A1E1D" stop-opacity="0.62"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 1. Misty botanical backdrop -->
+  <rect width="800" height="450" fill="url(#botanicalBg)"/>
+  <rect width="800" height="450" fill="url(#morningBeam)"/>
+
+  <!-- 2. Distant translucent eucalyptus sprig sweeping from upper right -->
+  <g opacity="0.62">
+    <path d="M770,12 Q618,148 452,324" fill="none" stroke="#DDE3E0" stroke-opacity="0.40" stroke-width="2.2" stroke-linecap="round"/>
+    <g fill="#466370">
+      <path d="M726,54 Q676,30 644,68 Q686,86 726,54 Z"/>
+      <path d="M726,54 Q756,96 720,136 Q698,96 726,54 Z"/>
+      <path d="M668,112 Q616,86 582,126 Q624,146 668,112 Z"/>
+      <path d="M668,112 Q702,158 662,198 Q638,156 668,112 Z"/>
+      <path d="M608,174 Q556,150 524,188 Q568,208 608,174 Z"/>
+      <path d="M608,174 Q640,218 604,258 Q580,216 608,174 Z"/>
+      <path d="M546,236 Q498,216 468,252 Q510,270 546,236 Z"/>
+      <path d="M546,236 Q576,278 542,314 Q520,274 546,236 Z"/>
+    </g>
+  </g>
+
+  <!-- 3. Foreground crisp olive silhouette rising cleanly on right margin -->
+  <g>
+    <path d="M706,456 Q674,252 578,68" fill="none" stroke="#E5ECE9" stroke-opacity="0.28" stroke-width="2.6" stroke-linecap="round"/>
+    <g fill="#181C1B" opacity="0.78">
+      <path d="M686,368 Q616,322 574,358 Q628,396 686,368 Z"/>
+      <path d="M686,368 Q738,314 780,342 Q746,386 686,368 Z"/>
+      <path d="M668,284 Q598,242 558,278 Q612,314 668,284 Z"/>
+      <path d="M668,284 Q720,232 764,258 Q728,302 668,284 Z"/>
+      <path d="M640,204 Q574,166 538,200 Q590,232 640,204 Z"/>
+      <path d="M640,204 Q690,152 730,178 Q696,220 640,204 Z"/>
+      <path d="M606,128 Q548,96 516,128 Q564,154 606,128 Z"/>
+      <path d="M606,128 Q648,80 684,104 Q656,144 606,128 Z"/>
+      <path d="M578,68 Q544,24 574,4 Q606,36 578,68 Z"/>
+    </g>
+  </g>
+
+  <!-- 4. Quiet dark mist fade at base for crisp typography -->
+  <rect x="0" y="210" width="800" height="240" fill="url(#bottomMist)"/>
+</svg>

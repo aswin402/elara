@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="zenCanvas" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#8B9492"/>
+      <stop offset="48%" stop-color="#343A38"/>
+      <stop offset="100%" stop-color="#141817"/>
+    </linearGradient>
+    <radialGradient id="orbGlow" cx="76%" cy="30%" r="48%">
+      <stop offset="0%" stop-color="#C9E7F7" stop-opacity="0.62"/>
+      <stop offset="48%" stop-color="#E7ECEA" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#B7C0BD" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- 1. Architectural tonal gallery field -->
+  <rect width="800" height="450" fill="url(#zenCanvas)"/>
+
+  <!-- 2. Luminous orb glow -->
+  <rect width="800" height="450" fill="url(#orbGlow)"/>
+
+  <!-- 3. Layered translucent geometric discs -->
+  <circle cx="664" cy="218" r="206" fill="#466370" opacity="0.34"/>
+  <circle cx="606" cy="136" r="102" fill="#636B69" opacity="0.38"/>
+  <circle cx="606" cy="136" r="66" fill="#C9E7F7" opacity="0.30"/>
+
+  <!-- 4. Crisp concentric editorial hairline rings -->
+  <g fill="none" stroke="#DDE3E0">
+    <circle cx="606" cy="136" r="118" stroke-width="1.3" stroke-opacity="0.28"/>
+    <circle cx="606" cy="136" r="186" stroke-width="1.1" stroke-opacity="0.20"/>
+    <circle cx="606" cy="136" r="256" stroke-width="1.0" stroke-opacity="0.14"/>
+    <circle cx="606" cy="136" r="328" stroke-width="0.9" stroke-opacity="0.09"/>
+  </g>
+
+  <!-- 5. Subtle architectural diagonal & horizontal framing hairlines -->
+  <line x1="98" y1="0" x2="364" y2="450" stroke="#E5ECE9" stroke-opacity="0.18" stroke-width="1.2"/>
+  <line x1="0" y1="136" x2="800" y2="136" stroke="#E5ECE9" stroke-opacity="0.09" stroke-width="1.0"/>
+</svg>

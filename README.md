@@ -212,6 +212,9 @@ flutter build apk --release
   - [x] 8 bundled offline SIL OFL font pairings (`Editorial`, `Apple Minimal` / Inter, `Luxury Couture` / Cormorant, `Maison Serif` / Playfair, `Classic Book` / Newsreader, `Modern Luxury` / Plus Jakarta Sans, `Minimal Swiss` / DM Sans, and `OpenMono`)
   - [x] 4 customizable icon packs (`HugeIcons`, `Lucide`, `Fine Line`, `Classic`) and 4 micro-animation styles (`Morph`, `Lively`, `Subtle`, `Still`) wired app-wide via `ElaraIcon`
   - [x] Compact icon-only floating bookmark button on Home and live specimen/motion previews in Settings
+- [x] **v0.0.5 — Theme-Adaptive SVG Visual Plates**
+  - [x] Converted all 5 Home visual context artworks into bundled offline `.svg` plates (`assets/illustrations/`)
+  - [x] Added `ElaraMoodSvgColorMapper` so every SVG dynamically recolors to match the active Light/Dark theme and Color Palette
 - [ ] **v0.1.0 — Admin CMS & Expanded Vocabulary Packs**
   - [ ] Web-based editorial Admin CMS with CSV/JSON dry-run validation and approval workflow
   - [ ] Bundled studio pronunciation audio clips for core words
@@ -266,7 +269,7 @@ Project Link: [https://github.com/aswin402/elara](https://github.com/aswin402/el
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <!-- MARKDOWN LINKS & IMAGES -->
-[version-shield]: https://img.shields.io/badge/version-0.0.4-466370?style=for-the-badge
+[version-shield]: https://img.shields.io/badge/version-0.0.5-466370?style=for-the-badge
 [changelog-url]: https://github.com/aswin402/elara/blob/main/CHANGELOG.md
 [contributors-shield]: https://img.shields.io/github/contributors/aswin402/elara.svg?style=for-the-badge
 [contributors-url]: https://github.com/aswin402/elara/graphs/contributors

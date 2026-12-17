@@ -173,26 +173,72 @@ class ElaraMoodPalette {
     foreground: AppColors.moodForeground,
   );
 
-  /// Harmonizes the monochrome atmospheric plate subtly toward an active accent.
-  ElaraMoodPalette tintedWith(Color accent, {double amount = 0.14}) {
+  /// Harmonizes the atmospheric SVG plate visibly toward the active palette's
+  /// accent and soft highlight tones while keeping calm gallery restraint.
+  ElaraMoodPalette tintedWith(
+    Color accent, {
+    Color? softAccent,
+    double amount = 0.28,
+  }) {
+    final soft = softAccent ?? accent;
     return ElaraMoodPalette(
-      skyTop: Color.lerp(skyTop, accent, amount)!,
-      skyMid: Color.lerp(skyMid, accent, amount * 0.9)!,
-      skyLow: Color.lerp(skyLow, accent, amount * 0.7)!,
-      skyDeep: skyDeep,
-      glow: Color.lerp(glow, accent, amount * 0.5)!,
-      glowFade: Color.lerp(glowFade, accent, amount * 0.6)!,
-      farRidge: Color.lerp(farRidge, accent, amount * 0.6)!,
-      midLeft: midLeft,
-      midRight: midRight,
-      mist: Color.lerp(mist, accent, amount * 0.4)!,
-      fgLeft: fgLeft,
-      fgRight: fgRight,
-      river: Color.lerp(river, accent, amount * 0.8)!,
-      scrimBase: scrimBase,
+      skyTop: Color.lerp(skyTop, soft, amount * 0.85)!,
+      skyMid: Color.lerp(skyMid, accent, amount * 0.90)!,
+      skyLow: Color.lerp(skyLow, accent, amount * 0.72)!,
+      skyDeep: Color.lerp(skyDeep, accent, amount * 0.28)!,
+      glow: Color.lerp(glow, soft, amount * 0.75)!,
+      glowFade: Color.lerp(glowFade, soft, amount * 0.65)!,
+      farRidge: Color.lerp(farRidge, accent, amount * 0.78)!,
+      midLeft: Color.lerp(midLeft, accent, amount * 0.40)!,
+      midRight: Color.lerp(midRight, accent, amount * 0.36)!,
+      mist: Color.lerp(mist, soft, amount * 0.55)!,
+      fgLeft: Color.lerp(fgLeft, accent, amount * 0.24)!,
+      fgRight: Color.lerp(fgRight, accent, amount * 0.20)!,
+      river: Color.lerp(river, soft, amount * 0.85)!,
+      scrimBase: Color.lerp(scrimBase, accent, amount * 0.16)!,
       foreground: foreground,
     );
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is ElaraMoodPalette &&
+        other.skyTop == skyTop &&
+        other.skyMid == skyMid &&
+        other.skyLow == skyLow &&
+        other.skyDeep == skyDeep &&
+        other.glow == glow &&
+        other.glowFade == glowFade &&
+        other.farRidge == farRidge &&
+        other.midLeft == midLeft &&
+        other.midRight == midRight &&
+        other.mist == mist &&
+        other.fgLeft == fgLeft &&
+        other.fgRight == fgRight &&
+        other.river == river &&
+        other.scrimBase == scrimBase &&
+        other.foreground == foreground;
+  }
+
+  @override
+  int get hashCode => Object.hash(
+        skyTop,
+        skyMid,
+        skyLow,
+        skyDeep,
+        glow,
+        glowFade,
+        farRidge,
+        midLeft,
+        midRight,
+        mist,
+        fgLeft,
+        fgRight,
+        river,
+        scrimBase,
+        foreground,
+      );
 
   static ElaraMoodPalette lerp(
     ElaraMoodPalette a,
@@ -370,7 +416,21 @@ class ElaraColors extends ThemeExtension<ElaraColors> {
     final base = isDark ? dark : light;
 
     return switch (preset) {
-      ColorPalettePreset.slateEditorial => base,
+      ColorPalettePreset.slateEditorial => isDark
+          ? base.copyWith(
+              mood: ElaraMoodPalette.dark.tintedWith(
+                AppColors.darkAccent,
+                softAccent: AppColors.darkOnAccentSoft,
+                amount: 0.22,
+              ),
+            )
+          : base.copyWith(
+              mood: ElaraMoodPalette.light.tintedWith(
+                AppColors.lightAccent,
+                softAccent: AppColors.lightAccentSoft,
+                amount: 0.22,
+              ),
+            ),
       ColorPalettePreset.sageBotanical => isDark
           ? base.copyWith(
               background: const Color(0xFF151714),
@@ -381,8 +441,11 @@ class ElaraColors extends ThemeExtension<ElaraColors> {
               accent: const Color(0xFFA7BF96),
               accentSoft: const Color(0xFF263322),
               onAccentSoft: const Color(0xFFD5E6C9),
-              mood: ElaraMoodPalette.dark
-                  .tintedWith(const Color(0xFF7D9A6B), amount: 0.16),
+              mood: ElaraMoodPalette.dark.tintedWith(
+                const Color(0xFF7D9A6B),
+                softAccent: const Color(0xFFA7BF96),
+                amount: 0.34,
+              ),
             )
           : base.copyWith(
               background: const Color(0xFFF8F7F2),
@@ -394,8 +457,11 @@ class ElaraColors extends ThemeExtension<ElaraColors> {
               accent: const Color(0xFF5C7154),
               accentSoft: const Color(0xFFDCEAD5),
               onAccentSoft: const Color(0xFF34472D),
-              mood: ElaraMoodPalette.light
-                  .tintedWith(const Color(0xFF5C7154), amount: 0.16),
+              mood: ElaraMoodPalette.light.tintedWith(
+                const Color(0xFF5C7154),
+                softAccent: const Color(0xFFDCEAD5),
+                amount: 0.34,
+              ),
             ),
       ColorPalettePreset.warmTerracotta => isDark
           ? base.copyWith(
@@ -407,8 +473,11 @@ class ElaraColors extends ThemeExtension<ElaraColors> {
               accent: const Color(0xFFE4A58B),
               accentSoft: const Color(0xFF3B261E),
               onAccentSoft: const Color(0xFFF7D7C9),
-              mood: ElaraMoodPalette.dark
-                  .tintedWith(const Color(0xFFB56E52), amount: 0.16),
+              mood: ElaraMoodPalette.dark.tintedWith(
+                const Color(0xFFB56E52),
+                softAccent: const Color(0xFFE4A58B),
+                amount: 0.34,
+              ),
             )
           : base.copyWith(
               background: const Color(0xFFFAF7F4),
@@ -420,8 +489,11 @@ class ElaraColors extends ThemeExtension<ElaraColors> {
               accent: const Color(0xFF9A5A42),
               accentSoft: const Color(0xFFF3DFD6),
               onAccentSoft: const Color(0xFF633422),
-              mood: ElaraMoodPalette.light
-                  .tintedWith(const Color(0xFF9A5A42), amount: 0.14),
+              mood: ElaraMoodPalette.light.tintedWith(
+                const Color(0xFF9A5A42),
+                softAccent: const Color(0xFFF3DFD6),
+                amount: 0.34,
+              ),
             ),
       ColorPalettePreset.indigoInk => isDark
           ? base.copyWith(
@@ -433,8 +505,11 @@ class ElaraColors extends ThemeExtension<ElaraColors> {
               accent: const Color(0xFFAEBEF0),
               accentSoft: const Color(0xFF232C45),
               onAccentSoft: const Color(0xFFD9E1FA),
-              mood: ElaraMoodPalette.dark
-                  .tintedWith(const Color(0xFF5A6FA8), amount: 0.18),
+              mood: ElaraMoodPalette.dark.tintedWith(
+                const Color(0xFF5A6FA8),
+                softAccent: const Color(0xFFAEBEF0),
+                amount: 0.36,
+              ),
             )
           : base.copyWith(
               background: const Color(0xFFF8F9FB),
@@ -446,8 +521,11 @@ class ElaraColors extends ThemeExtension<ElaraColors> {
               accent: const Color(0xFF475687),
               accentSoft: const Color(0xFFDCE2F7),
               onAccentSoft: const Color(0xFF2B365C),
-              mood: ElaraMoodPalette.light
-                  .tintedWith(const Color(0xFF475687), amount: 0.14),
+              mood: ElaraMoodPalette.light.tintedWith(
+                const Color(0xFF475687),
+                softAccent: const Color(0xFFDCE2F7),
+                amount: 0.34,
+              ),
             ),
       ColorPalettePreset.monochromeGallery => isDark
           ? base.copyWith(

@@ -2,8 +2,10 @@ import 'dart:io';
 
 import 'package:drift/native.dart';
 import 'package:elara/app/app.dart';
+import 'package:elara/app/theme/app_colors.dart';
 import 'package:elara/app/theme/app_spacing.dart';
 import 'package:elara/app/theme/app_style_tokens.dart';
+import 'package:elara/app/theme/app_theme.dart';
 import 'package:elara/core/database/app_database.dart';
 import 'package:elara/core/database/database_seeder.dart';
 import 'package:elara/core/notifications/notification_service.dart';
@@ -16,6 +18,7 @@ import 'package:elara/shared/providers/app_providers.dart';
 import 'package:elara/shared/widgets/atmospheric_mood_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -156,10 +159,58 @@ void main() {
   });
 
   testWidgets(
-      'AtmosphericMoodCard expands to full available width on wide screens',
+      'AtmosphericMoodCard renders themed SVG artwork at full width on wide screens',
       (WidgetTester tester) async {
+    final sageTheme = AppTheme.build(
+      brightness: Brightness.light,
+      colorPalette: ColorPalettePreset.sageBotanical,
+    );
+    final terracottaDark = ElaraColors.forPalette(
+      ColorPalettePreset.warmTerracotta,
+      Brightness.dark,
+    );
+    final sageColors = ElaraColors.forPalette(
+      ColorPalettePreset.sageBotanical,
+      Brightness.light,
+    );
+
+    // Every illustrated variant resolves to a real bundled SVG file.
+    for (final variant in VisualPlateVariant.values) {
+      final path = AtmosphericMoodCard.assetPathFor(variant);
+      if (variant == VisualPlateVariant.compactNone) {
+        expect(path, isNull);
+      } else {
+        expect(path, isNotNull);
+        expect(File(path!).existsSync(), isTrue);
+      }
+    }
+
+    // ColorMapper maps canonical SVG tokens to active theme palette & preserves alpha.
+    final sageMapper = ElaraMoodSvgColorMapper.fromColors(sageColors);
+    final darkMapper = ElaraMoodSvgColorMapper.fromColors(terracottaDark);
+    expect(sageMapper, isNot(equals(darkMapper)));
+    expect(
+      sageMapper.substitute(
+        null,
+        'path',
+        'fill',
+        AppColors.lightAccent.withValues(alpha: 0.5),
+      ),
+      sageColors.accent.withValues(alpha: 0.5),
+    );
+    expect(
+      darkMapper.substitute(
+        null,
+        'stop',
+        'stop-color',
+        AppColors.moodLightSkyTop,
+      ),
+      terracottaDark.mood.skyTop,
+    );
+
     await tester.pumpWidget(
       MaterialApp(
+        theme: sageTheme,
         home: Scaffold(
           body: Padding(
             padding: const EdgeInsets.symmetric(
@@ -182,6 +233,15 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+
+    final plateSvgFinder = find.byWidgetPredicate(
+      (w) => w is SvgPicture && w.bytesLoader is SvgAssetLoader,
+    );
+    expect(plateSvgFinder, findsOneWidget);
+    final svg = tester.widget<SvgPicture>(plateSvgFinder);
+    final loader = svg.bytesLoader as SvgAssetLoader;
+    expect(loader.assetName, 'assets/illustrations/rolling_dunes.svg');
+    expect(loader.colorMapper, equals(sageMapper));
 
     final screenWidth = tester.getSize(find.byType(Scaffold)).width;
     final cardSize = tester.getSize(find.byType(AtmosphericMoodCard));

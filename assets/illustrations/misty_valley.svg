@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#B5BCBA"/>
+      <stop offset="36%" stop-color="#8B9492"/>
+      <stop offset="72%" stop-color="#474E4D"/>
+      <stop offset="100%" stop-color="#1A1E1D"/>
+    </linearGradient>
+    <radialGradient id="valleyGlow" cx="50%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#C9E7F7" stop-opacity="0.72"/>
+      <stop offset="46%" stop-color="#E7ECEA" stop-opacity="0.30"/>
+      <stop offset="100%" stop-color="#B7C0BD" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mistVeil" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#DDE3E0" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#DDE3E0" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#DDE3E0" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="riverGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#C9E7F7" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#E5ECE9" stop-opacity="0.16"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 1. Atmospheric overcast sky -->
+  <rect width="800" height="450" fill="url(#skyGrad)"/>
+
+  <!-- 2. Luminous mist glow in the upper valley -->
+  <rect width="800" height="450" fill="url(#valleyGlow)"/>
+
+  <!-- 3. Distant pale peaks -->
+  <path d="M0,192 Q155,112 310,168 Q430,210 555,118 Q680,148 800,178 L800,450 L0,450 Z" fill="#636B69" opacity="0.78"/>
+  <path d="M0,212 Q220,126 400,224 Q590,116 800,196 L800,450 L0,450 Z" fill="#466370" opacity="0.48"/>
+
+  <!-- 4. Mid misty gorge slopes -->
+  <path d="M0,48 Q200,152 356,336 L0,450 Z" fill="#343A38"/>
+  <path d="M800,64 Q592,162 446,336 L800,450 Z" fill="#2D3331"/>
+
+  <!-- 5. Soft horizontal mist veil drifting through gorge -->
+  <rect x="0" y="146" width="800" height="186" fill="url(#mistVeil)"/>
+
+  <!-- 6. Deep foreground ridges framing the valley -->
+  <path d="M0,156 Q146,262 292,450 L0,450 Z" fill="#181C1B"/>
+  <path d="M800,138 Q640,254 498,450 L800,450 Z" fill="#141817"/>
+
+  <!-- 7. Subtle winding luminous stream through valley floor -->
+  <path d="M400,250 Q368,308 416,362 Q448,406 382,450" fill="none" stroke="url(#riverGrad)" stroke-width="5" stroke-linecap="round"/>
+  <path d="M402,262 Q382,312 414,358" fill="none" stroke="#E5ECE9" stroke-opacity="0.28" stroke-width="2" stroke-linecap="round"/>
+</svg>

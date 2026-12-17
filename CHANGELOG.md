@@ -4,6 +4,22 @@ All notable changes to **ELARA** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.5] - 2026-12-17
+
+Theme-adaptive bundled SVG illustrations for the Home visual context card and Settings previews.
+
+### Added
+- **5 Bundled Offline SVG Plates** (`assets/illustrations/`): Added standalone vector artwork files (`misty_valley.svg`, `coastal_horizon.svg`, `rolling_dunes.svg`, `botanical_mist.svg`, `geometric_zen.svg`) and promoted `flutter_svg: ^2.5.1` to a direct dependency.
+- **Dynamic Theme Recoloring (`ElaraMoodSvgColorMapper`)**: Implemented a value-equatable `flutter_svg` `ColorMapper` that substitutes all SVG fills, strokes, and gradient stops onto the active Light/Dark theme's `ElaraMoodPalette`, `accent`, and `accentSoft` tokens while preserving opacity and SVG cache keys.
+
+### Changed
+- Replaced `CustomPainter` renderers in `AtmosphericMoodCard` and `VisualPlatePreview` with `SvgPicture.asset` powered by `ElaraMoodSvgColorMapper`.
+- Enhanced `ElaraMoodPalette` harmony across all 5 Light and Dark color palettes (`Slate`, `Sage`, `Terracotta`, `Indigo`, `Monochrome`) so the SVG artwork visibly adapts to every theme.
+
+### Verified
+- `flutter analyze`: 0 issues.
+- `flutter test`: 46 automated tests passing (including SVG asset existence, theme color-mapping with alpha preservation, and responsive full-width rendering).
+
 ## [0.0.4] - 2026-12-17
 
 Offline luxury & minimal font suite (including OpenMono), customizable vector icon packs with micro-motion, and icon-only floating bookmark button.
@@ -123,6 +139,7 @@ Initial offline-first release of **ELARA** (*"A little better every day."*).
 - `flutter build apk --release`: Verified Android release APK build.
 - Live responsive overflow audit across 5 viewport presets (`mobile-small`, `iphone`, `mobile`, `tablet`, `desktop`): 0 DOM and 0 RenderFlex overflows.
 
+[0.0.5]: https://github.com/aswin402/elara/compare/v0.0.4...v0.0.5
 [0.0.4]: https://github.com/aswin402/elara/compare/v0.0.3...v0.0.4
 [0.0.3]: https://github.com/aswin402/elara/compare/v0.0.2...v0.0.3
 [0.0.2]: https://github.com/aswin402/elara/compare/v0.0.1...v0.0.2

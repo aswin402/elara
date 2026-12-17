@@ -1,7 +1,7 @@
 name: elara
 description: "ELARA — A little better every day. Premium, minimal, offline-first English vocabulary learning application."
 publish_to: none
-version: 0.0.4+4
+version: 0.0.5+5
 
 environment:
   sdk: ^3.8.0
@@ -27,6 +27,7 @@ dependencies:
   intl: ^0.20.2
   just_audio: ^0.9.46
   collection: ^1.19.1
+  flutter_svg: ^2.5.1
   hugeicons: ^4.5.0
   lucide_icons_flutter: ^4.0.5
 
@@ -46,6 +47,7 @@ flutter:
   assets:
     - assets/data/seed_vocabulary.json
     - assets/icons/
+    - assets/illustrations/
     - docs/PRIVACY_POLICY.md
 
   fonts:
